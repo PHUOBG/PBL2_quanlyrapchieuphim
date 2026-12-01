@@ -872,9 +872,9 @@ void OverviewPanel::drawKpiCards(RenderTarget& target) const {
 
         // Subtitle
         if (!subStr.empty()) {
-            Text sub(font, subStr, 13);
-            sub.setFillColor(Color(148, 163, 184));
-            sub.setPosition({cardPos.x + 14.f, std::round(cardPos.y + 70.f)});
+            Text sub(font, subStr, 15);
+            sub.setFillColor(Color::Black);
+            sub.setPosition({cardPos.x + 14.f, std::round(cardPos.y + 68.f)});
             target.draw(sub);
         }
 
@@ -927,9 +927,9 @@ void OverviewPanel::drawKpiCards(RenderTarget& target) const {
         unit.setPosition({std::round(val.getPosition().x + val.getGlobalBounds().size.x + 6.f), std::round(cardPos.y + 39.f)});
         target.draw(unit);
 
-        Text sub(font, monthLabel, 13);
-        sub.setFillColor(Color(148, 163, 184));
-        sub.setPosition({cardPos.x + 14.f, std::round(cardPos.y + 70.f)});
+        Text sub(font, monthLabel, 15);
+        sub.setFillColor(Color::Black);
+        sub.setPosition({cardPos.x + 14.f, std::round(cardPos.y + 68.f)});
         target.draw(sub);
 
         Text progLbl(font, L"Mục tiêu: ", 15);
@@ -966,9 +966,9 @@ void OverviewPanel::drawKpiCards(RenderTarget& target) const {
         unit.setPosition({std::round(val.getPosition().x + val.getGlobalBounds().size.x + 6.f), std::round(cardPos.y + 39.f)});
         target.draw(unit);
 
-        Text sub(font, monthLabel, 13);
-        sub.setFillColor(Color(148, 163, 184));
-        sub.setPosition({cardPos.x + 14.f, std::round(cardPos.y + 70.f)});
+        Text sub(font, monthLabel, 15);
+        sub.setFillColor(Color::Black);
+        sub.setPosition({cardPos.x + 14.f, std::round(cardPos.y + 68.f)});
         target.draw(sub);
 
         Text stdTxt(boldFont, L"Standard: " + to_wstring(standardTicketsCount), 15);
@@ -1177,12 +1177,9 @@ void OverviewPanel::drawTopRightTable(RenderTarget& target) const {
             target.draw(rDiv);
         }
 
-        // Rank Circle (uniform size 13 bold centered for all 1..8)
-        Color rankBg = (i == 0) ? Color(245, 158, 11)
-                     : (i == 1) ? Color(148, 163, 184)
-                     : (i == 2) ? Color(217, 119, 6)
-                                : Color(238, 244, 254);
-        Color rankFg = (i < 3) ? Color::White : Color(80, 102, 128);
+        // Rank Circle (Top 3 xanh đậm, 4+ xanh nhạt, chữ trắng)
+        Color rankBg = (i < 3) ? Color(8, 125, 181) : Color(56, 189, 248);
+        Color rankFg = Color::White;
         float cY = ry + (rowH - 20.f) / 2.f;
         CircleShape rCircle(10.f);
         rCircle.setPosition({tblX + 12.f, std::round(cY)});
@@ -1483,11 +1480,11 @@ void OverviewPanel::drawBottomRightTable(RenderTarget& target) const {
         }
 
         // Change Badge pill (centered in [div1, div2])
-        float chgW = 84.f;
-        float chgH = 24.f;
+        float chgW = 90.f;
+        float chgH = 26.f;
         Vector2f chgPos(std::round(div1 + (div2 - div1 - chgW) / 2.f), std::round(ry + (rowH - chgH) / 2.f));
         RoundedRectRenderer::draw(target, chgPos, {chgW, chgH}, 4.f, monthlyStatsList[i].badgeBg);
-        Text chgTxt(boldFont, monthlyStatsList[i].changeBadge, 12);
+        Text chgTxt(boldFont, monthlyStatsList[i].changeBadge, 14);
         chgTxt.setFillColor(monthlyStatsList[i].badgeText);
         FloatRect chgB = chgTxt.getLocalBounds();
         chgTxt.setPosition({std::round(chgPos.x + (chgW - chgB.size.x) / 2.f - chgB.position.x), std::round(chgPos.y + (chgH - chgB.size.y) / 2.f - chgB.position.y)});
@@ -1504,7 +1501,7 @@ void OverviewPanel::drawBottomRightTable(RenderTarget& target) const {
     // Summary row below table
     float sumDivY = rowTop + 4 * rowH + 10.f;
     Text sumLbl(font, L"Tổng doanh thu tích lũy 4 tháng:", 16);
-    sumLbl.setFillColor(Color(100, 116, 139));
+    sumLbl.setFillColor(Color::Black);
     sumLbl.setPosition({tblX, std::round(sumDivY + 4.f)});
     target.draw(sumLbl);
 

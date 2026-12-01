@@ -81,7 +81,13 @@ void VoucherPanel::initDefaultData() {
         {"thanhbinhhp3120@gmail.com", L"H\u1ed3 Th\u1ecb Thanh B\u00ecnh", "20/11/2026", 2, false},
         {"daocuong674@gmail.com", L"\u0110\u00e0o H\u1eefu C\u01b0\u1eddng", "22/11/2026", 1, true},
         {"minhdanhdn@gmail.com", L"L\u00ea Minh Danh", "24/11/2026", 1, true},
-        {"pvd210707@gmail.com", L"Ph\u1ea1m V\u0103n \u0110\u1ea1t", "25/11/2026", 1, false}
+        {"pvd210707@gmail.com", L"Ph\u1ea1m V\u0103n \u0110\u1ea1t", "25/11/2026", 1, false},
+        {"dieutranvi2007@gmail.com", L"Tr\u1ea7n Vi Di\u1ec7u", "26/11/2026", 1, true},
+        {"nvkimdung.310307@gmail.com", L"Nguy\u1ec5n V\u0169 Kim Dung", "26/11/2026", 2, false},
+        {"vietdung0322@gmail.com", L"Nguy\u1ec5n Vi\u1ec7t D\u0169ng", "27/11/2026", 1, true},
+        {"quang94nbk@gmail.com", L"Nguy\u1ec5n Minh H\u1ea3i", "28/11/2026", 1, false},
+        {"titsieudeptraikia@gmail.com", L"V\u0169 Ho\u00e0ng H\u1ea3i", "29/11/2026", 1, true},
+        {"letrunghau11a2@gmail.com", L"L\u00ea Trung H\u1eadu", "30/11/2026", 1, false}
     };
 }
 
@@ -152,7 +158,7 @@ int VoucherPanel::getVoucherPageSize() const {
     float mainTopY = position.y + 210.f;
     float tableY = mainTopY + 120.f;
     float hdrH = 42.f;
-    float rowH = 68.f;
+    float rowH = 65.f;
     float contentBottomY = position.y + height - 20.f;
     float avail = contentBottomY - (tableY + hdrH + 44.f);
     return max(5, (int)std::floor(avail / rowH));
@@ -282,7 +288,7 @@ VoucherLayout computeVoucherLayout(Vector2f pos, float width, float height) {
     L.tableY = L.mainTopY + 120.f;
     L.tblRight = L.tableX + L.leftW;
     L.hdrH = 42.f;
-    L.rowH = 68.f;
+    L.rowH = 65.f;
 
     float c1 = std::floor(L.leftW * 0.38f);
     float c2 = std::floor(L.leftW * 0.12f);
@@ -1024,7 +1030,7 @@ void VoucherPanel::render(RenderWindow& win) {
             tVal.setPosition({std::round(cX + (cardW - vb.size.x) / 2.f - vb.position.x), std::round(statY + 42.f - vb.position.y)});
             win.draw(tVal);
         } else {
-            Text tExt(boldFont, extraStr, 17);
+            Text tExt(boldFont, extraStr, 24);
             tExt.setFillColor(extraCol);
             FloatRect eb = tExt.getLocalBounds();
             float gapX = 10.f;
@@ -1276,9 +1282,9 @@ void VoucherPanel::render(RenderWindow& win) {
     wstring pagStr = filteredVouchers.empty() 
         ? L"Kh\u00f4ng c\u00f3 voucher n\u00e0o"
         : (L"Hi\u1ec3n th\u1ecb " + to_wstring(fromIdx) + L" \u2013 " + to_wstring(toIdx) + L" tr\u00ean " + to_wstring(filteredVouchers.size()) + L" voucher");
-    Text lPag(font, pagStr, 14);
+    Text lPag(font, pagStr, 16);
     lPag.setFillColor(Color(100, 116, 139));
-    lPag.setPosition({position.x + 30.f, pagY + 4.f});
+    lPag.setPosition({position.x + 30.f, pagY + 3.f});
     win.draw(lPag);
 
     // Nút Trước (<)
@@ -1374,12 +1380,11 @@ void VoucherPanel::render(RenderWindow& win) {
     };
 
     drawRightActionBtn(rightX + 16.f, 94.f, L"\u2190 Quay l\u1ea1i",
-                       hoveredBackBtn ? Color(241, 245, 249) : Color::White,
-                       hoveredBackBtn ? Color(8, 125, 181) : Color(71, 85, 105),
-                       1.f, hoveredBackBtn ? Color(8, 125, 181) : Color(203, 213, 225));
+                       hoveredBackBtn ? Color(18, 59, 93) : Color(8, 125, 181),
+                       Color::White);
 
     drawRightActionBtn(rightX + 120.f, 116.f, L"+ Th\u00eam ng\u01b0\u1eddi",
-                       hoveredAddUserBtn ? Color(4, 120, 87) : Color(21, 128, 61),
+                       hoveredAddUserBtn ? Color(18, 59, 93) : Color(8, 125, 181),
                        Color::White);
 
     bool hasSel = (selectedRecipientIndex >= 0);
@@ -1522,7 +1527,7 @@ void VoucherPanel::render(RenderWindow& win) {
     stringstream ssPct;
     ssPct << fixed << setprecision(1) << pct;
     wstring usageStr = L"\u0110\u00e3 s\u1eed d\u1ee5ng: " + to_wstring(usedCnt) + L"/" + to_wstring(totalRec) + L" (" + s2ws(ssPct.str()) + L"%)";
-    Text rUsage(font, usageStr, 14);
+    Text rUsage(font, usageStr, 16);
     rUsage.setFillColor(Color(100, 116, 139));
     FloatRect rub = rUsage.getLocalBounds();
     rUsage.setPosition({rightX + 16.f, std::round(rFootY + (28.f - rub.size.y) / 2.f - rub.position.y)});

@@ -1386,12 +1386,9 @@ void MovieRevenuePanel::drawTab1TicketsByMovie(RenderTarget& target) const {
                 target.draw(rDiv);
             }
 
-            // Hạng (Rank Circle đồng bộ kiểu Tổng quan cho cả top 3 và 4+)
-            Color rBg = (i == 0) ? Color(245, 158, 11)
-                      : (i == 1) ? Color(148, 163, 184)
-                      : (i == 2) ? Color(217, 119, 6)
-                                 : Color(238, 244, 254);
-            Color rFg = (i < 3) ? Color::White : Color(80, 102, 128);
+            // Hạng (Top 3 xanh đậm, 4+ xanh nhạt, chữ trắng)
+            Color rBg = (i < 3) ? Color(8, 125, 181) : Color(56, 189, 248);
+            Color rFg = Color::White;
             float rRadius = 11.f;
             CircleShape c(rRadius);
             c.setPosition({std::round(tblX + (div0 - tblX) / 2.f - rRadius), std::round(centerY - rRadius)});
@@ -2227,12 +2224,9 @@ void MovieRevenuePanel::drawTab3RevenueByMovie(RenderTarget& target) const {
             // Kẻ ô nhẹ giữa các dòng cho rõ ràng
             RoundedRectRenderer::draw(target, {cPos.x + 16.f, ry}, {leftW - 32.f, rH}, 0.f, Color::White, 0.5f, Color(226, 232, 240));
 
-            // Rank Circle đồng bộ với số thứ tự màu đậm, rõ ràng
-            Color rBg = (i == 0) ? Color(245, 158, 11)
-                      : (i == 1) ? Color(148, 163, 184)
-                      : (i == 2) ? Color(217, 119, 6)
-                                 : Color(238, 244, 254);
-            Color rFg = (i < 3) ? Color::White : Color(30, 41, 59);
+            // Rank Circle (Top 3 xanh đậm, 4+ xanh nhạt, chữ trắng)
+            Color rBg = (i < 3) ? Color(8, 125, 181) : Color(56, 189, 248);
+            Color rFg = Color::White;
             float rRadius = 10.f;
             CircleShape c(rRadius);
             c.setPosition({std::round(cPos.x + 32.f - rRadius), std::round(centerY - rRadius)});
