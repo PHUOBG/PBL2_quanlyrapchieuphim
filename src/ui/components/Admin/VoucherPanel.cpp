@@ -982,7 +982,7 @@ void VoucherPanel::render(RenderWindow& win) {
     // ==========================================
     UITheme::drawSectionHeaderCard(win, position.x + 30.f, position.y + 16.f, width - 60.f,
                                    L"Qu\u1ea3n l\u00fd Voucher",
-                                   to_wstring(allVouchers.size()) + L" Ch\u01b0\u01a1ng tr\u00ecnh ho\u1ea1t \u0111\u1ed9ng",
+                                   L"",
                                    Color(224, 242, 254), Color(8, 125, 181),
                                    L"C\u1ea5u h\u00ecnh \u0111i\u1ec1u ki\u1ec7n \u01b0u \u0111\u00e3i, danh s\u00e1ch ph\u00e1t h\u00e0nh v\u00e0 ki\u1ec3m so\u00e1t ph\u00e2n b\u1ed5 ng\u01b0\u1eddi nh\u1eadn.",
                                    boldFont, font, false);
@@ -1075,10 +1075,10 @@ void VoucherPanel::render(RenderWindow& win) {
         t.setPosition({std::round(bx + (bw - tb.size.x) / 2.f - tb.position.x), std::round(actY + (34.f - tb.size.y) / 2.f - tb.position.y)});
         win.draw(t);
     };
-    drawLeftActionBtn(L.contentX, 108.f, L"+ Th\u00eam m\u1edbi", Color(21, 128, 61), Color::White);
-    drawLeftActionBtn(L.contentX + 116.f, 74.f, L"S\u1eeda", Color::White, Color(217, 119, 6), 1.f, Color(217, 119, 6));
+    drawLeftActionBtn(L.contentX, 108.f, L"+ Th\u00eam m\u1edbi", Color(8, 125, 181), Color::White);
+    drawLeftActionBtn(L.contentX + 116.f, 74.f, L"S\u1eeda", Color(8, 125, 181), Color::White);
     drawLeftActionBtn(L.contentX + 198.f, 74.f, L"X\u00f3a", Color::White, Color(220, 38, 38), 1.f, Color(220, 38, 38));
-    drawLeftActionBtn(L.contentX + 280.f, 98.f, L"Ph\u00e1t h\u00e0nh", Color(238, 242, 255), Color(67, 56, 202), 1.f, Color(199, 210, 254));
+    drawLeftActionBtn(L.contentX + 280.f, 98.f, L"Ph\u00e1t h\u00e0nh", Color(8, 125, 181), Color::White);
 
     drawRoundedCard(win, {L.contentX + 386.f, actY}, {34.f, 34.f}, 6.f, Color::White, 1.f, Color(203, 213, 225));
     UITheme::drawReloadIcon(win, {L.contentX + 403.f, actY + 17.f}, 16.f, Color(71, 85, 105));

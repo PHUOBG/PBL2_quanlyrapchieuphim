@@ -963,7 +963,7 @@ void MovieRevenuePanel::drawHeader(RenderTarget& target) const {
 
     UITheme::drawSectionHeaderCard(target, position.x + 20.f, position.y + 14.f, width - 40.f,
                                    L"Quản lý doanh thu",
-                                   badgeStr, bBg, bTxt,
+                                   L"", bBg, bTxt,
                                    L"Thống kê chi tiết bán vé, cơ cấu sản phẩm F&B và doanh thu phim chiếu rạp.",
                                    boldFont, font, false);
 

@@ -758,11 +758,9 @@ void UserPanel::render(RenderTarget& target) const {
 }
 
 void UserPanel::drawHeader(RenderTarget& target) const {
-    int totalCount = static_cast<int>(allCustomers.size());
-
     UITheme::drawSectionHeaderCard(target, position.x + 20.f, position.y + 14.f, width - 40.f,
                                    L"Quản lý khách hàng",
-                                   L"Tổng " + to_wstring(totalCount) + L" hội viên",
+                                   L"",
                                    Color(224, 242, 254), Color(8, 125, 181),
                                    L"Tra cứu, quản lý hồ sơ tài khoản khách hàng, lịch sử vé và cấp bậc thẻ thành viên.",
                                    boldFont, font, false);

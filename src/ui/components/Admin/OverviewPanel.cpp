@@ -765,7 +765,7 @@ void OverviewPanel::render(RenderTarget& target) const {
 void OverviewPanel::drawHeader(RenderTarget& target) const {
     UITheme::drawSectionHeaderCard(target, position.x + 20.f, position.y + 14.f, width - 40.f,
                                    L"Tổng quan hệ thống",
-                                   L"• Hoạt động ổn định",
+                                   L"",
                                    Color(224, 242, 254), Color(8, 125, 181),
                                    L"Dữ liệu thời gian thực rạp CineCore Đà Nẵng — Giám sát doanh thu, lượng vé và hiệu suất vận hành",
                                    boldFont, font, false);

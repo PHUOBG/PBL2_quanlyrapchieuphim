@@ -1365,18 +1365,9 @@ void MoviePanel::render(RenderWindow& window) {
         titleTxt.setFillColor(UITheme::TextPrimary);
         titleTxt.setPosition({std::round(col2X + 46.f), std::round(rY + 4.f)});
         window.draw(titleTxt);
+        FloatRect titleGb = titleTxt.getGlobalBounds();
 
-        // Format Pill (e.g. 2D / Atmos, IMAX 3D, 4DX/3D, 2D Lồng tiếng)
-        Text fmtTxt(boldFont, s2ws(fmtStr), UITheme::SmallBadgeSize);
-        FloatRect fb = fmtTxt.getLocalBounds();
-        float fmtPillW = fb.size.x + 14.f;
-        float fmtPillH = 20.f;
-        RoundedRectRenderer::draw(window, {col2X + 46.f, rY + 25.f}, {fmtPillW, fmtPillH}, 4.f, UITheme::SurfaceSubtle, 1.f, UITheme::BorderMedium);
-        fmtTxt.setFillColor(Color(30, 41, 59));
-        fmtTxt.setPosition({std::round(col2X + 53.f - fb.position.x), std::round(rY + 25.f + (fmtPillH - fb.size.y) / 2.f - fb.position.y - 1.f)});
-        window.draw(fmtTxt);
-
-        // Genre text
+        // Genre text (tính vị trí trước để căn giữa ô định dạng ở khoảng trống giữa tên phim và thể loại)
         string genreStr = (row.size() > 5) ? row[5] : "";
         wstring wGenre = s2ws(genreStr);
         Text gTxt(font, wGenre, 16);
@@ -1387,8 +1378,24 @@ void MoviePanel::render(RenderWindow& window) {
             }
         }
         gTxt.setFillColor(UITheme::TextSecondary);
-        gTxt.setPosition({std::round(col2X + 46.f), std::round(rY + 47.f)});
+        gTxt.setPosition({std::round(col2X + 46.f), std::round(rY + 48.f)});
         window.draw(gTxt);
+        FloatRect genreGb = gTxt.getGlobalBounds();
+
+        // Format Pill (chữ thường không in đậm, căn giữa trong ô và căn giữa theo chiều dọc giữa tên phim & thể loại)
+        Text fmtTxt(font, s2ws(fmtStr), UITheme::SmallBadgeSize);
+        FloatRect fb = fmtTxt.getLocalBounds();
+        float fmtPillW = std::round(fb.size.x + 16.f);
+        float fmtPillH = 20.f;
+        float fmtPillX = std::round(col2X + 46.f);
+        float fmtPillY = std::round(((titleGb.position.y + titleGb.size.y) + genreGb.position.y - fmtPillH) / 2.f);
+        RoundedRectRenderer::draw(window, {fmtPillX, fmtPillY}, {fmtPillW, fmtPillH}, 4.f, UITheme::SurfaceSubtle, 1.f, UITheme::BorderMedium);
+        fmtTxt.setFillColor(Color(30, 41, 59));
+        fmtTxt.setPosition({
+            std::round(fmtPillX + (fmtPillW - fb.size.x) / 2.f - fb.position.x),
+            std::round(fmtPillY + (fmtPillH - fb.size.y) / 2.f - fb.position.y)
+        });
+        window.draw(fmtTxt);
 
         // Col 3: Director (Centered)
         float col3X = colX[3];

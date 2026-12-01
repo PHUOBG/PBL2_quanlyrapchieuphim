@@ -119,7 +119,7 @@ void ComboPanel::setPosition(Vector2f pos) {
 }
 
 int ComboPanel::computeMaxVisibleRows() const {
-    const float tableOffset = 318.f;
+    const float tableOffset = 216.f;
     const float headerH = 44.f;
     const float footerH = 60.f;
     const float rowH = 76.f;
@@ -447,7 +447,7 @@ void ComboPanel::handleEvent(const Event& event, const RenderWindow& win) {
             }
 
             // Toolbar buttons: Thêm combo, Sửa combo, Xóa combo, Đồng bộ POS
-            float tbY = position.y + 216.f;
+            float tbY = position.y + 114.f;
             FloatRect btnAdd({position.x + 30.f, tbY}, {134.f, 38.f});
             FloatRect btnEdit({position.x + 174.f, tbY}, {122.f, 38.f});
             FloatRect btnDel({position.x + 306.f, tbY}, {122.f, 38.f});
@@ -514,7 +514,7 @@ void ComboPanel::handleEvent(const Event& event, const RenderWindow& win) {
             }
 
             // Search box click
-            float fltY = position.y + 266.f;
+            float fltY = position.y + 164.f;
             float searchW = min(320.f, max(220.f, width * 0.24f));
             FloatRect searchBox({position.x + 30.f, fltY}, {searchW, 38.f});
             if (searchBox.contains(mousePos)) {
@@ -558,7 +558,7 @@ void ComboPanel::handleEvent(const Event& event, const RenderWindow& win) {
             }
 
             // Table Row Click & Actions
-            float tableY = position.y + (wrapped ? 360.f : 318.f);
+            float tableY = position.y + (wrapped ? 258.f : 216.f);
             float rowH = 76.f;
 
             int count = max(0, min((int)filteredCombos.size() - scrollOffset, maxVisibleRows));
@@ -711,7 +711,7 @@ void ComboPanel::update(Vector2f mousePos, bool) {
     deleteModal.update(mousePos);
     hoveredRow = -1;
     if (!showPopup && !deleteModal.isOpen) {
-        float tableY = position.y + 318.f;
+        float tableY = position.y + 216.f;
         float rowH = 76.f;
         int count = min((int)filteredCombos.size() - scrollOffset, maxVisibleRows);
 
@@ -740,7 +740,7 @@ void ComboPanel::render(RenderWindow& win) {
     // ==========================================
     UITheme::drawSectionHeaderCard(win, position.x + 30.f, position.y + 16.f, width - 60.f,
                                    L"Qu\u1ea3n l\u00fd combo b\u1eafp n\u01b0\u1edbc",
-                                   to_wstring(allCombos.size()) + L" Combo \u0110ang B\u00e1n",
+                                   L"",
                                    Color(224, 242, 254), Color(8, 125, 181),
                                    L"C\u1eadp nh\u1eadt b\u1ea3ng gi\u00e1, c\u00f4ng th\u1ee9c m\u00f3n b\u1eafp rang, n\u01b0\u1edbc ng\u1ecdt v\u00e0 c\u00e1c g\u00f3i \u01b0u \u0111\u00e3i t\u1ea1i qu\u1ea7y b\u1eafp n\u01b0\u1edbc.",
                                    boldFont, font, false);
@@ -757,114 +757,9 @@ void ComboPanel::render(RenderWindow& win) {
     win.draw(expTxt);
 
     // ==========================================
-    // 4. 4 THẺ THỐNG KÊ KPI (STAT CARDS GRID)
+    // 4. TOOLBAR & FILTER PILLS
     // ==========================================
-    float statY = position.y + 114.f;
-    float cardW = (width - 60.f - 45.f) / 4.f;
-    float cardH = 90.f;
-
-    // Compute real summary metrics from allCombos & tickets.txt
-    long long sumComboPrices = 0;
-    unordered_set<wstring> distinctCats;
-    for (const auto& c : allCombos) {
-        sumComboPrices += c.price;
-        distinctCats.insert(c.category);
-    }
-    long long avgMenuPrice = allCombos.empty() ? 0 : (sumComboPrices / static_cast<long long>(allCombos.size()));
-
-    long long totalFbRev = 0;
-    unordered_map<string, int> soldQtyByCode;
-    {
-        unordered_map<string, int> priceByKey;
-        for (const auto& c : allCombos) {
-            priceByKey[c.id] = c.price;
-            priceByKey[ws2s(c.name)] = c.price;
-        }
-        AdminTicketRepository tRepo(FileUtils::resolveDataPath("data/tickets.txt"));
-        DLL<Ticket> tickets = tRepo.loadAll();
-        for (int i = 0; i < tickets.getSize(); ++i) {
-            const string& cs = tickets[i].comboName;
-            if (cs.empty() || cs == "Không có" || cs == "None") continue;
-            stringstream css(cs);
-            string tok;
-            while (getline(css, tok, ',')) {
-                size_t a = tok.find_first_not_of(" \t\r\n");
-                size_t b = tok.find_last_not_of(" \t\r\n");
-                if (a == string::npos) continue;
-                string item = tok.substr(a, b - a + 1);
-                string code = item;
-                int qty = 1;
-                size_t col = item.find(":x");
-                if (col != string::npos) {
-                    code = item.substr(0, col);
-                    try { qty = max(1, stoi(item.substr(col + 2))); } catch (...) { qty = 1; }
-                } else {
-                    size_t xpos = item.rfind(" x");
-                    if (xpos != string::npos) {
-                        code = item.substr(0, xpos);
-                        try { qty = max(1, stoi(item.substr(xpos + 2))); } catch (...) { qty = 1; }
-                    }
-                }
-                soldQtyByCode[code] += qty;
-                if (priceByKey.count(code)) {
-                    totalFbRev += static_cast<long long>(priceByKey[code]) * qty;
-                }
-            }
-        }
-    }
-    string bestCode;
-    int bestQty = 0;
-    for (const auto& kv : soldQtyByCode) {
-        if (kv.second > bestQty) { bestQty = kv.second; bestCode = kv.first; }
-    }
-    wstring bestLabel = L"Ch\u01b0a c\u00f3 d\u1eef li\u1ec7u";
-    if (!bestCode.empty()) {
-        bestLabel = s2ws(bestCode);
-        for (const auto& c : allCombos) {
-            if (c.id == bestCode || ws2s(c.name) == bestCode) {
-                bestLabel = s2ws(c.id) + L": " + c.name;
-                break;
-            }
-        }
-    }
-
-    auto drawCenteredComboKpi = [&](float cX, const wstring& titleStr, const wstring& valStr, const wstring& subStr) {
-        drawRoundedCard(win, {cX, statY}, {cardW, cardH}, 10.f, Color::White, 1.f, Color(226, 232, 240));
-
-        Text tLbl(boldFont, titleStr, 14);
-        tLbl.setFillColor(Color(100, 116, 139));
-        FloatRect tb = tLbl.getLocalBounds();
-        tLbl.setPosition({std::round(cX + (cardW - tb.size.x) / 2.f - tb.position.x), std::round(statY + 12.f)});
-        win.draw(tLbl);
-
-        Text tVal(boldFont, valStr, 22);
-        tVal.setFillColor(Color(23, 32, 51));
-        FloatRect vb = tVal.getLocalBounds();
-        tVal.setPosition({std::round(cX + (cardW - vb.size.x) / 2.f - vb.position.x), std::round(statY + 34.f)});
-        win.draw(tVal);
-
-        Text tSub(font, subStr, 16);
-        tSub.setFillColor(Color(100, 116, 139));
-        FloatRect sb = tSub.getLocalBounds();
-        tSub.setPosition({std::round(cX + (cardW - sb.size.x) / 2.f - sb.position.x), std::round(statY + 62.f)});
-        win.draw(tSub);
-    };
-
-    float c1X = position.x + 30.f;
-    float c2X = c1X + cardW + 15.f;
-    float c3X = c2X + cardW + 15.f;
-    float c4X = c3X + cardW + 15.f;
-    if (bestLabel.size() > 16) bestLabel = bestLabel.substr(0, 14) + L"..";
-
-    drawCenteredComboKpi(c1X, L"T\u1ed4NG DANH M\u1ee4C", to_wstring(allCombos.size()), to_wstring(distinctCats.size()) + L" nh\u00f3m s\u1ea3n ph\u1ea9m F&B");
-    drawCenteredComboKpi(c2X, L"DOANH THU F&B", s2ws(formatPrice((int)min(totalFbRev, 2000000000LL))), L"T\u1ed5ng doanh thu combo \u0111\u00e3 b\u00e1n");
-    drawCenteredComboKpi(c3X, L"BEST SELLER", bestLabel, to_wstring(bestQty) + L" ph\u1ea7n \u0111\u00e3 b\u00e1n ra");
-    drawCenteredComboKpi(c4X, L"GI\u00c1 TR\u1eca TRUNG B\u00ccNH", s2ws(formatPrice((int)avgMenuPrice)), L"\u0110\u01a1n gi\u00e1 trung b\u00ecnh th\u1ef1c \u0111\u01a1n");
-
-    // ==========================================
-    // 5. TOOLBAR & FILTER PILLS
-    // ==========================================
-    float tbY = position.y + 216.f;
+    float tbY = position.y + 114.f;
 
     auto drawToolbarBtn = [&](float bx, float bw, Color bg, Color fg, const wstring& label, Color border = Color::Transparent) {
         drawRoundedCard(win, {bx, tbY}, {bw, 38.f}, 6.f, bg, border == Color::Transparent ? 0.f : 1.f, border);
@@ -874,13 +769,13 @@ void ComboPanel::render(RenderWindow& win) {
         txt.setPosition({std::round(bx + (bw - b.size.x) / 2.f - b.position.x), std::round(tbY + (38.f - b.size.y) / 2.f - b.position.y)});
         win.draw(txt);
     };
-    drawToolbarBtn(position.x + 30.f, 134.f, Color(21, 128, 61), Color::White, L"+ Th\u00eam combo");
-    drawToolbarBtn(position.x + 174.f, 122.f, Color(217, 119, 6), Color::White, L"S\u1eeda combo");
+    drawToolbarBtn(position.x + 30.f, 134.f, Color(8, 125, 181), Color::White, L"+ Th\u00eam combo");
+    drawToolbarBtn(position.x + 174.f, 122.f, Color(8, 125, 181), Color::White, L"S\u1eeda combo");
     drawToolbarBtn(position.x + 306.f, 122.f, Color(220, 38, 38), Color::White, L"X\u00f3a combo");
-    drawToolbarBtn(position.x + width - 180.f, 150.f, Color(238, 242, 255), Color(67, 56, 202), L"\u0110\u1ed3ng b\u1ed9 m\u00e1y POS", Color(199, 210, 254));
+    drawToolbarBtn(position.x + width - 180.f, 150.f, Color(8, 125, 181), Color::White, L"\u0110\u1ed3ng b\u1ed9 m\u00e1y POS");
 
     // Dòng 2: Ô tìm kiếm & Bộ lọc (căn giữa dọc, tự động xuống dòng nếu hẹp)
-    float fltY = position.y + 266.f;
+    float fltY = position.y + 164.f;
     float searchW = min(320.f, max(220.f, width * 0.24f));
     drawRoundedCard(win, {position.x + 30.f, fltY}, {searchW, 38.f}, 6.f, Color::White, searchActive ? 1.5f : 1.f, searchActive ? Color(8, 125, 181) : Color(203, 213, 225));
 
@@ -940,10 +835,10 @@ void ComboPanel::render(RenderWindow& win) {
     }
 
     // ==========================================
-    // 6. BẢNG DỮ LIỆU COMBO (DATA TABLE)
+    // 5. BẢNG DỮ LIỆU COMBO (DATA TABLE)
     // ==========================================
     float tableX = position.x + 30.f;
-    float tableY = position.y + (wrapped ? 360.f : 318.f);
+    float tableY = position.y + (wrapped ? 258.f : 216.f);
     float tableW = width - 60.f;
     float tableRight = tableX + tableW;
     float rowH = 76.f;
@@ -1075,16 +970,12 @@ void ComboPanel::render(RenderWindow& win) {
         subTxt.setPosition({comboTextX, rY + 35.f});
         win.draw(subTxt);
 
-        // 4. Phân loại (Badge pill căn giữa trong [div2, div3])
-        Color catBg = Color(241, 245, 249);
-        Color catFg = Color(71, 85, 105);
-        if (itm.category == L"B\u1eafp ng\u1ecdt") { catBg = Color(254, 243, 199); catFg = Color(180, 83, 9); }
-        else if (itm.category == L"B\u1eafp m\u1eb7n") { catBg = Color(254, 215, 170); catFg = Color(194, 65, 12); }
-        else if (itm.category == L"Combo \u0110\u01a1n") { catBg = Color(224, 242, 254); catFg = Color(8, 125, 181); }
-        else if (itm.category == L"Combo Nh\u00f3m") { catBg = Color(243, 232, 255); catFg = Color(126, 34, 206); }
+        // 4. Phân loại (Badge pill căn giữa trong [div2, div3], đồng bộ màu xanh giống Tiêu chuẩn)
+        const Color catBg = Color(224, 242, 254);
+        const Color catFg = Color(8, 125, 181);
 
         float catPillX = div2 + ((div3 - div2) - 102.f) / 2.f;
-        drawRoundedCard(win, {catPillX, rY + 24.f}, {102.f, 28.f}, 14.f, catBg);
+        drawRoundedCard(win, {catPillX, rY + 24.f}, {102.f, 28.f}, 14.f, catBg, 1.f, Color(186, 230, 253));
         Text catTxt(boldFont, itm.category, 14); catTxt.setFillColor(catFg);
         FloatRect ctb = catTxt.getLocalBounds();
         catTxt.setPosition({std::round(catPillX + (102.f - ctb.size.x) / 2.f - ctb.position.x), std::round(rY + 24.f + (28.f - ctb.size.y) / 2.f - ctb.position.y)});
@@ -1127,9 +1018,9 @@ void ComboPanel::render(RenderWindow& win) {
     wstring pageInfoStr = filteredCombos.empty()
         ? L"Không có sản phẩm combo nào"
         : (L"Hiển thị " + to_wstring(fromIdx) + L" – " + to_wstring(toIdx) + L" trên tổng số " + to_wstring(filteredCombos.size()) + L" sản phẩm combo");
-    Text pageInfo(font, pageInfoStr, 14);
+    Text pageInfo(font, pageInfoStr, 17);
     pageInfo.setFillColor(Color(100, 116, 139));
-    pageInfo.setPosition({position.x + 30.f, pagY + 7.f});
+    pageInfo.setPosition({position.x + 30.f, pagY + 5.f});
     win.draw(pageInfo);
 
     float rightEdge = position.x + 30.f + tableW;
