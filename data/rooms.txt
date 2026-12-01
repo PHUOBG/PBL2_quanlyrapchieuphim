@@ -3,3 +3,4 @@ PHONG_002|Phòng Chiếu 2|9|9|81
 PHONG_003|Phòng Chiếu 3|9|9|81
 PHONG_004|Phòng Chiếu 4|9|9|81
 PHONG_004|Phòng 4|6|6|36
+PHONG_005|Phòng 5|6|6|36

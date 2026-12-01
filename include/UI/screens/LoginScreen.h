@@ -61,9 +61,11 @@ private:
     bool forgotBtnHovered = false;
     bool forgotCloseHovered = false;
 
-    // Brand logo
+    // Brand logo & outer background
     Texture logoTexture;
     optional<Sprite> logoSprite;
+    Texture bgTexture;
+    optional<Sprite> bgSprite;
 
     // Helper functions
     wstring bullets(size_t n);

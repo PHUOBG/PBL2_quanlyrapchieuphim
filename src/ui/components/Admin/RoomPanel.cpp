@@ -790,33 +790,6 @@ void RoomPanel::render(RenderWindow& win) {
     title.setPosition({position.x + 115.f, position.y + 30.f});
     win.draw(title);
 
-    // Badge "Hoạt động ổn định" (đồng bộ màu xanh dương với các chức năng khác)
-    FloatRect tbBounds = title.getGlobalBounds();
-    Text gTxt(boldFont, L"Ho\u1ea1t \u0111\u1ed9ng \u1ed5n \u0111\u1ecbnh", 14);
-    gTxt.setFillColor(Color(8, 125, 181));
-    FloatRect gtb = gTxt.getLocalBounds();
-    float dotRadius = 3.5f;
-    float dotGap = 6.f;
-    float padH = 12.f;
-    float badgeW = padH * 2.f + dotRadius * 2.f + dotGap + gtb.size.x;
-    float badgeH = 26.f;
-    float badgeX = tbBounds.position.x + tbBounds.size.x + 14.f;
-    float badgeY = position.y + 32.f;
-    drawRoundedCard(win, {badgeX, badgeY}, {badgeW, badgeH}, 13.f, Color(224, 242, 254));
-
-    float contentW = dotRadius * 2.f + dotGap + gtb.size.x;
-    float startX = badgeX + (badgeW - contentW) / 2.f;
-    CircleShape gDot(dotRadius);
-    gDot.setFillColor(Color(8, 125, 181));
-    gDot.setPosition({startX, badgeY + (badgeH - dotRadius * 2.f) / 2.f});
-    win.draw(gDot);
-
-    gTxt.setPosition({
-        startX + dotRadius * 2.f + dotGap - gtb.position.x,
-        badgeY + (badgeH - gtb.size.y) / 2.f - gtb.position.y
-    });
-    win.draw(gTxt);
-
     Text subTitle(font, L"H\u1ec7 th\u1ed1ng c\u1ea5u h\u00ecnh s\u01a1 \u0111\u1ed3 gh\u1ebf v\u00e0 gi\u00e1m s\u00e1t tr\u1ea1ng th\u00e1i ph\u00f2ng chi\u1ebfu t\u1ea1i c\u1ee5m r\u1ea1p \u0110\u00e0 N\u1eb5ng", 17);
     subTitle.setFillColor(Color(100, 116, 139));
     subTitle.setPosition({std::round(position.x + 115.f), std::round(position.y + 61.f)});
@@ -844,8 +817,8 @@ void RoomPanel::render(RenderWindow& win) {
     });
     win.draw(addTxt);
 
-    // Nút 3: Xóa phòng
-    drawRoundedCard(win, {position.x + width - 170.f, btnY}, {140.f, 38.f}, 8.f, Color(220, 38, 38));
+    // Nút 3: Xóa phòng (đồng bộ màu xanh dương với + Thêm phòng chiếu)
+    drawRoundedCard(win, {position.x + width - 170.f, btnY}, {140.f, 38.f}, 8.f, Color(8, 125, 181));
     Text delTxt(boldFont, L"X\u00f3a ph\u00f2ng", 14);
     delTxt.setFillColor(Color::White);
     FloatRect delb = delTxt.getLocalBounds();
@@ -858,12 +831,12 @@ void RoomPanel::render(RenderWindow& win) {
     // ==========================================
     // 4. SECTION HEADER (Thanh tiêu đề tĩnh, không click nhầm)
     // ==========================================
-    drawRoundedCard(win, {position.x + 30.f, position.y + 116.f}, {280.f, 36.f}, 8.f, Color::White, 1.f, Color(226, 232, 240));
-    Text secHeadTxt(boldFont, L"C\u1ea5u h\u00ecnh & S\u01a1 \u0111\u1ed3 gh\u1ebf tr\u1ef1c quan", 14);
+    drawRoundedCard(win, {position.x + 30.f, position.y + 116.f}, {310.f, 36.f}, 8.f, Color::White, 1.f, Color(226, 232, 240));
+    Text secHeadTxt(boldFont, L"C\u1ea5u h\u00ecnh & S\u01a1 \u0111\u1ed3 gh\u1ebf tr\u1ef1c quan", 16);
     secHeadTxt.setFillColor(Color(8, 125, 181));
     FloatRect shb = secHeadTxt.getLocalBounds();
     secHeadTxt.setPosition({
-        position.x + 30.f + (280.f - shb.size.x) / 2.f - shb.position.x,
+        position.x + 30.f + (310.f - shb.size.x) / 2.f - shb.position.x,
         position.y + 116.f + (36.f - shb.size.y) / 2.f - shb.position.y
     });
     win.draw(secHeadTxt);
@@ -876,25 +849,11 @@ void RoomPanel::render(RenderWindow& win) {
     float cardH = height - 230.f;
     drawRoundedCard(win, {position.x + 30.f, cardY}, {leftCardW, cardH}, 14.f, Color::White, 1.f, Color(226, 232, 240));
 
-    // Tiêu đề form & Badge "BÌNH THƯỜNG" (cân đối, sắc nét)
+    // Tiêu đề form
     Text formTitle(boldFont, L"Th\u00f4ng tin ph\u00f2ng chi\u1ebfu", 18);
     formTitle.setFillColor(Color(23, 32, 51));
     formTitle.setPosition({position.x + 50.f, cardY + 18.f});
     win.draw(formTitle);
-
-    Text stBadge(boldFont, L"B\u00ccNH TH\u01af\u1edcNG", 11);
-    stBadge.setFillColor(Color(4, 120, 87));
-    FloatRect sbb = stBadge.getLocalBounds();
-    float sBadgeW = sbb.size.x + 22.f;
-    float sBadgeH = 22.f;
-    float sBadgeX = position.x + 30.f + leftCardW - 20.f - sBadgeW;
-    float sBadgeY = cardY + 19.f;
-    drawRoundedCard(win, {sBadgeX, sBadgeY}, {sBadgeW, sBadgeH}, 11.f, Color(209, 250, 229));
-    stBadge.setPosition({
-        std::round(sBadgeX + (sBadgeW - sbb.size.x) / 2.f - sbb.position.x),
-        std::round(sBadgeY + (sBadgeH - sbb.size.y) / 2.f - sbb.position.y - 0.5f)
-    });
-    win.draw(stBadge);
 
     // 1. Chọn phòng chiếu
     Text lbl1(boldFont, L"Ch\u1ecdn ph\u00f2ng chi\u1ebfu:", 14); lbl1.setFillColor(Color(51, 65, 85)); lbl1.setPosition({position.x + 50.f, cardY + 60.f}); win.draw(lbl1);
@@ -986,43 +945,37 @@ void RoomPanel::render(RenderWindow& win) {
     Text seatTypeTxt(boldFont, seatLabel, 14); seatTypeTxt.setFillColor(Color(23, 32, 51)); seatTypeTxt.setPosition({position.x + 62.f, cardY + 477.f}); win.draw(seatTypeTxt);
     Text arr3(boldFont, L"\u25bc", 14); arr3.setFillColor(Color(100, 116, 139)); arr3.setPosition({position.x + leftCardW - 15.f, cardY + 479.f}); win.draw(arr3);
 
-    // Mẹo hướng dẫn (chia thành 2 dòng gọn gàng, không bị tràn ra ngoài khung)
-    Text hintTxt(font, L"* M\u1eb9o: Click tr\u1ef1c ti\u1ebfp v\u00e0o gh\u1ebf tr\u00ean s\u01a1 \u0111\u1ed3 b\u00ean ph\u1ea3i\n  \u0111\u1ec3 chuy\u1ec3n \u0111\u1ed5i lo\u1ea1i gh\u1ebf t\u1ee9c th\u00ec.", 13);
-    hintTxt.setFillColor(Color(100, 116, 139));
-    hintTxt.setPosition({position.x + 50.f, cardY + 516.f});
-    win.draw(hintTxt);
-
-    // Thẻ Thống kê loại ghế (đồng nhất cỡ chữ 14 cho toàn bộ nhãn & số lượng)
+    // Thẻ Thống kê loại ghế (căn chỉnh lại lấp khoảng trống sau khi bỏ Mẹo)
     int cntStd = 0, cntVip = 0, cntSwt = 0, cntMnt = 0;
     updateSeatStatistics(cntStd, cntVip, cntSwt, cntMnt);
     int totalSeats = cntStd + cntVip + cntSwt + cntMnt;
 
-    float statCardY = cardY + 558.f;
+    float statCardY = cardY + 528.f;
     float statCardW = leftCardW - 40.f;
     float statRightX = position.x + 50.f + statCardW - 14.f;
-    drawRoundedCard(win, {position.x + 50.f, statCardY}, {statCardW, 110.f}, 10.f, Color(241, 245, 249));
+    drawRoundedCard(win, {position.x + 50.f, statCardY}, {statCardW, 128.f}, 10.f, Color(241, 245, 249));
 
-    Text stHead(boldFont, L"Th\u1ed1ng k\u00ea lo\u1ea1i gh\u1ebf", 14); stHead.setFillColor(Color(23, 32, 51)); stHead.setPosition({position.x + 64.f, statCardY + 11.f}); win.draw(stHead);
+    Text stHead(boldFont, L"Th\u1ed1ng k\u00ea lo\u1ea1i gh\u1ebf", 14); stHead.setFillColor(Color(23, 32, 51)); stHead.setPosition({position.x + 64.f, statCardY + 14.f}); win.draw(stHead);
     Text stTotal(font, to_wstring(totalSeats) + L" gh\u1ebf", 14); stTotal.setFillColor(Color(8, 125, 181));
-    stTotal.setPosition({statRightX - stTotal.getLocalBounds().size.x, statCardY + 11.f}); win.draw(stTotal);
+    stTotal.setPosition({statRightX - stTotal.getLocalBounds().size.x, statCardY + 14.f}); win.draw(stTotal);
 
     // Ghế Thường
-    CircleShape c1(3.5f); c1.setFillColor(Color(148, 163, 184)); c1.setPosition({position.x + 64.f, statCardY + 41.f}); win.draw(c1);
-    Text c1T(font, L"Gh\u1ebf Th\u01b0\u1eddng", 14); c1T.setFillColor(Color(71, 85, 105)); c1T.setPosition({position.x + 78.f, statCardY + 36.f}); win.draw(c1T);
+    CircleShape c1(3.5f); c1.setFillColor(Color(148, 163, 184)); c1.setPosition({position.x + 64.f, statCardY + 47.f}); win.draw(c1);
+    Text c1T(font, L"Gh\u1ebf Th\u01b0\u1eddng", 14); c1T.setFillColor(Color(71, 85, 105)); c1T.setPosition({position.x + 78.f, statCardY + 42.f}); win.draw(c1T);
     Text c1V(font, to_wstring(cntStd) + L" gh\u1ebf", 14); c1V.setFillColor(Color(51, 65, 85));
-    c1V.setPosition({statRightX - c1V.getLocalBounds().size.x, statCardY + 36.f}); win.draw(c1V);
+    c1V.setPosition({statRightX - c1V.getLocalBounds().size.x, statCardY + 42.f}); win.draw(c1V);
 
     // Ghế VIP
-    CircleShape c2(3.5f); c2.setFillColor(Color(245, 158, 11)); c2.setPosition({position.x + 64.f, statCardY + 64.f}); win.draw(c2);
-    Text c2T(font, L"Gh\u1ebf VIP", 14); c2T.setFillColor(Color(71, 85, 105)); c2T.setPosition({position.x + 78.f, statCardY + 59.f}); win.draw(c2T);
+    CircleShape c2(3.5f); c2.setFillColor(Color(245, 158, 11)); c2.setPosition({position.x + 64.f, statCardY + 74.f}); win.draw(c2);
+    Text c2T(font, L"Gh\u1ebf VIP", 14); c2T.setFillColor(Color(71, 85, 105)); c2T.setPosition({position.x + 78.f, statCardY + 69.f}); win.draw(c2T);
     Text c2V(font, to_wstring(cntVip) + L" gh\u1ebf", 14); c2V.setFillColor(Color(217, 119, 6));
-    c2V.setPosition({statRightX - c2V.getLocalBounds().size.x, statCardY + 59.f}); win.draw(c2V);
+    c2V.setPosition({statRightX - c2V.getLocalBounds().size.x, statCardY + 69.f}); win.draw(c2V);
 
     // Ghế Sweetbox
-    CircleShape c3(3.5f); c3.setFillColor(Color(30, 58, 95)); c3.setPosition({position.x + 64.f, statCardY + 87.f}); win.draw(c3);
-    Text c3T(font, L"Gh\u1ebf \u0110\u00f4i Sweetbox", 14); c3T.setFillColor(Color(71, 85, 105)); c3T.setPosition({position.x + 78.f, statCardY + 82.f}); win.draw(c3T);
+    CircleShape c3(3.5f); c3.setFillColor(Color(30, 58, 95)); c3.setPosition({position.x + 64.f, statCardY + 101.f}); win.draw(c3);
+    Text c3T(font, L"Gh\u1ebf \u0110\u00f4i Sweetbox", 14); c3T.setFillColor(Color(71, 85, 105)); c3T.setPosition({position.x + 78.f, statCardY + 96.f}); win.draw(c3T);
     Text c3V(font, to_wstring(cntSwt / 2) + L" c\u1eb7p", 14); c3V.setFillColor(Color(30, 58, 95));
-    c3V.setPosition({statRightX - c3V.getLocalBounds().size.x, statCardY + 82.f}); win.draw(c3V);
+    c3V.setPosition({statRightX - c3V.getLocalBounds().size.x, statCardY + 96.f}); win.draw(c3V);
 
     // 2 Nút cuối: LƯU và HỦY BỎ
     float actBtnY = cardY + cardH - 58.f;

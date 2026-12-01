@@ -38,6 +38,8 @@ private:
 
     Texture logoTexture;
     optional<Sprite> logoSprite;
+    Texture bgTexture;
+    optional<Sprite> bgSprite;
 
     // Cached layout rects for hit-testing in update()
     array<FloatRect, 6> fieldRects;

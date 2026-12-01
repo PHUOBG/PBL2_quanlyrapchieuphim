@@ -194,14 +194,23 @@ public:
     }
 
     /**
-     * @brief Mở file đã xuất bằng ứng dụng mặc định của hệ thống và kiểm tra thành công thực tế.
+     * @brief Mở file đã xuất trực tiếp bằng Microsoft Excel (fallback về ứng dụng mặc định nếu không có Excel).
      * @return true nếu ứng dụng mở thành công, false nếu có lỗi hoặc không tìm thấy ứng dụng liên kết.
      */
     static bool openExportedFile(const std::string& path) {
 #ifdef _WIN32
         std::filesystem::path absPath = std::filesystem::absolute(path);
-        // ShellExecuteA trả về HINSTANCE > 32 nếu thành công (SE_ERR_* <= 32 khi thất bại)
-        HINSTANCE hInst = ShellExecuteA(NULL, "open", absPath.string().c_str(), NULL, NULL, SW_SHOWNORMAL);
+        std::wstring widePath = absPath.wstring();
+        std::wstring quotedArg = L"\"" + widePath + L"\"";
+
+        // Ưu tiên mở trực tiếp bằng Microsoft Excel để tránh mở nhầm bằng VS Code / trình đọc text mặc định của .csv
+        HINSTANCE hInst = ShellExecuteW(NULL, L"open", L"excel.exe", quotedArg.c_str(), NULL, SW_SHOWNORMAL);
+        if (reinterpret_cast<intptr_t>(hInst) > 32) {
+            return true;
+        }
+
+        // Fallback nếu máy không cài Microsoft Excel
+        hInst = ShellExecuteW(NULL, L"open", widePath.c_str(), NULL, NULL, SW_SHOWNORMAL);
         return reinterpret_cast<intptr_t>(hInst) > 32;
 #else
         int ret = system(("start \"\" \"" + path + "\"").c_str());

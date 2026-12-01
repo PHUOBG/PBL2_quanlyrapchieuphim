@@ -22,6 +22,11 @@ LoginScreen::LoginScreen(const Font& fontRef, AuthService& authRef)
         logoTexture.setSmooth(true);
         logoSprite.emplace(logoTexture);
     }
+
+    if (FileUtils::safeLoadFromFile(bgTexture, "assets/images/login_bg.jpg")) {
+        bgTexture.setSmooth(true);
+        bgSprite.emplace(bgTexture);
+    }
 }
 
 wstring LoginScreen::bullets(size_t n) {
@@ -528,13 +533,25 @@ void LoginScreen::draw(RenderWindow& window) {
     const float W = (float)winSize.x;
     const float H = (float)winSize.y;
 
-    // 1. Off-white canvas background (#F4F6F9)
-    RectangleShape bgCanvas({W, H});
-    bgCanvas.setFillColor(Color(244, 246, 249));
-    window.draw(bgCanvas);
+    // 1. Background (Cinema image with subtle dark scrim, or fallback off-white canvas)
+    if (bgSprite) {
+        Vector2u bSize = bgTexture.getSize();
+        float scaleX = W / (float)bSize.x;
+        float scaleY = H / (float)bSize.y;
+        float scale = max(scaleX, scaleY);
+        bgSprite->setScale({scale, scale});
+        bgSprite->setPosition({(W - bSize.x * scale) / 2.f, (H - bSize.y * scale) / 2.f});
+        window.draw(*bgSprite);
 
-    // Modern subtle dot grid
-    drawDotGrid(window, W, H);
+        RectangleShape scrim({W, H});
+        scrim.setFillColor(Color(10, 18, 35, 110));
+        window.draw(scrim);
+    } else {
+        RectangleShape bgCanvas({W, H});
+        bgCanvas.setFillColor(Color(244, 246, 249));
+        window.draw(bgCanvas);
+        drawDotGrid(window, W, H);
+    }
 
     // 2. Top Header Bar
     if (logoSprite) {
@@ -543,13 +560,13 @@ void LoginScreen::draw(RenderWindow& window) {
         logoSprite->setPosition({24.f, 16.f});
         window.draw(*logoSprite);
     } else {
-        drawVectorHeaderScreen(window, {24.f, 20.f}, Color(30, 41, 59));
+        drawVectorHeaderScreen(window, {24.f, 20.f}, bgSprite ? Color(241, 245, 249) : Color(30, 41, 59));
     }
 
     Text headerTitle(boldFont);
     headerTitle.setString(L"PBL2 \u2013 H\u1ec6 TH\u1ed0NG \u0110\u1eb6T V\u00c9 XEM PHIM K\u1ebeT H\u1ee2P TH\u1ed0NG K\u00ca PH\u00c2N T\u00cdCH DOANH THU");
     headerTitle.setCharacterSize(14);
-    headerTitle.setFillColor(Color(30, 41, 59));
+    headerTitle.setFillColor(bgSprite ? Color(241, 245, 249) : Color(30, 41, 59));
     headerTitle.setPosition({56.f, 19.f});
     window.draw(headerTitle);
 
@@ -960,13 +977,14 @@ void LoginScreen::draw(RenderWindow& window) {
     window.draw(regLink);
 
     // 6. Bottom Footer Bar
-    Text footLeft(font, L"\u00a9 2025 PBL2 \u2013 B\u1ed9 m\u00f4n \u0110\u1ed3 \u00e1n L\u1eadp tr\u00ecnh t\u00ednh to\u00e1n", 14);
-    footLeft.setFillColor(Color(100, 116, 139));
+    Color footCol = bgSprite ? Color(226, 232, 240) : Color(100, 116, 139);
+    Text footLeft(font, L"\u00a9 2026 PBL2 \u2013 B\u1ed9 m\u00f4n \u0110\u1ed3 \u00e1n L\u1eadp tr\u00ecnh t\u00ednh to\u00e1n", 14);
+    footLeft.setFillColor(footCol);
     footLeft.setPosition({cardX, H - 32.f});
     window.draw(footLeft);
 
     Text footRight(font, L"\u0110i\u1ec1u kho\u1ea3n d\u1ecbch v\u1ee5   \u2022   Tr\u1ee3 gi\u00fap k\u1ef9 thu\u1eadt", 14);
-    footRight.setFillColor(Color(100, 116, 139));
+    footRight.setFillColor(footCol);
     FloatRect frb = footRight.getLocalBounds();
     footRight.setPosition({cardX + cardW - frb.size.x, H - 32.f});
     window.draw(footRight);

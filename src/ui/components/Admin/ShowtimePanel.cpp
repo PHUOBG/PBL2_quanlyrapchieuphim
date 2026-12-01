@@ -787,7 +787,7 @@ void ShowtimePanel::render(RenderWindow& win) {
     // ==========================================
     UITheme::drawSectionHeaderCard(win, position.x + 30.f, position.y + 16.f, width - 60.f,
                                    L"Qu\u1ea3n l\u00fd su\u1ea5t chi\u1ebfu",
-                                   L"L\u1ecbch bi\u1ec3u ho\u1ea1t \u0111\u1ed9ng",
+                                   L"",
                                    Color(224, 242, 254), Color(8, 125, 181),
                                    L"\u0110i\u1ec1u ph\u1ed1i l\u1ecbch chi\u1ebfu theo ph\u00f2ng, theo d\u00f5i t\u1ef7 l\u1ec7 l\u1ea5p \u0111\u1ea7y gh\u1ebf v\u00e0 ph\u00e2n b\u1ed1 khung gi\u1edd chi\u1ebfu.",
                                    boldFont, font, false);
@@ -829,24 +829,24 @@ void ShowtimePanel::render(RenderWindow& win) {
     drawRoundedCard(win, {position.x + 30.f, fCardY}, {width - 60.f, 166.f}, 12.f, Color::White, 1.f, Color(226, 232, 240));
 
     // Ngày chiếu
-    Text lblDate(boldFont, L"Ng\u00e0y chi\u1ebfu", 14); lblDate.setFillColor(Color(71, 85, 105)); lblDate.setPosition({position.x + 50.f, fCardY + 16.f}); win.draw(lblDate);
+    Text lblDate(boldFont, L"Ng\u00e0y chi\u1ebfu", 16); lblDate.setFillColor(Color(71, 85, 105)); lblDate.setPosition({position.x + 50.f, fCardY + 14.f}); win.draw(lblDate);
     drawRoundedCard(win, {position.x + 50.f, fCardY + 38.f}, {230.f, 38.f}, 8.f, Color(248, 250, 252), 1.f, Color(203, 213, 225));
-    Text valDate(font, L"10/27/2026", 14); valDate.setFillColor(Color(23, 32, 51)); valDate.setPosition({position.x + 62.f, fCardY + 47.f}); win.draw(valDate);
+    Text valDate(font, L"10/27/2026", 16); valDate.setFillColor(Color(23, 32, 51)); valDate.setPosition({position.x + 62.f, fCardY + 45.f}); win.draw(valDate);
 
     // Phòng chiếu
-    Text lblRoom(boldFont, L"Ph\u00f2ng chi\u1ebfu", 14); lblRoom.setFillColor(Color(71, 85, 105)); lblRoom.setPosition({position.x + 310.f, fCardY + 16.f}); win.draw(lblRoom);
+    Text lblRoom(boldFont, L"Ph\u00f2ng chi\u1ebfu", 16); lblRoom.setFillColor(Color(71, 85, 105)); lblRoom.setPosition({position.x + 310.f, fCardY + 14.f}); win.draw(lblRoom);
     drawRoundedCard(win, {position.x + 310.f, fCardY + 38.f}, {230.f, 38.f}, 8.f, Color(248, 250, 252), 1.f, Color(203, 213, 225));
-    Text valRoom(font, selectedRoom, 14); valRoom.setFillColor(Color(23, 32, 51)); valRoom.setPosition({position.x + 322.f, fCardY + 47.f}); win.draw(valRoom);
+    Text valRoom(font, selectedRoom, 16); valRoom.setFillColor(Color(23, 32, 51)); valRoom.setPosition({position.x + 322.f, fCardY + 45.f}); win.draw(valRoom);
     Text arrRoom(boldFont, L"\u25bc", 14); arrRoom.setFillColor(Color(100, 116, 139)); arrRoom.setPosition({position.x + 515.f, fCardY + 50.f}); win.draw(arrRoom);
 
     // Trạng thái bán vé
-    Text lblStat(boldFont, L"Tr\u1ea1ng th\u00e1i b\u00e1n v\u00e9", 14); lblStat.setFillColor(Color(71, 85, 105)); lblStat.setPosition({position.x + 50.f, fCardY + 88.f}); win.draw(lblStat);
+    Text lblStat(boldFont, L"Tr\u1ea1ng th\u00e1i b\u00e1n v\u00e9", 16); lblStat.setFillColor(Color(71, 85, 105)); lblStat.setPosition({position.x + 50.f, fCardY + 86.f}); win.draw(lblStat);
     drawRoundedCard(win, {position.x + 50.f, fCardY + 108.f}, {230.f, 36.f}, 8.f, Color(248, 250, 252), 1.f, Color(203, 213, 225));
-    Text valStat(font, selectedStatus, 14); valStat.setFillColor(Color(23, 32, 51)); valStat.setPosition({position.x + 62.f, fCardY + 116.f}); win.draw(valStat);
+    Text valStat(font, selectedStatus, 16); valStat.setFillColor(Color(23, 32, 51)); valStat.setPosition({position.x + 62.f, fCardY + 115.f}); win.draw(valStat);
     Text arrStat(boldFont, L"\u25bc", 14); arrStat.setFillColor(Color(100, 116, 139)); arrStat.setPosition({position.x + 250.f, fCardY + 119.f}); win.draw(arrStat);
 
     // Ô tìm kiếm nhanh suất chiếu (Tên phim, Phòng, Giờ)
-    Text lblSearch(boldFont, L"T\u00ecm ki\u1ebfm su\u1ea5t chi\u1ebfu", 14); lblSearch.setFillColor(Color(71, 85, 105)); lblSearch.setPosition({position.x + 310.f, fCardY + 88.f}); win.draw(lblSearch);
+    Text lblSearch(boldFont, L"T\u00ecm ki\u1ebfm su\u1ea5t chi\u1ebfu", 16); lblSearch.setFillColor(Color(71, 85, 105)); lblSearch.setPosition({position.x + 310.f, fCardY + 86.f}); win.draw(lblSearch);
     drawRoundedCard(win, {position.x + 310.f, fCardY + 108.f}, {230.f, 36.f}, 8.f,
                     searchFocused ? Color::White : Color(248, 250, 252),
                     searchFocused ? 1.8f : 1.f,
@@ -854,9 +854,9 @@ void ShowtimePanel::render(RenderWindow& win) {
     wstring dispSearch = searchQuery.empty()
         ? (searchFocused ? L"|" : L"T\u00ecm phim, ph\u00f2ng, gi\u1edd...")
         : (searchQuery + (searchFocused ? L"|" : L""));
-    Text valSearch(font, dispSearch, 14);
+    Text valSearch(font, dispSearch, 16);
     valSearch.setFillColor(searchQuery.empty() && !searchFocused ? Color(148, 163, 184) : Color(23, 32, 51));
-    valSearch.setPosition({position.x + 322.f, fCardY + 117.f});
+    valSearch.setPosition({position.x + 322.f, fCardY + 115.f});
     win.draw(valSearch);
     if (!searchQuery.empty()) {
         UITheme::drawCloseIcon(win, {position.x + 522.f, fCardY + 126.f}, 10.f, Color(148, 163, 184), 1.8f);
@@ -1052,7 +1052,7 @@ void ShowtimePanel::render(RenderWindow& win) {
     // ==========================================
     float pagY = position.y + 800.f;
     wstring showInfo = L"Hi\u1ec3n th\u1ecb 1 \u2013 " + to_wstring(count) + L" tr\u00ean t\u1ed5ng s\u1ed1 " + to_wstring(filteredShowtimes.size()) + L" su\u1ea5t chi\u1ebfu";
-    Text pageInfo(font, showInfo, 14); pageInfo.setFillColor(Color(100, 116, 139)); pageInfo.setPosition({position.x + 30.f, pagY + 6.f}); win.draw(pageInfo);
+    Text pageInfo(font, showInfo, 16); pageInfo.setFillColor(Color(100, 116, 139)); pageInfo.setPosition({position.x + 30.f, pagY + 5.f}); win.draw(pageInfo);
 
     // Nút Trước
     drawRoundedCard(win, {position.x + width - 260.f, pagY}, {55.f, 32.f}, 6.f, Color::White, 1.f, Color(226, 232, 240));
@@ -1090,16 +1090,54 @@ void ShowtimePanel::render(RenderWindow& win) {
     // ==========================================
     // 7. KHỐI CHÍNH SÁCH RẠP (POLICY NOTE BOX)
     // ==========================================
-    float noteY = position.y + 846.f;
-    drawRoundedCard(win, {position.x + 30.f, noteY}, {tableW, 60.f}, 8.f, Color(238, 248, 255), 1.f, Color(186, 230, 253));
+    float noteY = position.y + 844.f;
+    float noteH = 66.f;
+    drawRoundedCard(win, {position.x + 30.f, noteY}, {tableW, noteH}, 8.f, Color(238, 248, 255), 1.f, Color(186, 230, 253));
 
-    // Icon info
-    CircleShape infoCir(8.f); infoCir.setFillColor(Color(8, 125, 181)); infoCir.setPosition({position.x + 48.f, noteY + 16.f}); win.draw(infoCir);
-    Text ifTxt(boldFont, L"i", 14); ifTxt.setFillColor(Color::White); ifTxt.setPosition({position.x + 53.f, noteY + 16.f}); win.draw(ifTxt);
+    // Icon info (căn chữ 'i' vào chính giữa hình tròn)
+    float cirR = 10.f;
+    float cirX = position.x + 46.f;
+    float cirY = noteY + (noteH - cirR * 2.f) / 2.f;
+    CircleShape infoCir(cirR); infoCir.setFillColor(Color(8, 125, 181)); infoCir.setPosition({cirX, cirY}); win.draw(infoCir);
+    Text ifTxt(boldFont, L"i", 14); ifTxt.setFillColor(Color::White);
+    {
+        FloatRect ifb = ifTxt.getLocalBounds();
+        ifTxt.setPosition({
+            std::round(cirX + cirR - ifb.size.x / 2.f - ifb.position.x),
+            std::round(cirY + cirR - ifb.size.y / 2.f - ifb.position.y)
+        });
+    }
+    win.draw(ifTxt);
 
-    Text noteTxt(font, L"Quy chu\u1ea9n d\u1ecdn d\u1eb9p & gi\u00e3n c\u00e1ch su\u1ea5t chi\u1ebfu: Gi\u1eefa m\u1ed7i su\u1ea5t chi\u1ebfu, h\u1ec7 th\u1ed1ng t\u1ef1 \u0111\u1ed9ng ch\u1eeba 15\u201320 ph\u00fat th\u1eddi gian l\u00e0m v\u1ec7 sinh ph\u00f2ng v\u00e0 ki\u1ec3m tra thi\u1ebft b\u1ecb \u00e2m\nthanh/m\u00e1y chi\u1ebfu tr\u01b0\u1edbc khi \u0111\u00f3n l\u01b0\u1ee3t kh\u00e1ch ti\u1ebfp theo. \u0110\u1ec3 thay \u0111\u1ed5i th\u1eddi gian ngh\u1ec9 k\u1ef9 thu\u1eadt n\u00e0y, vui l\u00f2ng truy c\u1eadp m\u1ee5c C\u1ea5u h\u00ecnh r\u1ea1p chi\u1ebfu.", 14);
+    wstring rawNote = L"Quy chu\u1ea9n d\u1ecdn d\u1eb9p & gi\u00e3n c\u00e1ch su\u1ea5t chi\u1ebfu: Gi\u1eefa m\u1ed7i su\u1ea5t chi\u1ebfu, h\u1ec7 th\u1ed1ng t\u1ef1 \u0111\u1ed9ng ch\u1eeba 15\u201320 ph\u00fat th\u1eddi gian l\u00e0m v\u1ec7 sinh ph\u00f2ng v\u00e0 ki\u1ec3m tra thi\u1ebft b\u1ecb \u00e2m thanh/m\u00e1y chi\u1ebfu tr\u01b0\u1edbc khi \u0111\u00f3n l\u01b0\u1ee3t kh\u00e1ch ti\u1ebfp theo. \u0110\u1ec3 thay \u0111\u1ed5i th\u1eddi gian ngh\u1ec9 k\u1ef9 thu\u1eadt n\u00e0y, vui l\u00f2ng truy c\u1eadp m\u1ee5c C\u1ea5u h\u00ecnh r\u1ea1p chi\u1ebfu.";
+    const float maxNoteW = max(300.f, tableW - 72.f);
+    Text noteMeasure(font, L"", 17);
+    auto measureNoteW = [&](const wstring& s) {
+        noteMeasure.setString(s);
+        return noteMeasure.getLocalBounds().size.x;
+    };
+    wstring wrappedNote;
+    wstring curLine;
+    wstringstream nwss(rawNote);
+    wstring nword;
+    while (nwss >> nword) {
+        wstring cand = curLine.empty() ? nword : (curLine + L" " + nword);
+        if (measureNoteW(cand) <= maxNoteW) {
+            curLine = cand;
+        } else {
+            if (!curLine.empty()) wrappedNote += curLine + L"\n";
+            curLine = nword;
+        }
+    }
+    if (!curLine.empty()) wrappedNote += curLine;
+
+    Text noteTxt(font, wrappedNote, 17);
+    noteTxt.setLineSpacing(1.25f);
     noteTxt.setFillColor(Color(71, 85, 105));
-    noteTxt.setPosition({position.x + 75.f, noteY + 13.f});
+    {
+        FloatRect nb = noteTxt.getLocalBounds();
+        noteTxt.setPosition({position.x + 78.f, std::round(noteY + (noteH - nb.size.y) / 2.f - nb.position.y)});
+    }
     win.draw(noteTxt);
 
     // ==========================================

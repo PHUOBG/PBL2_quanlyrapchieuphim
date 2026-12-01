@@ -398,7 +398,7 @@ void TicketPanel::render(RenderWindow& win) {
     // ==========================================
     UITheme::drawSectionHeaderCard(win, position.x + 30.f, position.y + 16.f, width - 60.f,
                                    L"Qu\u1ea3n l\u00fd v\u00e9",
-                                   to_wstring(allTickets.size()) + L" V\u00e9 \u0111\u00e3 \u0111\u1eb7t",
+                                   L"",
                                    Color(224, 242, 254), Color(8, 125, 181),
                                    L"Tra c\u1ee9u, ki\u1ec3m tra th\u00f4ng tin chi ti\u1ebft v\u00e0 qu\u1ea3n l\u00fd danh s\u00e1ch v\u00e9 \u0111\u00e3 \u0111\u1eb7t t\u1ea1i r\u1ea1p.",
                                    boldFont, font, false);
@@ -411,7 +411,7 @@ void TicketPanel::render(RenderWindow& win) {
     // Nút 1: Xem thông tin (Màu xanh dương)
     Color viewBg = btnViewHover ? Color(18, 59, 93) : Color(8, 125, 181);
     drawRoundedCard(win, {position.x + 30.f, barY}, {135.f, 38.f}, 6.f, viewBg);
-    Text viewTxt(boldFont, L"Xem th\u00f4ng tin", 14);
+    Text viewTxt(boldFont, L"Xem th\u00f4ng tin", 16);
     viewTxt.setFillColor(Color::White);
     FloatRect vtb = viewTxt.getLocalBounds();
     viewTxt.setPosition({position.x + 30.f + (135.f - vtb.size.x) / 2.f - vtb.position.x, barY + (38.f - vtb.size.y) / 2.f - vtb.position.y});
@@ -420,7 +420,7 @@ void TicketPanel::render(RenderWindow& win) {
     // Nút 2: Xóa vé (Màu đỏ)
     Color delBg = btnDeleteHover ? Color(185, 28, 28) : Color(220, 38, 38);
     drawRoundedCard(win, {position.x + 175.f, barY}, {95.f, 38.f}, 6.f, delBg);
-    Text delTxt(boldFont, L"X\u00f3a v\u00e9", 14);
+    Text delTxt(boldFont, L"X\u00f3a v\u00e9", 16);
     delTxt.setFillColor(Color::White);
     FloatRect dtb = delTxt.getLocalBounds();
     delTxt.setPosition({position.x + 175.f + (95.f - dtb.size.x) / 2.f - dtb.position.x, barY + (38.f - dtb.size.y) / 2.f - dtb.position.y});
@@ -448,9 +448,9 @@ void TicketPanel::render(RenderWindow& win) {
     wstring sDisplay = searchQuery.empty()
         ? (searchActive ? L"|" : L"T\u00ecm theo ID v\u00e9, Email, Phim...")
         : (searchQuery + (searchActive ? L"|" : L""));
-    Text searchTxt(font, sDisplay, 14);
+    Text searchTxt(font, sDisplay, 16);
     searchTxt.setFillColor(searchQuery.empty() && !searchActive ? Color(148, 163, 184) : Color(23, 32, 51));
-    searchTxt.setPosition({position.x + 314.f, barY + 10.f});
+    searchTxt.setPosition({position.x + 314.f, barY + 9.f});
     win.draw(searchTxt);
 
     if (!searchQuery.empty()) {
@@ -458,9 +458,9 @@ void TicketPanel::render(RenderWindow& win) {
     }
 
     // Badge hiển thị tổng số kết quả tìm được
-    Text cntBadge(boldFont, L"K\u1ebft qu\u1ea3: " + to_wstring(filteredTickets.size()) + L" v\u00e9", 14);
+    Text cntBadge(boldFont, L"K\u1ebft qu\u1ea3: " + to_wstring(filteredTickets.size()) + L" v\u00e9", 16);
     cntBadge.setFillColor(Color(100, 116, 139));
-    cntBadge.setPosition({position.x + 595.f, barY + 11.f});
+    cntBadge.setPosition({position.x + 595.f, barY + 9.f});
     win.draw(cntBadge);
 
     // Nút Reload góc phải
@@ -547,9 +547,9 @@ void TicketPanel::render(RenderWindow& win) {
     wstring pageInfoStr = filteredTickets.empty()
         ? L"Không có vé nào phù hợp"
         : (L"Hiển thị " + to_wstring(fromIdx) + L" – " + to_wstring(toIdx) + L" trên tổng số " + to_wstring(filteredTickets.size()) + L" vé");
-    Text pageInfo(font, pageInfoStr, 14);
+    Text pageInfo(font, pageInfoStr, 17);
     pageInfo.setFillColor(Color(100, 116, 139));
-    pageInfo.setPosition({position.x + 30.f, pagY + 7.f});
+    pageInfo.setPosition({position.x + 30.f, pagY + 5.f});
     win.draw(pageInfo);
 
     float rightEdge = position.x + 30.f + tableW;

@@ -42,8 +42,6 @@ AppRole User::parseRole(const string& roleStr) {
     transform(lower.begin(), lower.end(), lower.begin(), ::tolower);
     
     if (lower == "admin") return AppRole::Admin;
-    // Legacy: Staff role removed. Treat as Customer.
-    if (lower == "staff") return AppRole::Customer;
     if (lower == "customer") return AppRole::Customer;
     return AppRole::Guest;
 }

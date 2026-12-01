@@ -679,7 +679,7 @@ void MoviePanel::handleEvent(const Event& event, const RenderWindow& window) {
     // 1. ƯU TIÊN XỬ LÝ POPUP MODAL (ADD / EDIT / DELETE_CONFIRM)
     if (currentPopup != NONE) {
         const float popupW = 680.f;
-        const float popupH = (currentPopup == DELETE_CONFIRM) ? 240.f : 590.f;
+        const float popupH = (currentPopup == DELETE_CONFIRM) ? 264.f : 590.f;
         const float popupX = (1728.f - popupW) / 2.f;
         const float popupY = (972.f - popupH) / 2.f;
 
@@ -687,8 +687,8 @@ void MoviePanel::handleEvent(const Event& event, const RenderWindow& window) {
             if (mouseBtn->button == Mouse::Button::Left) {
                 Vector2f mouse = window.mapPixelToCoords(Mouse::getPosition(window));
                 if (currentPopup == DELETE_CONFIRM) {
-                    FloatRect cancelBtn({popupX + 40.f, popupY + 160.f}, {280.f, 44.f});
-                    FloatRect okBtn({popupX + 360.f, popupY + 160.f}, {280.f, 44.f});
+                    FloatRect cancelBtn({popupX + 40.f, popupY + 184.f}, {280.f, 44.f});
+                    FloatRect okBtn({popupX + 360.f, popupY + 184.f}, {280.f, 44.f});
                     if (cancelBtn.contains(mouse)) { closePopupModal(); return; }
                     if (okBtn.contains(mouse)) { confirmDelete(); return; }
                     if (!FloatRect({popupX, popupY}, {popupW, popupH}).contains(mouse)) { closePopupModal(); return; }
@@ -798,7 +798,7 @@ void MoviePanel::handleEvent(const Event& event, const RenderWindow& window) {
             const float contentW = max(1200.f, width - 60.f);
             const float searchW = max(320.f, contentW - 884.f);
             const float toolRightX = startX + searchW + 15.f;
-            const float toolY = 220.f;
+            const float toolY = 114.f;
 
             // Ưu tiên kiểm tra danh sách Dropdown đang mở trước khi kiểm tra bảng bên dưới
             if (genreDropdownOpen) {
@@ -897,9 +897,9 @@ void MoviePanel::handleEvent(const Event& event, const RenderWindow& window) {
             }
 
             // Click trên các dòng của bảng phim
-            const float tableY = 314.f;
+            const float tableY = 208.f;
             const float hdrH = 44.f;
-            const float rowH = 68.f;
+            const float rowH = 72.f;
             const float tableW = contentW;
             const float col8X = startX + tableW - 120.f;
 
@@ -1017,13 +1017,13 @@ void MoviePanel::handleEvent(const Event& event, const RenderWindow& window) {
 void MoviePanel::update(Vector2f mouse, bool /*mousePressed*/) {
     if (currentPopup != NONE) {
         const float popupW = 680.f;
-        const float popupH = (currentPopup == DELETE_CONFIRM) ? 240.f : 590.f;
+        const float popupH = (currentPopup == DELETE_CONFIRM) ? 264.f : 590.f;
         const float popupX = (1728.f - popupW) / 2.f;
         const float popupY = (972.f - popupH) / 2.f;
 
         if (currentPopup == DELETE_CONFIRM) {
-            FloatRect cancelBtn({popupX + 40.f, popupY + 160.f}, {280.f, 44.f});
-            FloatRect okBtn({popupX + 360.f, popupY + 160.f}, {280.f, 44.f});
+            FloatRect cancelBtn({popupX + 40.f, popupY + 184.f}, {280.f, 44.f});
+            FloatRect okBtn({popupX + 360.f, popupY + 184.f}, {280.f, 44.f});
             btnDeleteCancelHover = cancelBtn.contains(mouse);
             btnDeleteOkHover = okBtn.contains(mouse);
         } else {
@@ -1039,7 +1039,7 @@ void MoviePanel::update(Vector2f mouse, bool /*mousePressed*/) {
     const float contentW = max(1200.f, width - 60.f);
     const float searchW = max(320.f, contentW - 884.f);
     const float toolRightX = startX + searchW + 15.f;
-    const float toolY = 220.f;
+    const float toolY = 114.f;
 
     FloatRect searchBox({startX, toolY}, {searchW, 44.f});
     FloatRect genreBtn({toolRightX, toolY}, {160.f, 44.f});
@@ -1074,9 +1074,9 @@ void MoviePanel::update(Vector2f mouse, bool /*mousePressed*/) {
     }
 
     // Table rows hover
-    const float tableY = 314.f;
+    const float tableY = 208.f;
     const float hdrH = 44.f;
-    const float rowH = 68.f;
+    const float rowH = 72.f;
     const float tableW = contentW;
     const float col8X = startX + tableW - 120.f;
 
@@ -1108,38 +1108,13 @@ void MoviePanel::render(RenderWindow& window) {
     // 1. Unified Section Header Card (matching RoomPanel card style)
     UITheme::drawSectionHeaderCard(window, startX, position.y + 16.f, contentW,
                                    L"Danh s\u00e1ch v\u00e0 \u0111i\u1ec1u ph\u1ed1i phim",
-                                   to_wstring(allMovies.size()) + L" Phim",
+                                   L"",
                                    Color(224, 242, 254), Color(8, 125, 181),
                                    L"Qu\u1ea3n l\u00fd th\u00f4ng tin phim, \u0111\u1ecbnh d\u1ea1ng chi\u1ebfu, l\u1ecbch ph\u00e1t h\u00e0nh v\u00e0 tr\u1ea1ng th\u00e1i tr\u00ecnh chi\u1ebfu.",
                                    boldFont, font, true);
 
-    // 2. 4 KPI STAT CARDS (-20% card height & typography)
-    const float cardY = 114.f;
-    const float cardH = 90.f;
-    const float cardGap = 20.f;
-    const float cardW = (contentW - 3.f * cardGap) / 4.f;
-
-    int countActive = 0, countUpcoming = 0;
-    for (const auto& r : allMovies) {
-        string st = (r.size() >= 14) ? r[13] : "Đang chiếu";
-        if (st == "Đang chiếu" || st.empty()) countActive++;
-        else countUpcoming++;
-    }
-
-    auto drawMovieKpi = [&](Vector2f pos, const wstring& title, const wstring& value, const wstring& sub, Color subCol) {
-        RoundedRectRenderer::draw(window, pos, {cardW, cardH}, 8.f, UITheme::Surface, 1.f, UITheme::BorderLight);
-        FontManager::drawCenteredText(window, boldFont, title, 14, UITheme::TextSecondary, {{pos.x, pos.y + 4.f}, {cardW, 24.f}});
-        FontManager::drawCenteredText(window, boldFont, value, 24, UITheme::TextPrimary, {{pos.x, pos.y + 28.f}, {cardW, 34.f}});
-        FontManager::drawCenteredText(window, boldFont, sub, 14, subCol, {{pos.x, pos.y + cardH - 28.f}, {cardW, 22.f}});
-    };
-
-    drawMovieKpi({startX, cardY}, L"Phim đang chiếu", to_wstring(countActive), L"Đang tạo doanh thu", UITheme::SuccessDark);
-    drawMovieKpi({startX + cardW + cardGap, cardY}, L"Phim sắp khởi chiếu", to_wstring(countUpcoming), L"Đã mở bán sớm", UITheme::InfoDark);
-    drawMovieKpi({startX + (cardW + cardGap) * 2.f, cardY}, L"Tổng suất hôm nay", L"42", L"12 phòng chiếu full", Color(126, 34, 206));
-    drawMovieKpi({startX + (cardW + cardGap) * 3.f, cardY}, L"Tổng phim quản lý", to_wstring(allMovies.size()), L"Kho dữ liệu CineCore", UITheme::PrimaryNavy);
-
-    // 5. TOOLBAR (Search & Filters & Actions)
-    const float toolY = 220.f;
+    // 2. TOOLBAR (Search & Filters & Actions)
+    const float toolY = 114.f;
 
     // Search Input
     Color searchBorder = searchActive ? Color(8, 125, 181) : Color(203, 213, 225);
@@ -1196,8 +1171,8 @@ void MoviePanel::render(RenderWindow& window) {
     RoundedRectRenderer::draw(window, {toolRightX + 350.f, toolY}, {44.f, 44.f}, 10.f, relCol, 1.2f, Color(203, 213, 225));
     UITheme::drawReloadIcon(window, {toolRightX + 372.f, toolY + 22.f}, 16.f, Color(30, 41, 59));
 
-    // Edit Button (Amber/Orange)
-    Color editCol = btnEditHover ? Color(217, 119, 6) : Color(245, 158, 11);
+    // Edit Button (Ocean Blue)
+    Color editCol = btnEditHover ? Color(18, 59, 93) : Color(8, 125, 181);
     RoundedRectRenderer::draw(window, {toolRightX + 404.f, toolY}, {150.f, 44.f}, 10.f, editCol);
     drawPencilIcon(window, {toolRightX + 416.f, toolY + 15.f}, Color::White);
     Text editTxt(boldFont, L"S\u1eeda th\u00f4ng tin", UITheme::ButtonTextSize);
@@ -1205,8 +1180,8 @@ void MoviePanel::render(RenderWindow& window) {
     editTxt.setPosition({toolRightX + 436.f, toolY + 11.f});
     window.draw(editTxt);
 
-    // Delete Button (Crimson)
-    Color delCol = btnDeleteHover ? Color(220, 38, 38) : Color(220, 38, 38);
+    // Delete Button (Ocean Blue)
+    Color delCol = btnDeleteHover ? Color(18, 59, 93) : Color(8, 125, 181);
     RoundedRectRenderer::draw(window, {toolRightX + 566.f, toolY}, {125.f, 44.f}, 10.f, delCol);
     drawTrashIcon(window, {toolRightX + 578.f, toolY + 15.f}, Color::White);
     Text delTxt(boldFont, L"X\u00f3a phim", UITheme::ButtonTextSize);
@@ -1224,12 +1199,10 @@ void MoviePanel::render(RenderWindow& window) {
     window.draw(addTxt);
 
     // 6. DATA TABLE SUBHEADER
-    const float subY = 280.f;
+    const float subY = 174.f;
     Text subTitle(boldFont, L"DANH S\u00c1CH PHIM CHI\u1ebeU R\u1ea0P", UITheme::SectionTitleSize);
     subTitle.setFillColor(Color(23, 32, 51));
-    subTitle.setPosition({std::round(startX + 24.f), std::round(subY + 1.f)});
-    FloatRect subB = subTitle.getGlobalBounds();
-    drawFunnelIcon(window, {std::round(startX + 2.f), std::round(subB.position.y + (subB.size.y - 14.f) / 2.f)}, Color(8, 125, 181));
+    subTitle.setPosition({std::round(startX), std::round(subY + 1.f)});
     window.draw(subTitle);
 
     // Right count badge
@@ -1242,7 +1215,7 @@ void MoviePanel::render(RenderWindow& window) {
     window.draw(cBadge);
 
     // 7. TABLE HEADER (Ocean Blue #0077B6)
-    const float tblY = 314.f;
+    const float tblY = 208.f;
     const float tblW = contentW;
     const float hdrH = 44.f;
     const float col2W = max(280.f, tblW - 915.f);
@@ -1286,7 +1259,7 @@ void MoviePanel::render(RenderWindow& window) {
     }
 
     // 8. TABLE ROWS
-    const float rowH = 68.f;
+    const float rowH = 72.f;
     int startIdx = (currentPage - 1) * moviesPerPage;
     int displayCount = max(0, min(moviesPerPage, static_cast<int>(filteredIndices.size()) - startIdx));
 
@@ -1406,7 +1379,7 @@ void MoviePanel::render(RenderWindow& window) {
         // Genre text
         string genreStr = (row.size() > 5) ? row[5] : "";
         wstring wGenre = s2ws(genreStr);
-        Text gTxt(font, wGenre, UITheme::HelperTextSize);
+        Text gTxt(font, wGenre, 16);
         if (gTxt.getLocalBounds().size.x > maxTitleW) {
             while (wGenre.length() > 3 && gTxt.getLocalBounds().size.x > maxTitleW - 10.f) {
                 wGenre.pop_back();
@@ -1442,24 +1415,16 @@ void MoviePanel::render(RenderWindow& window) {
         float col4W = cols[4].second;
         string ctry = (row.size() > 3) ? row[3] : "Việt Nam";
 
-        Color ctryBg = Color(254, 226, 226);
-        Color ctryText = Color(220, 38, 38);
+        const Color ctryBg = Color(224, 242, 254);
+        const Color ctryText = Color(8, 125, 181);
         string code = "VN ";
         if (ctry.find("Mỹ") != string::npos) {
-            ctryBg = Color(224, 242, 254);
-            ctryText = Color(8, 125, 181);
             code = "US ";
         } else if (ctry.find("Hàn") != string::npos) {
-            ctryBg = Color(243, 232, 255);
-            ctryText = Color(124, 58, 237);
             code = "KR ";
         } else if (ctry.find("Nga") != string::npos) {
-            ctryBg = Color(220, 252, 231);
-            ctryText = Color(22, 163, 74);
             code = "RU ";
         } else if (ctry.find("Nhật") != string::npos) {
-            ctryBg = Color(254, 243, 199);
-            ctryText = Color(217, 119, 6);
             code = "JP ";
         }
 
@@ -1539,9 +1504,9 @@ void MoviePanel::render(RenderWindow& window) {
     wstring pageInfoStr = filteredIndices.empty()
         ? L"Không có phim nào phù hợp"
         : (L"Hiển thị " + to_wstring(fromIdx) + L" – " + to_wstring(toIdx) + L" trên tổng số " + to_wstring(filteredIndices.size()) + L" phim");
-    Text pageInfo(font, pageInfoStr, UITheme::HelperTextSize);
+    Text pageInfo(font, pageInfoStr, 17);
     pageInfo.setFillColor(Color(100, 116, 139));
-    pageInfo.setPosition({startX, pagY + 7.f});
+    pageInfo.setPosition({startX, pagY + 5.f});
     window.draw(pageInfo);
 
     float rightEdge = startX + tblW;
@@ -1634,7 +1599,7 @@ void MoviePanel::render(RenderWindow& window) {
         window.draw(overlay);
 
         const float popupW = 680.f;
-        const float popupH = (currentPopup == DELETE_CONFIRM) ? 240.f : 590.f;
+        const float popupH = (currentPopup == DELETE_CONFIRM) ? 264.f : 590.f;
         const float popupX = (1728.f - popupW) / 2.f;
         const float popupY = (972.f - popupH) / 2.f;
 
@@ -1643,35 +1608,79 @@ void MoviePanel::render(RenderWindow& window) {
         if (currentPopup == DELETE_CONFIRM) {
             Text pTitle(boldFont, L"X\u00c1C NH\u1eacN X\u00d3A PHIM", 24);
             pTitle.setFillColor(Color(220, 38, 38));
-            pTitle.setPosition({popupX + 40.f, popupY + 35.f});
+            pTitle.setPosition({popupX + 40.f, popupY + 32.f});
             window.draw(pTitle);
 
             string delName = (selectedRow >= 0 && selectedRow < static_cast<int>(allMovies.size())) ? allMovies[selectedRow][1] : "";
-            Text pMsg(font, L"B\u1ea1n c\u00f3 ch\u1eafc ch\u1eafn mu\u1ed1n x\u00f3a phim \"" + s2ws(delName) + L"\" kh\u00f4ng?\nThao t\u00e1c n\u00e0y kh\u00f4ng th\u1ec3 ho\u00e0n t\u00e1c.", 18);
-            pMsg.setLineSpacing(1.25f);
+            wstring rawPrompt = L"B\u1ea1n c\u00f3 ch\u1eafc ch\u1eafn mu\u1ed1n x\u00f3a phim \"" + s2ws(delName) + L"\" kh\u00f4ng?";
+
+            // Tự động xuống dòng trong giới hạn chiều rộng 600px (bằng đúng mép phải nút "Đồng ý xóa")
+            const float maxMsgW = 600.f;
+            Text measureTxt(font, L"", 18);
+            auto measureWidth = [&](const wstring& s) {
+                measureTxt.setString(s);
+                return measureTxt.getLocalBounds().size.x;
+            };
+
+            wstring wrappedPrompt;
+            wstring currentLine;
+            wstringstream wss(rawPrompt);
+            wstring word;
+            while (wss >> word) {
+                wstring candidate = currentLine.empty() ? word : (currentLine + L" " + word);
+                if (measureWidth(candidate) <= maxMsgW) {
+                    currentLine = candidate;
+                } else {
+                    if (!currentLine.empty()) {
+                        wrappedPrompt += currentLine + L"\n";
+                        currentLine.clear();
+                    }
+                    if (measureWidth(word) <= maxMsgW) {
+                        currentLine = word;
+                    } else {
+                        for (wchar_t ch : word) {
+                            wstring next = currentLine + ch;
+                            if (measureWidth(next) <= maxMsgW) {
+                                currentLine = next;
+                            } else {
+                                wrappedPrompt += currentLine + L"\n";
+                                currentLine = wstring(1, ch);
+                            }
+                        }
+                    }
+                }
+            }
+            if (!currentLine.empty()) {
+                wrappedPrompt += currentLine;
+            }
+            wrappedPrompt += L"\nThao t\u00e1c n\u00e0y kh\u00f4ng th\u1ec3 ho\u00e0n t\u00e1c.";
+
+            Text pMsg(font, wrappedPrompt, 18);
+            pMsg.setLineSpacing(1.3f);
             pMsg.setFillColor(Color(71, 85, 105));
-            pMsg.setPosition({popupX + 40.f, popupY + 76.f});
+            pMsg.setPosition({popupX + 40.f, popupY + 74.f});
             window.draw(pMsg);
 
+            const float btnY = popupY + 184.f;
             Color cBg = btnDeleteCancelHover ? Color(203, 213, 225) : Color(226, 232, 240);
-            RoundedRectRenderer::draw(window, {popupX + 40.f, popupY + 160.f}, {280.f, 44.f}, 8.f, cBg);
+            RoundedRectRenderer::draw(window, {popupX + 40.f, btnY}, {280.f, 44.f}, 8.f, cBg);
             Text cTxt(boldFont, L"H\u1ee7y b\u1ecf", 17);
             cTxt.setFillColor(Color(51, 65, 85));
             FloatRect cb = cTxt.getLocalBounds();
             cTxt.setPosition({
                 std::round(popupX + 40.f + (280.f - cb.size.x) / 2.f - cb.position.x),
-                std::round(popupY + 160.f + (44.f - cb.size.y) / 2.f - cb.position.y)
+                std::round(btnY + (44.f - cb.size.y) / 2.f - cb.position.y)
             });
             window.draw(cTxt);
 
-            Color okBg = btnDeleteOkHover ? Color(220, 38, 38) : Color(220, 38, 38);
-            RoundedRectRenderer::draw(window, {popupX + 360.f, popupY + 160.f}, {280.f, 44.f}, 8.f, okBg);
+            Color okBg = btnDeleteOkHover ? Color(185, 28, 28) : Color(220, 38, 38);
+            RoundedRectRenderer::draw(window, {popupX + 360.f, btnY}, {280.f, 44.f}, 8.f, okBg);
             Text okTxt(boldFont, L"\u0110\u1ed3ng \u00fd x\u00f3a", 17);
             okTxt.setFillColor(Color::White);
             FloatRect okb = okTxt.getLocalBounds();
             okTxt.setPosition({
                 std::round(popupX + 360.f + (280.f - okb.size.x) / 2.f - okb.position.x),
-                std::round(popupY + 160.f + (44.f - okb.size.y) / 2.f - okb.position.y)
+                std::round(btnY + (44.f - okb.size.y) / 2.f - okb.position.y)
             });
             window.draw(okTxt);
         } else {
