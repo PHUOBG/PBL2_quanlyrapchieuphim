@@ -20,6 +20,7 @@ LoginScreen::LoginScreen(const Font& fontRef, AuthService& authRef)
     if (FileUtils::safeLoadFromFile(logoTexture, "assets/elements/cinexine_logo.png") ||
         FileUtils::safeLoadFromFile(logoTexture, "assets/elements/icon.png")) {
         logoTexture.setSmooth(true);
+        (void)logoTexture.generateMipmap();
         logoSprite.emplace(logoTexture);
     }
 

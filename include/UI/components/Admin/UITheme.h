@@ -244,7 +244,10 @@ namespace UITheme {
             s_logoTried = true;
             s_logoLoaded = FileUtils::safeLoadFromFile(s_logoTex, "assets/elements/cinexine_icon.png") ||
                            FileUtils::safeLoadFromFile(s_logoTex, "assets/elements/icon.png");
-            if (s_logoLoaded) s_logoTex.setSmooth(true);
+            if (s_logoLoaded) {
+                s_logoTex.setSmooth(true);
+                (void)s_logoTex.generateMipmap();
+            }
         }
         if (s_logoLoaded) {
             Sprite logoSpr(s_logoTex);

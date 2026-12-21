@@ -26,6 +26,7 @@ RegisterScreen::RegisterScreen(const Font& f, AuthService& authRef)
     if (FileUtils::safeLoadFromFile(logoTexture, "assets/elements/cinexine_logo.png") ||
         FileUtils::safeLoadFromFile(logoTexture, "assets/elements/icon.png")) {
         logoTexture.setSmooth(true);
+        (void)logoTexture.generateMipmap();
         logoSprite.emplace(logoTexture);
     }
     if (FileUtils::safeLoadFromFile(bgTexture, "assets/images/login_bg.jpg")) {

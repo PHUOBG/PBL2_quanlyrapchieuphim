@@ -51,6 +51,10 @@ RoomPanel::RoomPanel(Font& fontRef, float w, float h)
 
     hasLogo = FileUtils::safeLoadFromFile(logoTex, "assets/elements/cinexine_icon.png") ||
               FileUtils::safeLoadFromFile(logoTex, "assets/elements/icon.png");
+    if (hasLogo) {
+        logoTex.setSmooth(true);
+        (void)logoTex.generateMipmap();
+    }
 
     if (FileUtils::safeLoadFromFile(reloadTex, "assets/elements/reload.png")) {
         reloadTex.setSmooth(true);

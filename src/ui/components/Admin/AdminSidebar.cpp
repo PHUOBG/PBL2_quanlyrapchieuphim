@@ -40,6 +40,7 @@ AdminSidebar::AdminSidebar(float w, float h, const string& uName)
     if (FileUtils::safeLoadFromFile(logoTexture, "assets/elements/cinexine_logo.png") ||
         FileUtils::safeLoadFromFile(logoTexture, "assets/elements/icon.png")) {
         logoTexture.setSmooth(true);
+        (void)logoTexture.generateMipmap();
         logoSprite.emplace(logoTexture);
     }
 
