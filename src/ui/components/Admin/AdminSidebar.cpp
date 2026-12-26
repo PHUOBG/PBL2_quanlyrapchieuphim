@@ -335,7 +335,7 @@ void AdminSidebar::render(RenderWindow& window) {
                 window.draw(secDivider);
             }
             // Tiêu đề nhóm (Text in hoa màu xanh phấn nhạt, không có nền hộp)
-            Text secTitle(boldFont, elem.label, 14);
+            Text secTitle(boldFont, elem.label, 15);
             secTitle.setFillColor(Color(224, 242, 254));
             FloatRect tb = secTitle.getLocalBounds();
             secTitle.setPosition({
@@ -351,14 +351,13 @@ void AdminSidebar::render(RenderWindow& window) {
 
             if (isActive) {
                 RoundedRectRenderer::draw(window, elem.bounds.position, elem.bounds.size, 8.f, Color::White);
-                RoundedRectRenderer::draw(window, {elem.bounds.position.x, elem.bounds.position.y + 6.f}, {4.f, elem.bounds.size.y - 12.f}, 2.f, Color(8, 125, 181));
             }
             else if (isHover) {
                 RoundedRectRenderer::draw(window, elem.bounds.position, elem.bounds.size, 8.f, Color(255, 255, 255, 28));
             }
 
             // Chữ hiển thị
-            Text itemText(isActive ? boldFont : font, elem.label, 16);
+            Text itemText(isActive ? boldFont : font, elem.label, 18);
             if (isActive) {
                 itemText.setFillColor(Color(8, 125, 181));
             } else {
@@ -376,7 +375,7 @@ void AdminSidebar::render(RenderWindow& window) {
                 Vector2f badgeSize(32.f, 22.f);
                 Vector2f badgePos(elem.bounds.position.x + elem.bounds.size.x - 44.f, elem.bounds.position.y + (elem.bounds.size.y - badgeSize.y) / 2.f);
                 RoundedRectRenderer::draw(window, badgePos, badgeSize, 11.f, isActive ? Color(224, 242, 254) : Color(255, 255, 255, 42));
-                Text bTxt(boldFont, L"15", 14);
+                Text bTxt(boldFont, L"15", 15);
                 bTxt.setFillColor(isActive ? Color(8, 125, 181) : Color::White);
                 FloatRect bb = bTxt.getLocalBounds();
                 bTxt.setPosition({
@@ -396,7 +395,7 @@ void AdminSidebar::render(RenderWindow& window) {
 
     drawLogoutIcon(window, {logoutBounds.position.x + 16.f, logoutBounds.position.y + (logoutBounds.size.y - 12.f) / 2.f}, Color::White);
 
-    Text logText(boldFont, L"\u0110\u0103ng xu\u1ea5t h\u1ec7 th\u1ed1ng", 16);
+    Text logText(boldFont, L"\u0110\u0103ng xu\u1ea5t h\u1ec7 th\u1ed1ng", 18);
     logText.setFillColor(Color::White);
     FloatRect logTb = logText.getLocalBounds();
     logText.setPosition({

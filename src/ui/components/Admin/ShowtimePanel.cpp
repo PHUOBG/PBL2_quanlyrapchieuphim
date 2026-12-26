@@ -797,13 +797,13 @@ void ShowtimePanel::render(RenderWindow& win) {
     float headRefX = position.x + width - 488.f;
     drawRoundedCard(win, {headRefX, btnY}, {110.f, 38.f}, 8.f, Color::White, 1.2f, Color(203, 213, 225));
     UITheme::drawReloadIcon(win, {headRefX + 22.f, btnY + 19.f}, 16.f, Color(51, 65, 85));
-    Text refTxt(boldFont, L"L\u00e0m m\u1edbi", 14);
+    Text refTxt(boldFont, L"L\u00e0m m\u1edbi", UITheme::ButtonTextSize);
     refTxt.setFillColor(Color(51, 65, 85));
     refTxt.setPosition({headRefX + 38.f, btnY + 9.f});
     win.draw(refTxt);
 
     drawRoundedCard(win, {position.x + width - 368.f, btnY}, {170.f, 38.f}, 8.f, Color::White, 1.2f, Color(203, 213, 225));
-    Text autoTxt(boldFont, L"X\u1ebfp l\u1ecbch t\u1ef1 \u0111\u1ed9ng", 14);
+    Text autoTxt(boldFont, L"X\u1ebfp l\u1ecbch t\u1ef1 \u0111\u1ed9ng", UITheme::ButtonTextSize);
     autoTxt.setFillColor(Color(51, 65, 85));
     FloatRect autob = autoTxt.getLocalBounds();
     autoTxt.setPosition({
@@ -813,7 +813,7 @@ void ShowtimePanel::render(RenderWindow& win) {
     win.draw(autoTxt);
 
     drawRoundedCard(win, {position.x + width - 188.f, btnY}, {140.f, 38.f}, 8.f, Color(8, 125, 181));
-    Text addTxt(boldFont, L"+ Th\u00eam su\u1ea5t m\u1edbi", 14);
+    Text addTxt(boldFont, L"+ Th\u00eam su\u1ea5t m\u1edbi", UITheme::ButtonTextSize);
     addTxt.setFillColor(Color::White);
     FloatRect addb = addTxt.getLocalBounds();
     addTxt.setPosition({
@@ -1052,7 +1052,7 @@ void ShowtimePanel::render(RenderWindow& win) {
     // ==========================================
     float pagY = position.y + 800.f;
     wstring showInfo = L"Hi\u1ec3n th\u1ecb 1 \u2013 " + to_wstring(count) + L" tr\u00ean t\u1ed5ng s\u1ed1 " + to_wstring(filteredShowtimes.size()) + L" su\u1ea5t chi\u1ebfu";
-    Text pageInfo(font, showInfo, 16); pageInfo.setFillColor(Color(100, 116, 139)); pageInfo.setPosition({position.x + 30.f, pagY + 5.f}); win.draw(pageInfo);
+    Text pageInfo(font, showInfo, UITheme::PageInfoSize); pageInfo.setFillColor(Color(100, 116, 139)); pageInfo.setPosition({position.x + 30.f, pagY + 5.f}); win.draw(pageInfo);
 
     // Nút Trước
     drawRoundedCard(win, {position.x + width - 260.f, pagY}, {55.f, 32.f}, 6.f, Color::White, 1.f, Color(226, 232, 240));

@@ -24,6 +24,7 @@ namespace UITheme {
     inline constexpr unsigned int TableBodySize    = 16;
     inline constexpr unsigned int FormLabelSize    = 14;
     inline constexpr unsigned int ButtonTextSize   = 16;
+    inline constexpr unsigned int PageInfoSize     = 17;
     inline constexpr unsigned int BreadcrumbSize   = 14;
     inline constexpr unsigned int HelperTextSize   = 14;
     inline constexpr unsigned int SmallBadgeSize   = 14;

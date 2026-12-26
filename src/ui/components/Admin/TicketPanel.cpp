@@ -411,7 +411,7 @@ void TicketPanel::render(RenderWindow& win) {
     // Nút 1: Xem thông tin (Màu xanh dương)
     Color viewBg = btnViewHover ? Color(18, 59, 93) : Color(8, 125, 181);
     drawRoundedCard(win, {position.x + 30.f, barY}, {135.f, 38.f}, 6.f, viewBg);
-    Text viewTxt(boldFont, L"Xem th\u00f4ng tin", 16);
+    Text viewTxt(boldFont, L"Xem th\u00f4ng tin", UITheme::ButtonTextSize);
     viewTxt.setFillColor(Color::White);
     FloatRect vtb = viewTxt.getLocalBounds();
     viewTxt.setPosition({position.x + 30.f + (135.f - vtb.size.x) / 2.f - vtb.position.x, barY + (38.f - vtb.size.y) / 2.f - vtb.position.y});
@@ -420,7 +420,7 @@ void TicketPanel::render(RenderWindow& win) {
     // Nút 2: Xóa vé (Màu đỏ)
     Color delBg = btnDeleteHover ? Color(185, 28, 28) : Color(220, 38, 38);
     drawRoundedCard(win, {position.x + 175.f, barY}, {95.f, 38.f}, 6.f, delBg);
-    Text delTxt(boldFont, L"X\u00f3a v\u00e9", 16);
+    Text delTxt(boldFont, L"X\u00f3a v\u00e9", UITheme::ButtonTextSize);
     delTxt.setFillColor(Color::White);
     FloatRect dtb = delTxt.getLocalBounds();
     delTxt.setPosition({position.x + 175.f + (95.f - dtb.size.x) / 2.f - dtb.position.x, barY + (38.f - dtb.size.y) / 2.f - dtb.position.y});
@@ -547,7 +547,7 @@ void TicketPanel::render(RenderWindow& win) {
     wstring pageInfoStr = filteredTickets.empty()
         ? L"Không có vé nào phù hợp"
         : (L"Hiển thị " + to_wstring(fromIdx) + L" – " + to_wstring(toIdx) + L" trên tổng số " + to_wstring(filteredTickets.size()) + L" vé");
-    Text pageInfo(font, pageInfoStr, 17);
+    Text pageInfo(font, pageInfoStr, UITheme::PageInfoSize);
     pageInfo.setFillColor(Color(100, 116, 139));
     pageInfo.setPosition({position.x + 30.f, pagY + 5.f});
     win.draw(pageInfo);

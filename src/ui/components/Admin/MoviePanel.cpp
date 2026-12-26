@@ -1511,7 +1511,7 @@ void MoviePanel::render(RenderWindow& window) {
     wstring pageInfoStr = filteredIndices.empty()
         ? L"Không có phim nào phù hợp"
         : (L"Hiển thị " + to_wstring(fromIdx) + L" – " + to_wstring(toIdx) + L" trên tổng số " + to_wstring(filteredIndices.size()) + L" phim");
-    Text pageInfo(font, pageInfoStr, 17);
+    Text pageInfo(font, pageInfoStr, UITheme::PageInfoSize);
     pageInfo.setFillColor(Color(100, 116, 139));
     pageInfo.setPosition({startX, pagY + 5.f});
     window.draw(pageInfo);

@@ -446,11 +446,9 @@ void ComboPanel::handleEvent(const Event& event, const RenderWindow& win) {
                 return;
             }
 
-            // Toolbar buttons: Thêm combo, Sửa combo, Xóa combo, Đồng bộ POS
+            // Toolbar buttons: Thêm combo, Đồng bộ POS
             float tbY = position.y + 114.f;
             FloatRect btnAdd({position.x + 30.f, tbY}, {134.f, 38.f});
-            FloatRect btnEdit({position.x + 174.f, tbY}, {122.f, 38.f});
-            FloatRect btnDel({position.x + 306.f, tbY}, {122.f, 38.f});
             FloatRect btnSync({position.x + width - 180.f, tbY}, {150.f, 38.f});
 
             if (btnAdd.contains(mousePos)) {
@@ -463,46 +461,6 @@ void ComboPanel::handleEvent(const Event& event, const RenderWindow& win) {
                 popupSub = L"1x B\u1eafp ng\u1ecdt + 1x CocaCola 22oz";
                 popupCat = L"Combo \u0110\u01a1n";
                 popupPrice = "85000";
-                return;
-            }
-
-            if (btnEdit.contains(mousePos)) {
-                if (selectedRow >= 0 && selectedRow < (int)filteredCombos.size()) {
-                    string selId = filteredCombos[selectedRow].id;
-                    for (size_t i = 0; i < allCombos.size(); ++i) {
-                        if (allCombos[i].id == selId) {
-                            editingIndex = (int)i;
-                            popupActiveField = 0;
-                            popupId = allCombos[i].id;
-                            popupName = allCombos[i].name;
-                            popupSub = allCombos[i].subtitle;
-                            popupCat = allCombos[i].category;
-                            popupPrice = to_string(allCombos[i].price);
-                            showPopup = true;
-                            return;
-                        }
-                    }
-                } else {
-                    notificationMessage = "Vui lòng chọn 1 combo để sửa!";
-                    notificationClock.restart();
-                    notificationVisible = true;
-                }
-                return;
-            }
-
-            if (btnDel.contains(mousePos)) {
-                if (selectedRow >= 0 && selectedRow < (int)filteredCombos.size()) {
-                    const auto& item = filteredCombos[selectedRow];
-                    deleteModal.open(
-                        L"X\u00c1C NH\u1eacN X\u00d3A COMBO",
-                        L"B\u1ea1n c\u00f3 ch\u1eafc ch\u1eafn mu\u1ed1n x\u00f3a combo \"" + item.name + L"\" kh\u00f4ng?\nThao t\u00e1c n\u00e0y kh\u00f4ng th\u1ec3 ho\u00e0n t\u00e1c.",
-                        item.id
-                    );
-                } else {
-                    notificationMessage = "Vui lòng chọn combo cần xóa!";
-                    notificationClock.restart();
-                    notificationVisible = true;
-                }
                 return;
             }
 
@@ -750,7 +708,7 @@ void ComboPanel::render(RenderWindow& win) {
     UITheme::drawReloadIcon(win, {position.x + width - 193.f + 20.f, position.y + 39.f + 19.f}, 16.f, Color(71, 85, 105));
 
     drawRoundedCard(win, {position.x + width - 143.f, position.y + 39.f}, {95.f, 38.f}, 8.f, Color::White, 1.f, Color(203, 213, 225));
-    Text expTxt(boldFont, L"Xu\u1ea5t Excel", 14);
+    Text expTxt(boldFont, L"Xu\u1ea5t Excel", UITheme::ButtonTextSize);
     expTxt.setFillColor(Color(22, 101, 52));
     FloatRect etb = expTxt.getLocalBounds();
     expTxt.setPosition({position.x + width - 143.f + (95.f - etb.size.x) / 2.f - etb.position.x, position.y + 39.f + (38.f - etb.size.y) / 2.f - etb.position.y});
@@ -763,15 +721,13 @@ void ComboPanel::render(RenderWindow& win) {
 
     auto drawToolbarBtn = [&](float bx, float bw, Color bg, Color fg, const wstring& label, Color border = Color::Transparent) {
         drawRoundedCard(win, {bx, tbY}, {bw, 38.f}, 6.f, bg, border == Color::Transparent ? 0.f : 1.f, border);
-        Text txt(boldFont, label, 14);
+        Text txt(boldFont, label, UITheme::ButtonTextSize);
         txt.setFillColor(fg);
         FloatRect b = txt.getLocalBounds();
         txt.setPosition({std::round(bx + (bw - b.size.x) / 2.f - b.position.x), std::round(tbY + (38.f - b.size.y) / 2.f - b.position.y)});
         win.draw(txt);
     };
     drawToolbarBtn(position.x + 30.f, 134.f, Color(8, 125, 181), Color::White, L"+ Th\u00eam combo");
-    drawToolbarBtn(position.x + 174.f, 122.f, Color(8, 125, 181), Color::White, L"S\u1eeda combo");
-    drawToolbarBtn(position.x + 306.f, 122.f, Color(220, 38, 38), Color::White, L"X\u00f3a combo");
     drawToolbarBtn(position.x + width - 180.f, 150.f, Color(8, 125, 181), Color::White, L"\u0110\u1ed3ng b\u1ed9 m\u00e1y POS");
 
     // Dòng 2: Ô tìm kiếm & Bộ lọc (căn giữa dọc, tự động xuống dòng nếu hẹp)
@@ -1018,7 +974,7 @@ void ComboPanel::render(RenderWindow& win) {
     wstring pageInfoStr = filteredCombos.empty()
         ? L"Không có sản phẩm combo nào"
         : (L"Hiển thị " + to_wstring(fromIdx) + L" – " + to_wstring(toIdx) + L" trên tổng số " + to_wstring(filteredCombos.size()) + L" sản phẩm combo");
-    Text pageInfo(font, pageInfoStr, 17);
+    Text pageInfo(font, pageInfoStr, UITheme::PageInfoSize);
     pageInfo.setFillColor(Color(100, 116, 139));
     pageInfo.setPosition({position.x + 30.f, pagY + 5.f});
     win.draw(pageInfo);

@@ -501,7 +501,19 @@ bool LoginScreen::update(Vector2f mouse, bool mousePressed, string& currentUser,
         }
 
         if (posBtnHovered) {
-            emailInput = L"admin@cinexine.vn";
+            auto* repo = auth.getRepository();
+            const auto* primary = repo->findByEmail("admin@cinexine.vn");
+            const auto* alternate = repo->findByEmail("admin@cinema.com");
+            if (primary && primary->getRole() == AppRole::Admin) {
+                emailInput = L"admin@cinexine.vn";
+            } else if (alternate && alternate->getRole() == AppRole::Admin) {
+                emailInput = L"admin@cinema.com";
+            } else {
+                passInput.clear();
+                statusColor = Color(220, 38, 38);
+                statusMessage = L"Không có tài khoản POS mặc định. Vui lòng nhập tài khoản quản trị.";
+                return false;
+            }
             passInput = L"admin123";
             statusColor = Color(21, 128, 61);
             statusMessage = L"Đã nạp sẵn tài khoản Admin POS!";

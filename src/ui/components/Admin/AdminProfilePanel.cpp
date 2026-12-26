@@ -390,7 +390,6 @@ void AdminProfilePanel::drawHeaderBanner(RenderTarget& target) const {
     target.draw(chkCircle);
     UITheme::drawCheckmark(target, {chkPos.x + 10.5f, chkPos.y + 10.5f}, 0.78f, Color::White, 2.f);
 
-    // Line 1: Title + Role Badge + Active Pill
     float textX = avPos.x + 100.f;
     Text title(boldFont);
     title.setString(L"HỒ SƠ CỦA ADMIN");
@@ -398,30 +397,6 @@ void AdminProfilePanel::drawHeaderBanner(RenderTarget& target) const {
     title.setFillColor(Color(23, 32, 51));
     title.setPosition({textX, cardY + 26.f});
     target.draw(title);
-
-    float tW = title.getGlobalBounds().size.x;
-    Vector2f bPos(textX + tW + 14.f, cardY + 26.f);
-    Text bTxt(boldFont, L"Quản trị viên cấp cao", 15.f);
-    bTxt.setFillColor(Color(8, 125, 181));
-    float bPillW = bTxt.getGlobalBounds().size.x + 40.f;
-    RoundedRectRenderer::draw(target, bPos, {bPillW, 28.f}, 14.f, Color(224, 242, 254), 1.f, Color(186, 230, 253));
-    UITheme::drawShieldIcon(target, {bPos.x + 15.f, bPos.y + 14.f}, 6.f, Color(8, 125, 181));
-    FloatRect btb = bTxt.getLocalBounds();
-    bTxt.setPosition({bPos.x + 28.f, std::round(bPos.y + (28.f - btb.size.y) / 2.f - btb.position.y)});
-    target.draw(bTxt);
-
-    Vector2f stPos(bPos.x + bPillW + 12.f, cardY + 26.f);
-    Text stTxt(boldFont, L"Đang hoạt động (Active)", 15.f);
-    stTxt.setFillColor(Color(21, 128, 61));
-    float stPillW = stTxt.getGlobalBounds().size.x + 44.f;
-    RoundedRectRenderer::draw(target, stPos, {stPillW, 28.f}, 14.f, Color(220, 252, 231), 1.f, Color(167, 243, 208));
-    CircleShape stDot(3.5f);
-    stDot.setFillColor(Color(21, 128, 61));
-    stDot.setPosition({stPos.x + 14.f, stPos.y + 10.5f});
-    target.draw(stDot);
-    FloatRect stb = stTxt.getLocalBounds();
-    stTxt.setPosition({stPos.x + 26.f, std::round(stPos.y + (28.f - stb.size.y) / 2.f - stb.position.y)});
-    target.draw(stTxt);
 
     // Line 2: Email • Vai trò • Đăng nhập gần nhất • IP pill (tăng 30% cỡ chữ lên 17px)
     Text meta(font);
@@ -499,7 +474,8 @@ void AdminProfilePanel::drawPersonalInfoCard(RenderTarget& target) const {
     Text idTxt(boldFont, L"ID: ADM-2024-001", 15.f);
     idTxt.setFillColor(Color(100, 116, 139));
     FloatRect idb = idTxt.getLocalBounds();
-    idTxt.setPosition({idPillPos.x + (idPillSize.x - idb.size.x) / 2.f - idb.position.x, idPillPos.y + (idPillSize.y - idb.size.y) / 2.f - idb.position.y});
+    idTxt.setPosition({std::round(idPillPos.x + (idPillSize.x - idb.size.x) / 2.f - idb.position.x),
+                       std::round(idPillPos.y + (idPillSize.y - idb.size.y) / 2.f - idb.position.y)});
     target.draw(idTxt);
 
     // Form Inputs (2-column layout)
@@ -507,7 +483,9 @@ void AdminProfilePanel::drawPersonalInfoCard(RenderTarget& target) const {
     float inH = 42.f;
 
     auto drawInputBox = [&](float x, float y, const wstring& label, bool required, const string& val, bool isAct, bool hasVerifiedBadge) {
-        Text lbl(boldFont, label, 15.5f);
+        x = std::round(x);
+        y = std::round(y);
+        Text lbl(boldFont, label, 16);
         lbl.setFillColor(Color(51, 65, 85));
         lbl.setPosition({x, y});
         target.draw(lbl);
@@ -521,7 +499,7 @@ void AdminProfilePanel::drawPersonalInfoCard(RenderTarget& target) const {
         }
 
         if (hasVerifiedBadge) {
-            float badgeStartX = x + inW - 106.f;
+            float badgeStartX = std::round(x + inW - 106.f);
             UITheme::drawCheckmark(target, {badgeStartX + 4.f, y + 8.f}, 0.76f, Color(21, 128, 61), 2.f);
             Text vBadge(boldFont, L"Đã xác minh", 14.5f);
             vBadge.setFillColor(Color(21, 128, 61));
@@ -533,7 +511,7 @@ void AdminProfilePanel::drawPersonalInfoCard(RenderTarget& target) const {
         Color borderCol = isAct ? Color(8, 125, 181) : Color(226, 232, 240);
         RoundedRectRenderer::draw(target, bPos, {inW, inH}, 6.f, Color::White, 1.f, borderCol);
 
-        Text vTxt(font, s2ws(val) + (isAct ? L"|" : L""), 15.5f);
+        Text vTxt(font, s2ws(val) + (isAct ? L"|" : L""), 16);
         vTxt.setFillColor(Color(30, 41, 59));
         FloatRect vb = vTxt.getLocalBounds();
         vTxt.setPosition({bPos.x + 12.f, std::round(bPos.y + (inH - vb.size.y) / 2.f - vb.position.y)});

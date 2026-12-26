@@ -995,13 +995,13 @@ void VoucherPanel::render(RenderWindow& win) {
 
     // Nút Header: Xuất Excel & Hướng dẫn
     drawRoundedCard(win, {position.x + width - 248.f, position.y + 40.f}, {100.f, 36.f}, 8.f, Color::White, 1.f, Color(203, 213, 225));
-    Text expTxt(boldFont, L"Xu\u1ea5t Excel", 14); expTxt.setFillColor(Color(22, 101, 52));
+    Text expTxt(boldFont, L"Xu\u1ea5t Excel", UITheme::ButtonTextSize); expTxt.setFillColor(Color(22, 101, 52));
     FloatRect eb = expTxt.getLocalBounds();
     expTxt.setPosition({position.x + width - 248.f + (100.f - eb.size.x) / 2.f - eb.position.x, position.y + 40.f + (36.f - eb.size.y) / 2.f - eb.position.y});
     win.draw(expTxt);
 
     drawRoundedCard(win, {position.x + width - 138.f, position.y + 40.f}, {90.f, 36.f}, 8.f, Color::White, 1.f, Color(186, 230, 253));
-    Text guiTxt(boldFont, L"H\u01b0\u1edbng d\u1eabn", 14); guiTxt.setFillColor(Color(8, 125, 181));
+    Text guiTxt(boldFont, L"H\u01b0\u1edbng d\u1eabn", UITheme::ButtonTextSize); guiTxt.setFillColor(Color(8, 125, 181));
     FloatRect gb = guiTxt.getLocalBounds();
     guiTxt.setPosition({position.x + width - 138.f + (90.f - gb.size.x) / 2.f - gb.position.x, position.y + 40.f + (36.f - gb.size.y) / 2.f - gb.position.y});
     win.draw(guiTxt);
@@ -1075,7 +1075,7 @@ void VoucherPanel::render(RenderWindow& win) {
     float actY = L.actY;
     auto drawLeftActionBtn = [&](float bx, float bw, const wstring& lbl, Color bgCol, Color fgCol, float outW = 0.f, Color outCol = Color::Transparent) {
         drawRoundedCard(win, {bx, actY}, {bw, 34.f}, 6.f, bgCol, outW, outCol);
-        Text t(boldFont, lbl, 14);
+        Text t(boldFont, lbl, UITheme::ButtonTextSize);
         t.setFillColor(fgCol);
         FloatRect tb = t.getLocalBounds();
         t.setPosition({std::round(bx + (bw - tb.size.x) / 2.f - tb.position.x), std::round(actY + (34.f - tb.size.y) / 2.f - tb.position.y)});
@@ -1282,7 +1282,7 @@ void VoucherPanel::render(RenderWindow& win) {
     wstring pagStr = filteredVouchers.empty() 
         ? L"Kh\u00f4ng c\u00f3 voucher n\u00e0o"
         : (L"Hi\u1ec3n th\u1ecb " + to_wstring(fromIdx) + L" \u2013 " + to_wstring(toIdx) + L" tr\u00ean " + to_wstring(filteredVouchers.size()) + L" voucher");
-    Text lPag(font, pagStr, 16);
+    Text lPag(font, pagStr, UITheme::PageInfoSize);
     lPag.setFillColor(Color(100, 116, 139));
     lPag.setPosition({position.x + 30.f, pagY + 3.f});
     win.draw(lPag);
@@ -1372,7 +1372,7 @@ void VoucherPanel::render(RenderWindow& win) {
     float rActY = L.rActY;
     auto drawRightActionBtn = [&](float bx, float bw, const wstring& lbl, Color bgCol, Color fgCol, float outW = 0.f, Color outCol = Color::Transparent) {
         drawRoundedCard(win, {bx, rActY}, {bw, 34.f}, 6.f, bgCol, outW, outCol);
-        Text t(boldFont, lbl, 14);
+        Text t(boldFont, lbl, UITheme::ButtonTextSize);
         t.setFillColor(fgCol);
         FloatRect tb = t.getLocalBounds();
         t.setPosition({std::round(bx + (bw - tb.size.x) / 2.f - tb.position.x), std::round(rActY + (34.f - tb.size.y) / 2.f - tb.position.y)});
@@ -1558,7 +1558,7 @@ void VoucherPanel::render(RenderWindow& win) {
         rPgNext.setPosition({std::round(rPagRight - 28.f + (28.f - rnb.size.x) / 2.f - rnb.position.x), std::round(rFootY + (28.f - rnb.size.y) / 2.f - rnb.position.y)});
         win.draw(rPgNext);
     } else {
-        Text rAllLnk(boldFont, L"Hi\u1ec3n th\u1ecb " + to_wstring(filteredRecipients.size()) + L" ng\u01b0\u1eddi nh\u1eadn", 14);
+        Text rAllLnk(boldFont, L"Hi\u1ec3n th\u1ecb " + to_wstring(filteredRecipients.size()) + L" ng\u01b0\u1eddi nh\u1eadn", UITheme::PageInfoSize);
         rAllLnk.setFillColor(Color(8, 125, 181));
         FloatRect alb = rAllLnk.getLocalBounds();
         rAllLnk.setPosition({std::round(rPagRight - alb.size.x - alb.position.x), std::round(rFootY + (28.f - alb.size.y) / 2.f - alb.position.y)});
@@ -1679,7 +1679,7 @@ void VoucherPanel::render(RenderWindow& win) {
 
         // Buttons
         drawRoundedCard(win, {popX + 50.f, popY + 272.f}, {170.f, 38.f}, 6.f, Color(21, 128, 61));
-        Text sTxt(boldFont, L"Th\u00eam ng\u01b0\u1eddi nh\u1eadn", 14); sTxt.setFillColor(Color::White);
+        Text sTxt(boldFont, L"Th\u00eam ng\u01b0\u1eddi nh\u1eadn", UITheme::ButtonTextSize); sTxt.setFillColor(Color::White);
         FloatRect sb = sTxt.getLocalBounds();
         sTxt.setPosition({popX + 50.f + (170.f - sb.size.x) / 2.f - sb.position.x, popY + 272.f + (38.f - sb.size.y) / 2.f - sb.position.y});
         win.draw(sTxt);

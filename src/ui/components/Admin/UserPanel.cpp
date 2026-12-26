@@ -494,7 +494,7 @@ void UserPanel::handleEvent(const Event& event, const RenderWindow& window) {
             Vector2f mPos = window.mapPixelToCoords(Mouse::getPosition(window));
 
             // 1. Header Buttons (khớp drawHeader: cardY = position.y + 14.f, btnY = position.y + 37.f)
-            FloatRect expRect({position.x + width - 308.f, position.y + 37.f}, {105.f, 38.f});
+            FloatRect expRect({position.x + width - 338.f, position.y + 37.f}, {105.f, 38.f});
             if (expRect.contains(mPos)) {
                 CustomerReportExporter exporter(allCustomers);
                 ExportResult res = exporter.exportToCsv("exports/khach_hang_report.csv");
@@ -510,7 +510,7 @@ void UserPanel::handleEvent(const Event& event, const RenderWindow& window) {
                 return;
             }
 
-            FloatRect addRect({position.x + width - 193.f, position.y + 37.f}, {155.f, 38.f});
+            FloatRect addRect({position.x + width - 223.f, position.y + 37.f}, {185.f, 38.f});
             if (addRect.contains(mPos)) {
                 activeDialog = DialogType::ADD_NEW;
                 inputName = "";
@@ -538,7 +538,7 @@ void UserPanel::handleEvent(const Event& event, const RenderWindow& window) {
             }
 
             // Xem thông tin
-            FloatRect viewRect({actX, actY}, {125.f, 34.f});
+            FloatRect viewRect({actX, actY}, {135.f, 34.f});
             if (viewRect.contains(mPos)) {
                 if (selectedIndex >= 0 && selectedIndex < (int)filteredCustomers.size()) {
                     activeDialog = DialogType::VIEW;
@@ -552,7 +552,7 @@ void UserPanel::handleEvent(const Event& event, const RenderWindow& window) {
             }
 
             // Xóa tài khoản
-            FloatRect delRect({actX + 135.f, actY}, {115.f, 34.f});
+            FloatRect delRect({actX + 145.f, actY}, {135.f, 34.f});
             if (delRect.contains(mPos)) {
                 if (selectedIndex >= 0 && selectedIndex < (int)filteredCustomers.size()) {
                     const auto* c = filteredCustomers[selectedIndex];
@@ -565,21 +565,6 @@ void UserPanel::handleEvent(const Event& event, const RenderWindow& window) {
                     toastActive = true;
                     toastTimer = 2.5f;
                     toastMessage = L"Vui lòng chọn tài khoản khách hàng cần xóa!";
-                }
-                return;
-            }
-
-            // Đặt lại mật khẩu
-            FloatRect pwdRect({actX + 260.f, actY}, {135.f, 34.f});
-            if (pwdRect.contains(mPos)) {
-                if (selectedIndex >= 0 && selectedIndex < (int)filteredCustomers.size()) {
-                    toastActive = true;
-                    toastTimer = 3.f;
-                    toastMessage = L"Đã gửi email khôi phục mật khẩu mặc định tới khách hàng!";
-                } else {
-                    toastActive = true;
-                    toastTimer = 2.5f;
-                    toastMessage = L"Vui lòng chọn khách hàng cần đặt lại mật khẩu!";
                 }
                 return;
             }
@@ -767,25 +752,25 @@ void UserPanel::drawHeader(RenderTarget& target) const {
 
     // Right action buttons inside header card:
     // 1. Xuất Excel
-    Vector2f expPos(position.x + width - 308.f, position.y + 37.f);
+    Vector2f expPos(position.x + width - 338.f, position.y + 37.f);
     RoundedRectRenderer::draw(target, expPos, {105.f, 38.f}, 8.f, Color::White, 1.f, Color(203, 213, 225));
     Text expTxt(boldFont);
     expTxt.setString(L"Xuất Excel");
-    expTxt.setCharacterSize(14);
+    expTxt.setCharacterSize(UITheme::ButtonTextSize);
     expTxt.setFillColor(Color(22, 101, 52));
     FloatRect expB = expTxt.getLocalBounds();
     expTxt.setPosition({std::round(expPos.x + (105.f - expB.size.x) / 2.f - expB.position.x), std::round(expPos.y + (38.f - expB.size.y) / 2.f - expB.position.y)});
     target.draw(expTxt);
 
     // 2. + Thêm hội viên mới
-    Vector2f addPos(position.x + width - 193.f, position.y + 37.f);
-    RoundedRectRenderer::draw(target, addPos, {155.f, 38.f}, 8.f, Color(8, 125, 181));
+    Vector2f addPos(position.x + width - 223.f, position.y + 37.f);
+    RoundedRectRenderer::draw(target, addPos, {185.f, 38.f}, 8.f, Color(8, 125, 181));
     Text addTxt(boldFont);
     addTxt.setString(L"+ Thêm hội viên mới");
-    addTxt.setCharacterSize(14);
+    addTxt.setCharacterSize(UITheme::ButtonTextSize);
     addTxt.setFillColor(Color::White);
     FloatRect addB = addTxt.getLocalBounds();
-    addTxt.setPosition({std::round(addPos.x + (155.f - addB.size.x) / 2.f - addB.position.x), std::round(addPos.y + (38.f - addB.size.y) / 2.f - addB.position.y)});
+    addTxt.setPosition({std::round(addPos.x + (185.f - addB.size.x) / 2.f - addB.position.x), std::round(addPos.y + (38.f - addB.size.y) / 2.f - addB.position.y)});
     target.draw(addTxt);
 }
 
@@ -815,22 +800,15 @@ void UserPanel::drawKpiCards(RenderTarget& target) const {
         val.setFillColor(Color(23, 32, 51));
         val.setPosition({cPos.x + 16.f, cPos.y + 40.f});
         target.draw(val);
-
-        Text badge(boldFont);
-        badge.setString(L"\u2191 +2 tuần này");
-        badge.setCharacterSize(17);
-        badge.setFillColor(Color(21, 128, 61));
-        badge.setPosition({std::round(val.getPosition().x + val.getGlobalBounds().size.x + 10.f), std::round(cPos.y + 45.f)});
-        target.draw(badge);
     }
 
-    // Card 2: ĐANG HOẠT ĐỘNG (ACTIVE)
+    // Card 2: ĐANG HOẠT ĐỘNG
     {
         Vector2f cPos(position.x + margin + (cardW + gap), cardY);
         RoundedRectRenderer::draw(target, cPos, {cardW, cardH}, 8.f, Color::White, 1.f, Color(226, 232, 240));
 
         Text lbl(boldFont);
-        lbl.setString(L"ĐANG HOẠT ĐỘNG (ACTIVE)");
+        lbl.setString(L"ĐANG HOẠT ĐỘNG");
         lbl.setCharacterSize(14);
         lbl.setFillColor(Color(100, 116, 139));
         lbl.setPosition({cPos.x + 16.f, cPos.y + 14.f});
@@ -866,13 +844,13 @@ void UserPanel::drawKpiCards(RenderTarget& target) const {
         // 3 Badges in a row: 6 Vàng, 7 Bạc, 2 Chuẩn
         float pW = (cardW - 32.f - 16.f) / 3.f;
 
-        auto drawTierPill = [&](int idx, int count, const wstring& name, Color bg, Color txt) {
+        auto drawTierPill = [&](int idx, int count, const wstring& name) {
             Vector2f pPos(cPos.x + 16.f + idx * (pW + 8.f), cPos.y + 42.f);
-            RoundedRectRenderer::draw(target, pPos, {pW, 28.f}, 4.f, bg);
+            RoundedRectRenderer::draw(target, pPos, {pW, 28.f}, 4.f, Color(241, 245, 249));
             Text pTxt(boldFont);
             pTxt.setString(to_wstring(count) + L" " + name);
             pTxt.setCharacterSize(16);
-            pTxt.setFillColor(txt);
+            pTxt.setFillColor(Color::Black);
             FloatRect pb = pTxt.getLocalBounds();
             float posX = std::round(pPos.x + (pW - pb.size.x) / 2.f - pb.position.x);
             float posY = std::round(pPos.y + (28.f - pb.size.y) / 2.f - pb.position.y);
@@ -885,9 +863,9 @@ void UserPanel::drawKpiCards(RenderTarget& target) const {
             target.draw(pTxt);
         };
 
-        drawTierPill(0, goldCount, L"Vàng", Color(254, 243, 199), Color(180, 83, 9));
-        drawTierPill(1, silverCount, L"Bạc", Color(241, 245, 249), Color(71, 85, 105));
-        drawTierPill(2, standardCount, L"Chuẩn", Color(224, 242, 254), Color(8, 125, 181));
+        drawTierPill(0, goldCount, L"Vàng");
+        drawTierPill(1, silverCount, L"Bạc");
+        drawTierPill(2, standardCount, L"Chuẩn");
     }
 
     // Card 4: TỔNG CHI TIÊU BÌNH QUÂN
@@ -924,16 +902,12 @@ void UserPanel::drawActionToolbar(RenderTarget& target) const {
 
     // Action buttons:
     // 1. Xem thông tin (blue)
-    RoundedRectRenderer::draw(target, {actX, actY}, {125.f, 34.f}, 6.f, Color(8, 125, 181));
-    Text vTxt(boldFont); vTxt.setString(L"Xem thông tin"); vTxt.setCharacterSize(14); vTxt.setFillColor(Color::White); vTxt.setPosition({actX + 16.f, actY + 8.f}); target.draw(vTxt);
+    RoundedRectRenderer::draw(target, {actX, actY}, {135.f, 34.f}, 6.f, Color(8, 125, 181));
+    Text vTxt(boldFont); vTxt.setString(L"Xem thông tin"); vTxt.setCharacterSize(UITheme::ButtonTextSize); vTxt.setFillColor(Color::White); vTxt.setPosition({actX + 14.f, actY + 6.f}); target.draw(vTxt);
 
     // 2. Xóa tài khoản (red)
-    RoundedRectRenderer::draw(target, {actX + 135.f, actY}, {115.f, 34.f}, 6.f, Color(220, 38, 38));
-    Text dTxt(boldFont); dTxt.setString(L"Xóa tài khoản"); dTxt.setCharacterSize(14); dTxt.setFillColor(Color::White); dTxt.setPosition({actX + 148.f, actY + 8.f}); target.draw(dTxt);
-
-    // 3. Đặt lại mật khẩu (white with border)
-    RoundedRectRenderer::draw(target, {actX + 260.f, actY}, {135.f, 34.f}, 6.f, Color::White, 1.f, Color(203, 213, 225));
-    Text pTxt(boldFont); pTxt.setString(L"Đặt lại mật khẩu"); pTxt.setCharacterSize(14); pTxt.setFillColor(Color(51, 65, 85)); pTxt.setPosition({actX + 270.f, actY + 8.f}); target.draw(pTxt);
+    RoundedRectRenderer::draw(target, {actX + 145.f, actY}, {135.f, 34.f}, 6.f, Color(220, 38, 38));
+    Text dTxt(boldFont); dTxt.setString(L"Xóa tài khoản"); dTxt.setCharacterSize(UITheme::ButtonTextSize); dTxt.setFillColor(Color::White); dTxt.setPosition({actX + 161.f, actY + 6.f}); target.draw(dTxt);
 
     // Right Filters:
     // 1. Search Box
@@ -1107,31 +1081,31 @@ void UserPanel::drawCustomerTable(RenderTarget& target) const {
         target.draw(phoneTxt);
 
         // Tier Pill (căn giữa)
-        auto drawRowTierPill = [&](float pillW, const wstring& lbl, Color bg, Color bor, Color fg) {
+        auto drawRowTierPill = [&](float pillW, const wstring& lbl) {
             float tierX = std::round(div3 + (div4 - div3 - pillW) / 2.f);
             Vector2f tierPos(tierX, ry + 11.f);
-            RoundedRectRenderer::draw(target, tierPos, {pillW, 28.f}, 14.f, bg, 1.f, bor);
-            Text tTxt(boldFont); tTxt.setString(lbl); tTxt.setCharacterSize(15); tTxt.setFillColor(fg);
+            RoundedRectRenderer::draw(target, tierPos, {pillW, 28.f}, 14.f, Color(241, 245, 249), 1.f, Color(226, 232, 240));
+            Text tTxt(boldFont); tTxt.setString(lbl); tTxt.setCharacterSize(15); tTxt.setFillColor(Color::Black);
             FloatRect tb = tTxt.getLocalBounds();
             tTxt.setPosition({std::round(tierPos.x + (pillW - tb.size.x) / 2.f - tb.position.x), std::round(tierPos.y + (28.f - tb.size.y) / 2.f - tb.position.y)});
             target.draw(tTxt);
         };
         if (c->tier == CustomerTier::GOLD) {
-            drawRowTierPill(110.f, L"Hạng Vàng", Color(254, 243, 199), Color(253, 230, 138), Color(180, 83, 9));
+            drawRowTierPill(110.f, L"Hạng Vàng");
         } else if (c->tier == CustomerTier::SILVER) {
-            drawRowTierPill(104.f, L"Hạng Bạc", Color(241, 245, 249), Color(226, 232, 240), Color(71, 85, 105));
+            drawRowTierPill(104.f, L"Hạng Bạc");
         } else {
-            drawRowTierPill(104.f, L"Tiêu chuẩn", Color(224, 242, 254), Color(186, 230, 253), Color(8, 125, 181));
+            drawRowTierPill(104.f, L"Tiêu chuẩn");
         }
 
         // Registration Date (căn giữa)
-        Text dtTxt(font); dtTxt.setString(s2ws(c->registeredDate)); dtTxt.setCharacterSize(17); dtTxt.setFillColor(Color(100, 116, 139));
+        Text dtTxt(font); dtTxt.setString(s2ws(c->registeredDate)); dtTxt.setCharacterSize(17); dtTxt.setFillColor(Color::Black);
         FloatRect dtb = dtTxt.getLocalBounds();
         dtTxt.setPosition({std::round(div4 + (div5 - div4 - dtb.size.x) / 2.f - dtb.position.x), std::round(ry + 14.f)});
         target.draw(dtTxt);
 
         // Tickets Bought (căn giữa)
-        Text tkTxt(boldFont); tkTxt.setString(to_wstring(c->ticketsBought) + L" vé"); tkTxt.setCharacterSize(16); tkTxt.setFillColor(Color(8, 125, 181));
+        Text tkTxt(boldFont); tkTxt.setString(to_wstring(c->ticketsBought) + L" vé"); tkTxt.setCharacterSize(16); tkTxt.setFillColor(Color::Black);
         FloatRect tkb = tkTxt.getLocalBounds();
         tkTxt.setPosition({std::round(div5 + (div6 - div5 - tkb.size.x) / 2.f - tkb.position.x), std::round(ry + 14.f)});
         target.draw(tkTxt);
@@ -1163,9 +1137,9 @@ void UserPanel::drawCustomerTable(RenderTarget& target) const {
         ? L"Không có khách hàng nào phù hợp"
         : (L"Hiển thị " + to_wstring(startIdx + 1) + L" - " + to_wstring(endIdx) + L" trên tổng số " + to_wstring(filteredCustomers.size()) + L" khách hàng");
     pageInfo.setString(pageInfoStr);
-    pageInfo.setCharacterSize(14);
+    pageInfo.setCharacterSize(UITheme::PageInfoSize);
     pageInfo.setFillColor(Color(100, 116, 139));
-    pageInfo.setPosition({tableX + 16.f, pageY + 6.f});
+    pageInfo.setPosition({tableX + 16.f, pageY + 4.f});
     target.draw(pageInfo);
 
     int totalPages = max(1, (static_cast<int>(filteredCustomers.size()) + rowsPerPage - 1) / rowsPerPage);
@@ -1272,7 +1246,7 @@ void UserPanel::drawDialog(RenderTarget& target) const {
         drawField(L"Email tài khoản:", s2ws(c->email), Color(37, 99, 235));
         drawField(L"Số điện thoại:", s2ws(c->phone), Color(23, 32, 51));
         wstring tierName = (c->tier == CustomerTier::GOLD) ? L"Hạng Vàng (VIP)" : (c->tier == CustomerTier::SILVER ? L"Hạng Bạc" : L"Tiêu chuẩn");
-        drawField(L"Cấp bậc thẻ:", tierName, Color(180, 83, 9));
+        drawField(L"Cấp bậc thẻ:", tierName, Color::Black);
         drawField(L"Số vé đã mua:", to_wstring(c->ticketsBought) + L" vé", Color(21, 128, 61));
         drawField(L"Tổng tích lũy chi tiêu:", s2ws(formatCurrency(c->totalSpent)) + L" VNĐ", Color(225, 29, 72));
 

@@ -680,8 +680,8 @@ void OverviewPanel::update(const Vector2f& mousePos, bool /*mouseDown*/) {
     reloadHovered = reloadRect.contains(mousePos);
     exportHovered = exportRect.contains(mousePos);
 
-    float gridTopY = position.y + 246.f;
-    float availH = max(560.f, height - 246.f - 18.f);
+    float gridTopY = position.y + 224.f;
+    float availH = max(560.f, height - 224.f - 18.f);
     float rowGap = 14.f;
     float topRowH = std::floor((availH - rowGap) * 0.52f);
     float botRowY = gridTopY + topRowH + rowGap;
@@ -776,7 +776,7 @@ void OverviewPanel::drawHeader(RenderTarget& target) const {
     Color reloadBorder = reloadHovered ? Color(8, 125, 181) : Color(203, 213, 225);
     RoundedRectRenderer::draw(target, reloadPos, {105.f, 38.f}, 8.f, reloadBg, 1.f, reloadBorder);
     UITheme::drawReloadIcon(target, {reloadPos.x + 20.f, reloadPos.y + 19.f}, 15.f, Color(71, 85, 105));
-    Text relTxt(boldFont, L"Làm mới", 14);
+    Text relTxt(boldFont, L"Làm mới", UITheme::ButtonTextSize);
     relTxt.setFillColor(Color(51, 65, 85));
     FloatRect rb = relTxt.getLocalBounds();
     relTxt.setPosition({std::round(reloadPos.x + 34.f), std::round(reloadPos.y + (38.f - rb.size.y) / 2.f - rb.position.y)});
@@ -786,7 +786,7 @@ void OverviewPanel::drawHeader(RenderTarget& target) const {
     Vector2f exportPos(position.x + width - 155.f, position.y + 37.f);
     Color exportBg = exportHovered ? Color(2, 132, 199) : Color(8, 125, 181);
     RoundedRectRenderer::draw(target, exportPos, {120.f, 38.f}, 8.f, exportBg);
-    Text exportText(boldFont, L"Xuất Excel", 14);
+    Text exportText(boldFont, L"Xuất Excel", UITheme::ButtonTextSize);
     exportText.setFillColor(Color::White);
     FloatRect expB = exportText.getLocalBounds();
     exportText.setPosition({std::round(exportPos.x + (120.f - expB.size.x) / 2.f - expB.position.x), std::round(exportPos.y + (38.f - expB.size.y) / 2.f - expB.position.y)});
@@ -835,7 +835,7 @@ void OverviewPanel::drawDropdownPopups(RenderTarget& target) const {
 
 void OverviewPanel::drawKpiCards(RenderTarget& target) const {
     const float cardY = position.y + 108.f;
-    const float cardH = 124.f;
+    const float cardH = 102.f;
     const float margin = 20.f;
     const float gap = 12.f;
     const float availableW = width - margin * 2.f;
@@ -849,9 +849,8 @@ void OverviewPanel::drawKpiCards(RenderTarget& target) const {
     };
 
     auto drawStandardCard = [&](int idx, const wstring& label, const wstring& valStr, const wstring& unitStr,
-                                const wstring& subStr, const wstring& footLeft, const Color& footLeftColor,
-                                const wstring& footRight) {
-        float x = position.x + margin + idx * (cardW + gap);
+                                const wstring& subStr) {
+        float x = std::round(position.x + margin + idx * (cardW + gap));
         Vector2f cardPos(x, cardY);
         RoundedRectRenderer::draw(target, cardPos, {cardW, cardH}, 10.f, Color::White, 1.f, Color(226, 232, 240));
 
@@ -877,19 +876,6 @@ void OverviewPanel::drawKpiCards(RenderTarget& target) const {
             sub.setPosition({cardPos.x + 14.f, std::round(cardPos.y + 68.f)});
             target.draw(sub);
         }
-
-        // Footer
-        Text fLeft(boldFont, footLeft, 15);
-        fLeft.setFillColor(footLeftColor);
-        fLeft.setPosition({cardPos.x + 14.f, std::round(cardPos.y + 95.f)});
-        target.draw(fLeft);
-
-        if (!footRight.empty()) {
-            Text fRight(font, footRight, 15);
-            fRight.setFillColor(Color(100, 116, 139));
-            fRight.setPosition({std::round(fLeft.getPosition().x + fLeft.getGlobalBounds().size.x + 5.f), std::round(cardPos.y + 95.f)});
-            target.draw(fRight);
-        }
     };
 
     time_t now = time(nullptr);
@@ -905,99 +891,17 @@ void OverviewPanel::drawKpiCards(RenderTarget& target) const {
     const wstring todayLabel = L"Hôm nay (" + s2ws(todayBuf) + L")";
     const wstring monthLabel = L"Tháng " + s2ws(monthBuf);
 
-    // 1. Doanh thu trong ngày
-    drawStandardCard(0, L"Doanh thu trong ngày", s2ws(toCurrency(dailyRevenue)), L"",
-                     todayLabel, L"\u2191 +12.5%", Color(21, 128, 61), L"so với hôm qua");
-
-    // 2. Khách hàng mới
-    {
-        float x = position.x + margin + 1 * (cardW + gap);
-        Vector2f cardPos(x, cardY);
-        RoundedRectRenderer::draw(target, cardPos, {cardW, cardH}, 10.f, Color::White, 1.f, Color(226, 232, 240));
-
-        drawCardTitle(cardPos, L"Khách hàng mới");
-
-        Text val(boldFont, to_wstring(newCustomersThisMonth), 22);
-        val.setFillColor(Color(23, 32, 51));
-        val.setPosition({cardPos.x + 14.f, std::round(cardPos.y + 39.f)});
-        target.draw(val);
-
-        Text unit(boldFont, L"thành viên", 22);
-        unit.setFillColor(Color(23, 32, 51));
-        unit.setPosition({std::round(val.getPosition().x + val.getGlobalBounds().size.x + 6.f), std::round(cardPos.y + 39.f)});
-        target.draw(unit);
-
-        Text sub(font, monthLabel, 15);
-        sub.setFillColor(Color::Black);
-        sub.setPosition({cardPos.x + 14.f, std::round(cardPos.y + 68.f)});
-        target.draw(sub);
-
-        Text progLbl(font, L"Mục tiêu: ", 15);
-        progLbl.setFillColor(Color(100, 116, 139));
-        progLbl.setPosition({cardPos.x + 14.f, std::round(cardPos.y + 95.f)});
-        target.draw(progLbl);
-
-        Text progPct(boldFont, L"74%", 15);
-        progPct.setFillColor(Color(23, 32, 51));
-        progPct.setPosition({std::round(progLbl.getPosition().x + progLbl.getGlobalBounds().size.x), std::round(cardPos.y + 95.f)});
-        target.draw(progPct);
-
-        Text progCnt(font, L" (148/200)", 15);
-        progCnt.setFillColor(Color(148, 163, 184));
-        progCnt.setPosition({std::round(progPct.getPosition().x + progPct.getGlobalBounds().size.x), std::round(cardPos.y + 95.f)});
-        target.draw(progCnt);
-    }
-
-    // 3. Tổng vé bán ra
-    {
-        float x = position.x + margin + 2 * (cardW + gap);
-        Vector2f cardPos(x, cardY);
-        RoundedRectRenderer::draw(target, cardPos, {cardW, cardH}, 10.f, Color::White, 1.f, Color(226, 232, 240));
-
-        drawCardTitle(cardPos, L"Tổng vé bán ra");
-
-        Text val(boldFont, to_wstring(totalTicketsThisMonth), 22);
-        val.setFillColor(Color(23, 32, 51));
-        val.setPosition({cardPos.x + 14.f, std::round(cardPos.y + 39.f)});
-        target.draw(val);
-
-        Text unit(boldFont, L"vé", 22);
-        unit.setFillColor(Color(23, 32, 51));
-        unit.setPosition({std::round(val.getPosition().x + val.getGlobalBounds().size.x + 6.f), std::round(cardPos.y + 39.f)});
-        target.draw(unit);
-
-        Text sub(font, monthLabel, 15);
-        sub.setFillColor(Color::Black);
-        sub.setPosition({cardPos.x + 14.f, std::round(cardPos.y + 68.f)});
-        target.draw(sub);
-
-        Text stdTxt(boldFont, L"Standard: " + to_wstring(standardTicketsCount), 15);
-        stdTxt.setFillColor(Color(8, 125, 181));
-        stdTxt.setPosition({cardPos.x + 14.f, std::round(cardPos.y + 95.f)});
-        target.draw(stdTxt);
-
-        Text vipTxt(boldFont, L"VIP: " + to_wstring(vipTicketsCount), 15);
-        vipTxt.setFillColor(Color(217, 119, 6));
-        vipTxt.setPosition({std::round(stdTxt.getPosition().x + stdTxt.getGlobalBounds().size.x + 16.f), std::round(cardPos.y + 95.f)});
-        target.draw(vipTxt);
-    }
-
-    // 4. Tổng doanh thu
-    drawStandardCard(3, L"Tổng doanh thu", s2ws(toCurrency(totalRevenueThisMonth)), L"",
-                     L"Toàn rạp CineCore", L"\u2191 +28.4%", Color(21, 128, 61), L"vượt KPI quý");
-
-    // 5. Doanh thu theo phim
-    drawStandardCard(4, L"Doanh thu theo phim", s2ws(toCurrency(movieRevenueThisMonth)), L"",
-                     L"8 phim đang công chiếu", L"Chiếm 70.0%", Color(8, 125, 181), L"tổng doanh thu");
-
-    // 6. Doanh thu combo F&B
-    drawStandardCard(5, L"Doanh thu combo F&B", s2ws(toCurrency(comboRevenueThisMonth)), L"",
-                     L"", L"Chiếm 30.0%", Color(225, 29, 72), L"+18.2% vs T9");
+    drawStandardCard(0, L"Doanh thu trong ngày", s2ws(toCurrency(dailyRevenue)), L"", todayLabel);
+    drawStandardCard(1, L"Khách hàng mới", to_wstring(newCustomersThisMonth), L"thành viên", monthLabel);
+    drawStandardCard(2, L"Tổng vé bán ra", to_wstring(totalTicketsThisMonth), L"vé", monthLabel);
+    drawStandardCard(3, L"Tổng doanh thu", s2ws(toCurrency(totalRevenueThisMonth)), L"", L"Toàn rạp CineCore");
+    drawStandardCard(4, L"Doanh thu theo phim", s2ws(toCurrency(movieRevenueThisMonth)), L"", L"8 phim đang công chiếu");
+    drawStandardCard(5, L"Doanh thu combo F&B", s2ws(toCurrency(comboRevenueThisMonth)), L"", monthLabel);
 }
 
 void OverviewPanel::drawTopLeftChart(RenderTarget& target) const {
-    const float gridTopY = position.y + 246.f;
-    const float availH = max(560.f, height - 246.f - 18.f);
+    const float gridTopY = position.y + 224.f;
+    const float availH = max(560.f, height - 224.f - 18.f);
     const float rowGap = 14.f;
     const float topRowH = std::floor((availH - rowGap) * 0.52f);
     const float gridColGap = 14.f;
@@ -1104,8 +1008,8 @@ void OverviewPanel::drawTopLeftChart(RenderTarget& target) const {
 }
 
 void OverviewPanel::drawTopRightTable(RenderTarget& target) const {
-    const float gridTopY = position.y + 246.f;
-    const float availH = max(560.f, height - 246.f - 18.f);
+    const float gridTopY = position.y + 224.f;
+    const float availH = max(560.f, height - 224.f - 18.f);
     const float rowGap = 14.f;
     const float topRowH = std::floor((availH - rowGap) * 0.52f);
     const float colGap = 14.f;
@@ -1216,8 +1120,8 @@ void OverviewPanel::drawTopRightTable(RenderTarget& target) const {
 }
 
 void OverviewPanel::drawBottomLeftChart(RenderTarget& target) const {
-    const float gridTopY = position.y + 246.f;
-    const float availH = max(560.f, height - 246.f - 18.f);
+    const float gridTopY = position.y + 224.f;
+    const float availH = max(560.f, height - 224.f - 18.f);
     const float rowGap = 14.f;
     const float topRowH = std::floor((availH - rowGap) * 0.52f);
     const float botRowY = gridTopY + topRowH + rowGap;
@@ -1376,8 +1280,8 @@ void OverviewPanel::drawBottomLeftChart(RenderTarget& target) const {
 }
 
 void OverviewPanel::drawBottomRightTable(RenderTarget& target) const {
-    const float gridTopY = position.y + 246.f;
-    const float availH = max(560.f, height - 246.f - 18.f);
+    const float gridTopY = position.y + 224.f;
+    const float availH = max(560.f, height - 224.f - 18.f);
     const float rowGap = 14.f;
     const float topRowH = std::floor((availH - rowGap) * 0.52f);
     const float botRowY = gridTopY + topRowH + rowGap;

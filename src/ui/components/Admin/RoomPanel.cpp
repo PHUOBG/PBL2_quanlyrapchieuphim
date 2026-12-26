@@ -805,14 +805,14 @@ void RoomPanel::render(RenderWindow& win) {
     float headRefX = position.x + width - 470.f;
     drawRoundedCard(win, {headRefX, btnY}, {110.f, 38.f}, 8.f, Color::White, 1.2f, Color(203, 213, 225));
     UITheme::drawReloadIcon(win, {headRefX + 22.f, btnY + 19.f}, 16.f, Color(51, 65, 85));
-    Text refTxt(boldFont, L"L\u00e0m m\u1edbi", 14);
+    Text refTxt(boldFont, L"L\u00e0m m\u1edbi", UITheme::ButtonTextSize);
     refTxt.setFillColor(Color(51, 65, 85));
     refTxt.setPosition({headRefX + 38.f, btnY + 9.f});
     win.draw(refTxt);
 
     // Nút 2: + Thêm phòng chiếu
     drawRoundedCard(win, {position.x + width - 350.f, btnY}, {170.f, 38.f}, 8.f, Color(8, 125, 181));
-    Text addTxt(boldFont, L"+ Th\u00eam ph\u00f2ng chi\u1ebfu", 14);
+    Text addTxt(boldFont, L"+ Th\u00eam ph\u00f2ng chi\u1ebfu", UITheme::ButtonTextSize);
     addTxt.setFillColor(Color::White);
     FloatRect addb = addTxt.getLocalBounds();
     addTxt.setPosition({
@@ -823,7 +823,7 @@ void RoomPanel::render(RenderWindow& win) {
 
     // Nút 3: Xóa phòng (đồng bộ màu xanh dương với + Thêm phòng chiếu)
     drawRoundedCard(win, {position.x + width - 170.f, btnY}, {140.f, 38.f}, 8.f, Color(8, 125, 181));
-    Text delTxt(boldFont, L"X\u00f3a ph\u00f2ng", 14);
+    Text delTxt(boldFont, L"X\u00f3a ph\u00f2ng", UITheme::ButtonTextSize);
     delTxt.setFillColor(Color::White);
     FloatRect delb = delTxt.getLocalBounds();
     delTxt.setPosition({
@@ -959,26 +959,26 @@ void RoomPanel::render(RenderWindow& win) {
     float statRightX = position.x + 50.f + statCardW - 14.f;
     drawRoundedCard(win, {position.x + 50.f, statCardY}, {statCardW, 128.f}, 10.f, Color(241, 245, 249));
 
-    Text stHead(boldFont, L"Th\u1ed1ng k\u00ea lo\u1ea1i gh\u1ebf", 14); stHead.setFillColor(Color(23, 32, 51)); stHead.setPosition({position.x + 64.f, statCardY + 14.f}); win.draw(stHead);
-    Text stTotal(font, to_wstring(totalSeats) + L" gh\u1ebf", 14); stTotal.setFillColor(Color(8, 125, 181));
+    Text stHead(boldFont, L"Th\u1ed1ng k\u00ea lo\u1ea1i gh\u1ebf", 15); stHead.setFillColor(Color(23, 32, 51)); stHead.setPosition({position.x + 64.f, statCardY + 14.f}); win.draw(stHead);
+    Text stTotal(font, to_wstring(totalSeats) + L" gh\u1ebf", 15); stTotal.setFillColor(Color(8, 125, 181));
     stTotal.setPosition({statRightX - stTotal.getLocalBounds().size.x, statCardY + 14.f}); win.draw(stTotal);
 
     // Ghế Thường
     CircleShape c1(3.5f); c1.setFillColor(Color(148, 163, 184)); c1.setPosition({position.x + 64.f, statCardY + 47.f}); win.draw(c1);
-    Text c1T(font, L"Gh\u1ebf Th\u01b0\u1eddng", 14); c1T.setFillColor(Color(71, 85, 105)); c1T.setPosition({position.x + 78.f, statCardY + 42.f}); win.draw(c1T);
-    Text c1V(font, to_wstring(cntStd) + L" gh\u1ebf", 14); c1V.setFillColor(Color(51, 65, 85));
+    Text c1T(font, L"Gh\u1ebf Th\u01b0\u1eddng", 15); c1T.setFillColor(Color(71, 85, 105)); c1T.setPosition({position.x + 78.f, statCardY + 42.f}); win.draw(c1T);
+    Text c1V(font, to_wstring(cntStd) + L" gh\u1ebf", 15); c1V.setFillColor(Color(51, 65, 85));
     c1V.setPosition({statRightX - c1V.getLocalBounds().size.x, statCardY + 42.f}); win.draw(c1V);
 
     // Ghế VIP
     CircleShape c2(3.5f); c2.setFillColor(Color(245, 158, 11)); c2.setPosition({position.x + 64.f, statCardY + 74.f}); win.draw(c2);
-    Text c2T(font, L"Gh\u1ebf VIP", 14); c2T.setFillColor(Color(71, 85, 105)); c2T.setPosition({position.x + 78.f, statCardY + 69.f}); win.draw(c2T);
-    Text c2V(font, to_wstring(cntVip) + L" gh\u1ebf", 14); c2V.setFillColor(Color(217, 119, 6));
+    Text c2T(font, L"Gh\u1ebf VIP", 15); c2T.setFillColor(Color(71, 85, 105)); c2T.setPosition({position.x + 78.f, statCardY + 69.f}); win.draw(c2T);
+    Text c2V(font, to_wstring(cntVip) + L" gh\u1ebf", 15); c2V.setFillColor(Color(217, 119, 6));
     c2V.setPosition({statRightX - c2V.getLocalBounds().size.x, statCardY + 69.f}); win.draw(c2V);
 
     // Ghế Sweetbox
     CircleShape c3(3.5f); c3.setFillColor(Color(30, 58, 95)); c3.setPosition({position.x + 64.f, statCardY + 101.f}); win.draw(c3);
-    Text c3T(font, L"Gh\u1ebf \u0110\u00f4i Sweetbox", 14); c3T.setFillColor(Color(71, 85, 105)); c3T.setPosition({position.x + 78.f, statCardY + 96.f}); win.draw(c3T);
-    Text c3V(font, to_wstring(cntSwt / 2) + L" c\u1eb7p", 14); c3V.setFillColor(Color(30, 58, 95));
+    Text c3T(font, L"Gh\u1ebf \u0110\u00f4i Sweetbox", 15); c3T.setFillColor(Color(71, 85, 105)); c3T.setPosition({position.x + 78.f, statCardY + 96.f}); win.draw(c3T);
+    Text c3V(font, to_wstring(cntSwt / 2) + L" c\u1eb7p", 15); c3V.setFillColor(Color(30, 58, 95));
     c3V.setPosition({statRightX - c3V.getLocalBounds().size.x, statCardY + 96.f}); win.draw(c3V);
 
     // 2 Nút cuối: LƯU và HỦY BỎ

@@ -728,7 +728,7 @@ void MovieRevenuePanel::handleEvent(const Event& event, const RenderWindow& /*wi
             }
 
             // 2. Buttons in Header: Tải dữ liệu & Xuất Excel
-            FloatRect reloadRect({position.x + width - 260.f, position.y + 37.f}, {110.f, 38.f});
+            FloatRect reloadRect({position.x + width - 280.f, position.y + 37.f}, {130.f, 38.f});
             if (reloadRect.contains(mPos)) {
                 refresh();
                 return;
@@ -749,14 +749,14 @@ void MovieRevenuePanel::handleEvent(const Event& event, const RenderWindow& /*wi
             }
 
             // 3. Date Range Filter Box & Dropdown
-            FloatRect dateBox({position.x + width - 530.f, position.y + 37.f}, {260.f, 38.f});
+            FloatRect dateBox({position.x + width - 550.f, position.y + 37.f}, {260.f, 38.f});
             if (dateBox.contains(mPos)) {
                 dateDropdownOpen = !dateDropdownOpen;
                 return;
             }
 
             if (dateDropdownOpen) {
-                float ddX = position.x + width - 530.f;
+                float ddX = position.x + width - 550.f;
                 float ddY = position.y + 79.f;
                 float itemH = 36.f;
                 for (int i = 0; i < (int)dateFilterOptions.size(); ++i) {
@@ -812,12 +812,12 @@ void MovieRevenuePanel::update(const Vector2f& mousePos, bool /*mouseDown*/) {
     else if (FloatRect({tabX + 550.f, tabY}, {190.f, 36.f}).contains(mousePos)) hoveredTab = 3;
 
     // Button hovers
-    reloadHovered = FloatRect({position.x + width - 260.f, position.y + 37.f}, {110.f, 38.f}).contains(mousePos);
+    reloadHovered = FloatRect({position.x + width - 280.f, position.y + 37.f}, {130.f, 38.f}).contains(mousePos);
     exportHovered = FloatRect({position.x + width - 140.f, position.y + 37.f}, {105.f, 38.f}).contains(mousePos);
 
     hoveredDateItem = -1;
     if (dateDropdownOpen) {
-        float ddX = position.x + width - 530.f;
+        float ddX = position.x + width - 550.f;
         float ddY = position.y + 79.f;
         float itemH = 36.f;
         for (int i = 0; i < 5; ++i) {
@@ -911,7 +911,7 @@ void MovieRevenuePanel::render(RenderTarget& target) const {
 
     // 6b. Dropdown chọn kỳ doanh thu
     if (dateDropdownOpen) {
-        float ddX = position.x + width - 530.f;
+        float ddX = position.x + width - 550.f;
         float ddY = position.y + 79.f;
         float ddW = 260.f;
         float itemH = 36.f;
@@ -969,7 +969,7 @@ void MovieRevenuePanel::drawHeader(RenderTarget& target) const {
 
     // Right Controls inside header card
     float btnY = position.y + 37.f;
-    Vector2f dateRangePos(position.x + width - 530.f, btnY);
+    Vector2f dateRangePos(position.x + width - 550.f, btnY);
     RoundedRectRenderer::draw(target, dateRangePos, {260.f, 38.f}, 8.f, Color::White, dateDropdownOpen ? 1.6f : 1.f, dateDropdownOpen ? Color(8, 125, 181) : Color(203, 213, 225));
 
     wstring curDateStr = (!dateFilterOptions.empty() && selectedDateFilter >= 0 && selectedDateFilter < (int)dateFilterOptions.size())
@@ -983,12 +983,12 @@ void MovieRevenuePanel::drawHeader(RenderTarget& target) const {
     UITheme::drawChevronDown(target, {dateRangePos.x + 242.f, dateRangePos.y + 19.f}, 4.2f, Color(100, 116, 139));
 
     // Button "Tải dữ liệu"
-    Vector2f reloadPos(position.x + width - 260.f, btnY);
+    Vector2f reloadPos(position.x + width - 280.f, btnY);
     Color reloadBg = reloadHovered ? Color(241, 245, 249) : Color::White;
     Color reloadBorder = reloadHovered ? Color(8, 125, 181) : Color(203, 213, 225);
-    RoundedRectRenderer::draw(target, reloadPos, {110.f, 38.f}, 8.f, reloadBg, 1.f, reloadBorder);
+    RoundedRectRenderer::draw(target, reloadPos, {130.f, 38.f}, 8.f, reloadBg, 1.f, reloadBorder);
     UITheme::drawReloadIcon(target, {reloadPos.x + 20.f, reloadPos.y + 19.f}, 15.f, Color(71, 85, 105));
-    Text reloadTxt(boldFont, L"Tải dữ liệu", 14);
+    Text reloadTxt(boldFont, L"Tải dữ liệu", UITheme::ButtonTextSize);
     reloadTxt.setFillColor(Color(51, 65, 85));
     FloatRect relB = reloadTxt.getLocalBounds();
     reloadTxt.setPosition({std::round(reloadPos.x + 34.f), std::round(reloadPos.y + (38.f - relB.size.y) / 2.f - relB.position.y)});
@@ -998,7 +998,7 @@ void MovieRevenuePanel::drawHeader(RenderTarget& target) const {
     Vector2f exportPos(position.x + width - 140.f, btnY);
     Color exportBg = exportHovered ? Color(2, 132, 199) : Color(8, 125, 181);
     RoundedRectRenderer::draw(target, exportPos, {105.f, 38.f}, 8.f, exportBg);
-    Text exportTxt(boldFont, L"Xuất Excel", 14);
+    Text exportTxt(boldFont, L"Xuất Excel", UITheme::ButtonTextSize);
     exportTxt.setFillColor(Color::White);
     FloatRect expB = exportTxt.getLocalBounds();
     exportTxt.setPosition({std::round(exportPos.x + (105.f - expB.size.x) / 2.f - expB.position.x), std::round(exportPos.y + (38.f - expB.size.y) / 2.f - expB.position.y)});
@@ -1022,7 +1022,7 @@ void MovieRevenuePanel::drawKpiCards(RenderTarget& target) const {
         lbl.setString(L"Tổng doanh thu toàn rạp (01/09/2026 - 25/11/2026)");
         lbl.setCharacterSize(16);
         lbl.setFillColor(Color(100, 116, 139));
-        lbl.setPosition({cPos.x + 16.f, std::round(cPos.y + 10.f)});
+        lbl.setPosition({std::round(cPos.x + 16.f), std::round(cPos.y + 15.f)});
         target.draw(lbl);
 
         // Big value
@@ -1030,23 +1030,8 @@ void MovieRevenuePanel::drawKpiCards(RenderTarget& target) const {
         val.setString(s2ws(toCurrency(totalRevenue)));
         val.setCharacterSize(24);
         val.setFillColor(Color(23, 32, 51));
-        val.setPosition({cPos.x + 16.f, std::round(cPos.y + 34.f)});
+        val.setPosition({std::round(cPos.x + 16.f), std::round(cPos.y + 44.f)});
         target.draw(val);
-
-        // Footer
-        Text fLeft(boldFont);
-        fLeft.setString(L"+18.4% so với quý trước");
-        fLeft.setCharacterSize(15);
-        fLeft.setFillColor(Color(21, 128, 61));
-        fLeft.setPosition({cPos.x + 16.f, std::round(cPos.y + 68.f)});
-        target.draw(fLeft);
-
-        Text fRight(boldFont);
-        fRight.setString(L"Đã quyết toán VAT");
-        fRight.setCharacterSize(15);
-        fRight.setFillColor(Color(71, 85, 105));
-        fRight.setPosition({std::round(cPos.x + cardW - 16.f - fRight.getGlobalBounds().size.x), std::round(cPos.y + 68.f)});
-        target.draw(fRight);
     }
 
     // 2. Doanh thu phim (01/09/2026 - 25/11/2026)
@@ -1061,29 +1046,15 @@ void MovieRevenuePanel::drawKpiCards(RenderTarget& target) const {
         lbl.setString(L"Doanh thu phim (01/09/2026 - 25/11/2026)");
         lbl.setCharacterSize(16);
         lbl.setFillColor(Color(100, 116, 139));
-        lbl.setPosition({cPos.x + 16.f, std::round(cPos.y + 10.f)});
+        lbl.setPosition({std::round(cPos.x + 16.f), std::round(cPos.y + 15.f)});
         target.draw(lbl);
 
         Text val(boldFont);
         val.setString(s2ws(toCurrency(movieRevenue)));
         val.setCharacterSize(24);
         val.setFillColor(Color(23, 32, 51));
-        val.setPosition({cPos.x + 16.f, std::round(cPos.y + 34.f)});
+        val.setPosition({std::round(cPos.x + 16.f), std::round(cPos.y + 44.f)});
         target.draw(val);
-
-        Text fLeft(boldFont);
-        fLeft.setString(L"Chiếm 59.1% tổng nguồn thu");
-        fLeft.setCharacterSize(15);
-        fLeft.setFillColor(Color(8, 125, 181));
-        fLeft.setPosition({cPos.x + 16.f, std::round(cPos.y + 68.f)});
-        target.draw(fLeft);
-
-        Text fRight(boldFont);
-        fRight.setString(to_wstring(totalTickets) + L" vé đã xuất");
-        fRight.setCharacterSize(15);
-        fRight.setFillColor(Color(71, 85, 105));
-        fRight.setPosition({std::round(cPos.x + cardW - 16.f - fRight.getGlobalBounds().size.x), std::round(cPos.y + 68.f)});
-        target.draw(fRight);
     }
 
     // 3. Doanh thu combo (01/09/2026 - 25/11/2026)
@@ -1099,29 +1070,15 @@ void MovieRevenuePanel::drawKpiCards(RenderTarget& target) const {
         lbl.setString(L"Doanh thu combo F&B (01/09/2026 - 25/11/2026)");
         lbl.setCharacterSize(16);
         lbl.setFillColor(Color(100, 116, 139));
-        lbl.setPosition({cPos.x + 16.f, std::round(cPos.y + 10.f)});
+        lbl.setPosition({std::round(cPos.x + 16.f), std::round(cPos.y + 15.f)});
         target.draw(lbl);
 
         Text val(boldFont);
         val.setString(s2ws(toCurrency(comboRevenue)));
         val.setCharacterSize(24);
         val.setFillColor(isComboTab ? Color(180, 83, 9) : Color(23, 32, 51));
-        val.setPosition({cPos.x + 16.f, std::round(cPos.y + 34.f)});
+        val.setPosition({std::round(cPos.x + 16.f), std::round(cPos.y + 44.f)});
         target.draw(val);
-
-        Text fLeft(boldFont);
-        fLeft.setString(L"Chiếm 40.9% tổng nguồn thu");
-        fLeft.setCharacterSize(15);
-        fLeft.setFillColor(Color(217, 119, 6));
-        fLeft.setPosition({cPos.x + 16.f, std::round(cPos.y + 68.f)});
-        target.draw(fLeft);
-
-        Text fRight(boldFont);
-        fRight.setString(to_wstring(totalCombos) + L" Combo & Nước");
-        fRight.setCharacterSize(15);
-        fRight.setFillColor(Color(71, 85, 105));
-        fRight.setPosition({std::round(cPos.x + cardW - 16.f - fRight.getGlobalBounds().size.x), std::round(cPos.y + 68.f)});
-        target.draw(fRight);
     }
 }
 
@@ -1592,11 +1549,11 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
             target.draw(gLine);
         }
 
-        const array<float, 4> xNorm = {0.10f, 0.37f, 0.64f, 0.91f};
         vector<Vector2f> tPts, cPts;
 
         for (size_t i = 0; i < monthsList.size(); ++i) {
-            float px = chartL + xNorm[i] * chartW;
+            const float fraction = monthsList.size() > 1 ? static_cast<float>(i) / (monthsList.size() - 1) : 0.5f;
+            float px = std::round(chartL + (0.1f + 0.8f * fraction) * chartW);
             float ty = chartB - ((float)monthsList[i].ticketRev / maxVal) * chartH;
             float cy = chartB - ((float)monthsList[i].comboRev / maxVal) * chartH;
             tPts.push_back({px, ty});
@@ -1663,7 +1620,8 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
             peakTxt.setFillColor(Color::White);
             FloatRect ptb = peakTxt.getLocalBounds();
             Vector2f peakSize(ptb.size.x + 24.f, 28.f);
-            Vector2f peakPos(tPts[2].x - peakSize.x / 2.f, tPts[2].y - 44.f);
+            const float peakX = std::min(tPts[2].x - peakSize.x / 2.f, cPos.x + leftW - peakSize.x - 12.f);
+            Vector2f peakPos(std::round(peakX), std::round(tPts[2].y - 68.f));
             RoundedRectRenderer::draw(target, peakPos, peakSize, 7.f, Color(23, 32, 51));
 
             ConvexShape ptr(3);
@@ -1827,31 +1785,6 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
         title.setFillColor(Color(23, 32, 51));
         title.setPosition({cPos.x + 34.f, std::round(cPos.y + 13.f)});
         target.draw(title);
-
-        // Header phải: Pill Đơn vị tính + Phân tích sâu (đồng bộ cùng cỡ chữ 14)
-        Vector2f deepSize(120.f, 30.f);
-        Vector2f deepPos(cPos.x + availableW - 20.f - deepSize.x, cPos.y + 10.f);
-        RoundedRectRenderer::draw(target, deepPos, deepSize, 7.f, Color(8, 125, 181));
-        Text deepTxt(boldFont, L"Phân tích sâu", 14);
-        deepTxt.setFillColor(Color::White);
-        FloatRect dpb = deepTxt.getLocalBounds();
-        deepTxt.setPosition({
-            std::round(deepPos.x + (deepSize.x - dpb.size.x) / 2.f - dpb.position.x),
-            std::round(deepPos.y + (deepSize.y - dpb.size.y) / 2.f - dpb.position.y)
-        });
-        target.draw(deepTxt);
-
-        Vector2f unitPillSize(242.f, 30.f);
-        Vector2f unitPillPos(deepPos.x - 10.f - unitPillSize.x, cPos.y + 10.f);
-        RoundedRectRenderer::draw(target, unitPillPos, unitPillSize, 7.f, Color(248, 250, 252), 1.f, Color(226, 232, 240));
-        Text unitTxt(boldFont, L"Đơn vị tính: Việt Nam Đồng (VND)", 14);
-        unitTxt.setFillColor(Color(71, 85, 105));
-        FloatRect utb = unitTxt.getLocalBounds();
-        unitTxt.setPosition({
-            std::round(unitPillPos.x + (unitPillSize.x - utb.size.x) / 2.f - utb.position.x),
-            std::round(unitPillPos.y + (unitPillSize.y - utb.size.y) / 2.f - utb.position.y)
-        });
-        target.draw(unitTxt);
 
         // Bảng thiết kế theo phong cách bảng Số vé bán ra (Header Ocean Blue, vạch ngăn dọc cột, cell borders)
         float tblX = cPos.x + 20.f;
@@ -2191,18 +2124,6 @@ void MovieRevenuePanel::drawTab3RevenueByMovie(RenderTarget& target) const {
         title.setPosition({cPos.x + 24.f, cPos.y + 16.f});
         target.draw(title);
 
-        Vector2f bSize(134.f, 28.f);
-        Vector2f bPos(cPos.x + leftW - 24.f - bSize.x, cPos.y + 16.f);
-        RoundedRectRenderer::draw(target, bPos, bSize, 6.f, Color(240, 249, 255), 1.f, Color(186, 230, 253));
-        Text bTxt(boldFont, L"TOP 8 BOX OFFICE", 14);
-        bTxt.setFillColor(Color(8, 125, 181));
-        FloatRect btb = bTxt.getLocalBounds();
-        bTxt.setPosition({
-            bPos.x + (bSize.x - btb.size.x) / 2.f - btb.position.x,
-            bPos.y + (bSize.y - btb.size.y) / 2.f - btb.position.y
-        });
-        target.draw(bTxt);
-
         // 8 Horizontal Progress Bars trải đều chiều cao thẻ
         float rTop = cPos.y + 80.f;
         int nRows = max(1, (int)moviesList.size());
@@ -2427,19 +2348,6 @@ void MovieRevenuePanel::drawTab4RevenueByCombo(RenderTarget& target) const {
     title.setFillColor(Color(23, 32, 51));
     title.setPosition({cPos.x + 24.f, cPos.y + 14.f});
     target.draw(title);
-
-    float titleW = title.getGlobalBounds().size.x;
-    Vector2f bPos(cPos.x + 24.f + titleW + 12.f, cPos.y + 13.f);
-    Vector2f bSize(115.f, 24.f);
-    RoundedRectRenderer::draw(target, bPos, bSize, 5.f, Color(254, 243, 199));
-    Text bTxt(boldFont, L"10 MÃ SẢN PHẨM", 11.f);
-    bTxt.setFillColor(Color(180, 83, 9));
-    FloatRect bb = bTxt.getLocalBounds();
-    bTxt.setPosition({
-        std::round(bPos.x + (bSize.x - bb.size.x) / 2.f - bb.position.x),
-        std::round(bPos.y + (bSize.y - bb.size.y) / 2.f - bb.position.y - 2.5f)
-    });
-    target.draw(bTxt);
 
     // Header phải: Legend doanh thu đạt được (tăng cỡ chữ 20%)
     Text legTxt(boldFont, L"Doanh thu đạt được", 15.f);
