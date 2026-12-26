@@ -3,6 +3,7 @@
 #include <SFML/Graphics.hpp>
 #include <memory>
 #include <vector>
+#include "repositories/admin/AdminVoucherRepository.h"
 #include <string>
 #include "exporters/VoucherReportExporter.h"
 #include "UI/components/Admin/DeleteConfirmModal.h"
@@ -104,9 +105,11 @@ private:
     DeleteConfirmModal deleteModal;
     void performDeleteVoucher(const string& code);
 
-    void initDefaultData();
+    AdminVoucherRepository repository;
+    void notify(const string& message);
+    void refreshRecipients();
+    string selectedCode() const;
     void loadVouchersFromFile();
-    void saveVouchersToFile();
     void applyVoucherFilter();
     void applyRecipientFilter();
     bool exportToExcel();

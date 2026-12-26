@@ -204,7 +204,7 @@ void OverviewPanel::loadRegistrations() {
     UserRepository repo(usersFilePath);
     const auto users = repo.getAllUsers();
     for (const auto& user : users) {
-        registrationTimes[user.getEmail()] = user.getRegisteredAt();
+        if (user.getRole() == AppRole::Customer) registrationTimes[user.getEmail()] = user.getRegisteredAt();
     }
 }
 
@@ -340,7 +340,7 @@ void OverviewPanel::calculateStats() {
     unordered_map<string, int> movieTickets;
     unordered_map<string, long long> movieRevenue;
     unordered_map<string, long long> monthRevMap;
-    unordered_map<string, long long> revByDay;
+
 
     time_t now = time(nullptr);
     tm ltm{};
@@ -349,11 +349,9 @@ void OverviewPanel::calculateStats() {
 #else
     localtime_r(&now, &ltm);
 #endif
-    char todayIsoBuf[16], todaySlashBuf[16];
+    char todayIsoBuf[16];
     strftime(todayIsoBuf, sizeof(todayIsoBuf), "%Y-%m-%d", &ltm);
-    strftime(todaySlashBuf, sizeof(todaySlashBuf), "%d/%m/%Y", &ltm);
     const string todayIso(todayIsoBuf);
-    const string todaySlash(todaySlashBuf);
 
     long long totalRev = 0;
     long long movieRev = 0;
@@ -393,7 +391,7 @@ void OverviewPanel::calculateStats() {
             if (ym.empty()) ym = extractYm(t.date);
             if (!ym.empty()) {
                 string mmYyyy = ym.substr(5, 2) + "/" + ym.substr(0, 4);
-                monthRevMap[mmYyyy] += static_cast<long long>(t.price);
+                monthRevMap[mmYyyy] += static_cast<long long>(t.hasPriceBreakdown ? t.finalTotal : t.price);
             }
         }
     }
@@ -428,9 +426,7 @@ void OverviewPanel::calculateStats() {
             comboRev += cPart;
             ticketsCount += seats;
 
-            string dayKey = !t.bookedDate.empty() ? t.bookedDate : t.date;
-            if (!dayKey.empty()) revByDay[dayKey] += ticketTotal;
-            if (t.bookedDate == todaySlash || t.date == todayIso) {
+            if (normalizeOverviewDateKey(t.bookedDate, t.date) == todayIso) {
                 todayRev += ticketTotal;
             }
         }
@@ -461,15 +457,20 @@ void OverviewPanel::calculateStats() {
     totalRevenueThisMonth = totalRev;
     movieRevenueThisMonth = movieRev;
     comboRevenueThisMonth = comboRev;
-    if (todayRev > 0) {
-        dailyRevenue = todayRev;
-    } else if (!revByDay.empty()) {
-        dailyRevenue = totalRev / static_cast<long long>(revByDay.size());
-    } else {
-        dailyRevenue = 0;
+    dailyRevenue = todayRev;
+    newCustomersThisMonth = 0;
+    for (const auto& entry : registrationTimes) {
+        if (activeDateKey.empty()) { ++newCustomersThisMonth; continue; }
+        tm registered{};
+#ifdef _WIN32
+        localtime_s(&registered, &entry.second);
+#else
+        localtime_r(&entry.second, &registered);
+#endif
+        char ym[16];
+        strftime(ym, sizeof(ym), "%Y-%m", &registered);
+        if (activeDateKey == ym) ++newCustomersThisMonth;
     }
-
-    newCustomersThisMonth = static_cast<int>(registrationTimes.size());
 
     // Cập nhật thống kê 4 tháng động (ưu tiên 4 tháng gần nhất có dữ liệu thực tế)
     long long currentWindowSum = 0;
@@ -885,17 +886,16 @@ void OverviewPanel::drawKpiCards(RenderTarget& target) const {
 #else
     localtime_r(&now, &ltm);
 #endif
-    char todayBuf[16], monthBuf[16];
+    char todayBuf[16];
     strftime(todayBuf, sizeof(todayBuf), "%d/%m/%Y", &ltm);
-    strftime(monthBuf, sizeof(monthBuf), "%m/%Y", &ltm);
     const wstring todayLabel = L"Hôm nay (" + s2ws(todayBuf) + L")";
-    const wstring monthLabel = L"Tháng " + s2ws(monthBuf);
+    const wstring monthLabel = dateOptions.at(selectedDateIndex);
 
     drawStandardCard(0, L"Doanh thu trong ngày", s2ws(toCurrency(dailyRevenue)), L"", todayLabel);
-    drawStandardCard(1, L"Khách hàng mới", to_wstring(newCustomersThisMonth), L"thành viên", monthLabel);
+    drawStandardCard(1, selectedDateIndex == 0 ? L"Khách hàng" : L"Khách hàng mới", to_wstring(newCustomersThisMonth), L"thành viên", monthLabel);
     drawStandardCard(2, L"Tổng vé bán ra", to_wstring(totalTicketsThisMonth), L"vé", monthLabel);
     drawStandardCard(3, L"Tổng doanh thu", s2ws(toCurrency(totalRevenueThisMonth)), L"", L"Toàn rạp CineCore");
-    drawStandardCard(4, L"Doanh thu theo phim", s2ws(toCurrency(movieRevenueThisMonth)), L"", L"8 phim đang công chiếu");
+    drawStandardCard(4, L"Doanh thu theo phim", s2ws(toCurrency(movieRevenueThisMonth)), L"", monthLabel);
     drawStandardCard(5, L"Doanh thu combo F&B", s2ws(toCurrency(comboRevenueThisMonth)), L"", monthLabel);
 }
 
@@ -1427,7 +1427,7 @@ void OverviewPanel::drawBottomBar(RenderTarget& target) const {
 
     // Engine Host status
     Text engText(font);
-    engText.setString(L"CineCore Host DB: Connected (0.12ms)  |  Bộ nhớ Cache: 98.4% khả dụng  |  UTF-8 • PBL2 DUYTAN CINEMA ENGINE");
+    engText.setString(L"CineCore  |  Dữ liệu cục bộ  |  UTF-8");
     engText.setCharacterSize(12.f);
     engText.setFillColor(Color(100, 116, 139));
     engText.setPosition({position.x + 20.f, barY});

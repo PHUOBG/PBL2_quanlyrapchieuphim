@@ -21,15 +21,10 @@ App::App()
     FontManager::instance().init();
     font = FontManager::instance().regular();
 
-    if (!detail_font.openFromFile("assets/fonts/quicksand_medium.ttf") &&
-        !detail_font.openFromFile("../assets/fonts/quicksand_medium.ttf")) {
+    if (!detail_font.openFromFile(FileUtils::resolveDataPath("assets/fonts/quicksand_medium.ttf")))
         detail_font = font;
-    }
-
-    if (!title_font.openFromFile("assets/fonts/BEBAS_NEUE_ZSMALL.ttf") &&
-        !title_font.openFromFile("../assets/fonts/BEBAS_NEUE_ZSMALL.ttf")) {
+    if (!title_font.openFromFile(FileUtils::resolveDataPath("assets/fonts/BEBAS_NEUE_ZSMALL.ttf")))
         title_font = font;
-    }
 
     // Set Window and Taskbar Icon
     Image appIcon;
@@ -99,8 +94,13 @@ void App::run() {
 
         // 1. Event Polling
         while (auto event = window.pollEvent()) {
-            if (event->is<Event::Closed>()) window.close();
-            if (event->is<Event::MouseButtonPressed>()) mousePressed = true;
+            if (event->is<Event::Closed>()) { window.close(); return; }
+            if (const auto* press = event->getIf<Event::MouseButtonPressed>()) {
+                if (press->button == Mouse::Button::Left) {
+                    mousePressed = true;
+                    mousePos = window.mapPixelToCoords(press->position);
+                }
+            }
 
             if (isAdminState(state)) {
                 if (!adminScreen) adminScreen = make_unique<AdminScreen>(font, window, state, authService.get());

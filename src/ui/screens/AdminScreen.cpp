@@ -84,7 +84,7 @@ void AdminScreen::switchPanel(AppState newState) {
             comboPanel->setPosition(Vector2f(offsetX, 0.f));
             break;
         case AppState::ADMIN_CUSTOMERS:
-            userPanel = make_unique<UserPanel>(font, panelWidth, panelHeight);
+            userPanel = make_unique<UserPanel>(font, panelWidth, panelHeight, *authService->getRepository());
             userPanel->setPosition(Vector2f(offsetX, 0.f));
             break;
         case AppState::ADMIN_ROOMS:

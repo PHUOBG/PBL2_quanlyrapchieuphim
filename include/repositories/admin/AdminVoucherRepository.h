@@ -48,7 +48,7 @@ public:
 
     // ===== VOUCHER DEFINITION CRUD =====
     void loadDefinitions();
-    void saveDefinitions();
+    bool saveDefinitions();
     std::vector<VoucherDefinition> getAllDefinitions() const;
     const VoucherDefinition* findDefinition(const std::string& code) const;
     bool addDefinition(const VoucherDefinition& def);
@@ -57,7 +57,7 @@ public:
 
     // ===== USER VOUCHER MANAGEMENT =====
     void loadUserVouchers();
-    void saveUserVouchers();
+    bool saveUserVouchers();
     void cleanupExpiredVouchers();
     bool giveVoucherToUser(const std::string& email, const std::string& code, int daysToExpire, int quantity = 1);
     int giveVoucherToAllActiveUsers(const std::string& code, int daysToExpire, int quantity = 1);
@@ -69,6 +69,9 @@ public:
     std::vector<std::pair<std::string, std::string>> getActiveUsers() const;
 
 private:
+    bool upsertWallet(const std::string& email, const std::string& code, int days, int quantity);
+    bool invalidDefinitions = false;
+    bool invalidWallet = false;
     std::string definitionPath;
     std::string walletPath;
     std::string usersPath;

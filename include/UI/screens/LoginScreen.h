@@ -28,7 +28,7 @@ private:
     bool emailActive = false;
     bool passActive = false;
     bool showPassword = false;
-    bool rememberMe = true;
+    bool rememberMe = false;
     bool caretVisible = true;
     bool loginSuccess = false;
     Clock caretClock;

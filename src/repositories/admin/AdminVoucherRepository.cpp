@@ -1,3 +1,5 @@
+#include "utils/FileUtils.h"
+#include <limits>
 #include "repositories/admin/AdminVoucherRepository.h"
 
 #include <algorithm>
@@ -30,6 +32,7 @@ void AdminVoucherRepository::reload() {
 }
 
 void AdminVoucherRepository::loadDefinitions() {
+    invalidDefinitions = false;
     definitions.clear();
     definitionLookup.clear();
 
@@ -41,14 +44,16 @@ void AdminVoucherRepository::loadDefinitions() {
         if (line.empty() || line[0] == '#') continue;
 
         vector<string> cols = splitString(line, '|');
-        if (cols.size() < 5) continue;
+        if (cols.size() < 5) { invalidDefinitions = true; continue; }
         if (isHeaderRow(cols, "code")) continue;
 
         VoucherDefinition def;
         def.code = toUpperCase(trim(cols[0]));
-        def.type = stoi(cols[1]);
-        def.value = stod(cols[2]);
-        def.minBill = stod(cols[3]);
+        try {
+            def.type = stoi(cols[1]);
+            def.value = stod(cols[2]);
+            def.minBill = stod(cols[3]);
+        } catch (const std::exception&) { invalidDefinitions = true; continue; }
         def.description = trim(cols[4]);
 
         definitions.push_back(def);
@@ -56,14 +61,15 @@ void AdminVoucherRepository::loadDefinitions() {
     }
 }
 
-void AdminVoucherRepository::saveDefinitions() {
-    ofstream file(definitionPath, ios::trunc);
-    if (!file.is_open()) return;
-
+bool AdminVoucherRepository::saveDefinitions() {
+    if (invalidDefinitions) return false;
+    ostringstream file;
+    file << setprecision(15);
     file << "code|type|value|min_bill|description\n";
     for (const auto& def : definitions) {
         file << def.code << "|" << def.type << "|" << def.value << "|" << def.minBill << "|" << def.description << "\n";
     }
+    return FileUtils::writeAtomic(definitionPath, file.str());
 }
 
 vector<VoucherDefinition> AdminVoucherRepository::getAllDefinitions() const {
@@ -91,8 +97,9 @@ bool AdminVoucherRepository::addDefinition(const VoucherDefinition& def) {
 
     definitions.push_back(newDef);
     definitionLookup[upperCode] = newDef;
-    saveDefinitions();
-    return true;
+    if (saveDefinitions()) return true;
+    reload();
+    return false;
 }
 
 bool AdminVoucherRepository::updateDefinition(const VoucherDefinition& def) {
@@ -114,8 +121,9 @@ bool AdminVoucherRepository::updateDefinition(const VoucherDefinition& def) {
         }
     }
 
-    saveDefinitions();
-    return true;
+    if (saveDefinitions()) return true;
+    reload();
+    return false;
 }
 
 bool AdminVoucherRepository::deleteDefinition(const string& code) {
@@ -126,6 +134,7 @@ bool AdminVoucherRepository::deleteDefinition(const string& code) {
         return false;
     }
 
+    const auto originalDefinitions = definitions;
     definitionLookup.erase(it);
     definitions.erase(
         remove_if(definitions.begin(), definitions.end(),
@@ -139,12 +148,16 @@ bool AdminVoucherRepository::deleteDefinition(const string& code) {
         userVouchers.end()
     );
 
+    if (!saveDefinitions()) { reload(); return false; }
+    if (saveUserVouchers()) return true;
+    definitions = originalDefinitions;
     saveDefinitions();
-    saveUserVouchers();
-    return true;
+    reload();
+    return false;
 }
 
 void AdminVoucherRepository::loadUserVouchers() {
+    invalidWallet = false;
     userVouchers.clear();
 
     ifstream file(walletPath);
@@ -155,28 +168,31 @@ void AdminVoucherRepository::loadUserVouchers() {
         if (line.empty() || line[0] == '#') continue;
 
         vector<string> cols = splitString(line, '|');
-        if (cols.size() < 4) continue;
+        if (cols.size() < 4) { invalidWallet = true; continue; }
         if (isHeaderRow(cols, "email")) continue;
 
         UserVoucherEntry entry;
         entry.email = trim(cols[0]);
         entry.code = toUpperCase(trim(cols[1]));
-        entry.status = stoi(cols[2]);
-        entry.expiryDate = trim(cols[3]);
-        entry.quantity = (cols.size() >= 5) ? stoi(cols[4]) : 1;
+        try {
+            entry.status = stoi(cols[2]);
+            entry.expiryDate = trim(cols[3]);
+            entry.quantity = (cols.size() >= 5) ? stoi(cols[4]) : 1;
+        } catch (const std::exception&) { invalidWallet = true; continue; }
 
         userVouchers.push_back(entry);
     }
 }
 
-void AdminVoucherRepository::saveUserVouchers() {
-    ofstream file(walletPath, ios::trunc);
-    if (!file.is_open()) return;
-
+bool AdminVoucherRepository::saveUserVouchers() {
+    if (invalidWallet) return false;
+    ostringstream file;
+    file << setprecision(15);
     file << "email|code|status|expiry_date|quantity\n";
     for (const auto& entry : userVouchers) {
         file << entry.email << "|" << entry.code << "|" << entry.status << "|" << entry.expiryDate << "|" << entry.quantity << "\n";
     }
+    return FileUtils::writeAtomic(walletPath, file.str());
 }
 
 void AdminVoucherRepository::cleanupExpiredVouchers() {
@@ -198,42 +214,39 @@ void AdminVoucherRepository::cleanupExpiredVouchers() {
 }
 
 bool AdminVoucherRepository::giveVoucherToUser(const string& email, const string& code, int daysToExpire, int quantity) {
-    string upperCode = toUpperCase(trim(code));
-    string lowerEmail = trim(email);
+    if (!upsertWallet(email, code, daysToExpire, quantity)) return false;
+    if (saveUserVouchers()) return true;
+    loadUserVouchers();
+    return false;
+}
 
-    if (findDefinition(upperCode) == nullptr) {
-        return false;
-    }
-
-    string expiry = buildExpiryDate(daysToExpire);
-
+bool AdminVoucherRepository::upsertWallet(const string& email, const string& code, int days, int quantity) {
+    const string key = toUpperCase(trim(code));
+    if (!findDefinition(key) || quantity < 1 || days < 1 || email.empty() ||
+        email.find_first_of("|\r\n") != string::npos) return false;
+    const auto expiry = buildExpiryDate(days);
     for (auto& entry : userVouchers) {
-        if (entry.email == lowerEmail && entry.code == upperCode) {
-            entry.quantity += quantity;
-            entry.status = 1;
-            entry.expiryDate = expiry;
-            saveUserVouchers();
-            return true;
-        }
+        if (entry.email != email || entry.code != key) continue;
+        if (entry.status != 1 || dateStringToNumber(entry.expiryDate) < todayAsNumber())
+            entry.quantity = 0;
+        if (entry.quantity > numeric_limits<int>::max() - quantity) return false;
+        entry.quantity += quantity;
+        entry.status = 1;
+        entry.expiryDate = max(entry.expiryDate, expiry);
+        return true;
     }
-
-    UserVoucherEntry newEntry(lowerEmail, upperCode, 1, expiry, quantity);
-    userVouchers.push_back(newEntry);
-    saveUserVouchers();
+    userVouchers.emplace_back(email, key, 1, expiry, quantity);
     return true;
 }
 
-int AdminVoucherRepository::giveVoucherToAllActiveUsers(const string& code, int daysToExpire, int quantity) {
-    vector<pair<string, string>> activeUsers = getActiveUsers();
+int AdminVoucherRepository::giveVoucherToAllActiveUsers(const string& code, int days, int quantity) {
     int count = 0;
-
-    for (const auto& user : activeUsers) {
-        if (giveVoucherToUser(user.first, code, daysToExpire, quantity)) {
-            count++;
-        }
+    for (const auto& user : getActiveUsers()) {
+        if (upsertWallet(user.first, code, days, quantity)) ++count;
     }
-
-    return count;
+    if (!count || saveUserVouchers()) return count;
+    loadUserVouchers();
+    return 0;
 }
 
 bool AdminVoucherRepository::removeVoucherFromUser(const string& email, const string& code) {
@@ -250,8 +263,9 @@ bool AdminVoucherRepository::removeVoucherFromUser(const string& email, const st
     }
 
     userVouchers.erase(it, userVouchers.end());
-    saveUserVouchers();
-    return true;
+    if (saveUserVouchers()) return true;
+    loadUserVouchers();
+    return false;
 }
 
 vector<VoucherUserInfo> AdminVoucherRepository::getUsersWithVoucher(const string& code) const {
@@ -314,7 +328,7 @@ vector<pair<string, string>> AdminVoucherRepository::getActiveUsers() const {
         string role = toUpperCase(trim(cols[6]));
         string status = (cols.size() >= 8) ? toUpperCase(trim(cols[7])) : "ACTIVE";
 
-        if (role != "ADMIN" && (status.empty() || status == "ACTIVE")) {
+        if (role == "CUSTOMER" && (status.empty() || status == "1" || status == "ACTIVE")) {
             result.push_back({email, fullName});
         }
     }

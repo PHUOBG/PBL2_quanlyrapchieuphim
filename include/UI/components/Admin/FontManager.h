@@ -2,6 +2,7 @@
 
 #include <SFML/Graphics.hpp>
 #include <cmath>
+#include <filesystem>
 #include <string>
 
 class FontManager {
@@ -12,7 +13,7 @@ private:
 
     static bool loadFromCandidates(sf::Font& target, const char* const* paths, size_t count) {
         for (size_t i = 0; i < count; ++i) {
-            if (target.openFromFile(paths[i])) {
+            if (std::filesystem::is_regular_file(paths[i]) && target.openFromFile(paths[i])) {
                 target.setSmooth(true);
                 return true;
             }

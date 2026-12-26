@@ -168,10 +168,10 @@ void ComboPanel::initDefaultCombos() {
     };
 }
 
-void ComboPanel::loadCombosFromFile() {
+bool ComboPanel::loadCombosFromFile() {
     string path = FileUtils::resolveDataPath("data/combo.txt");
     ifstream f(path, ios::binary);
-    if (!f.is_open()) return;
+    if (!f.is_open()) return false;
 
     // Keep default descriptions/categories by ID for richer display when present
     vector<ComboItem> defaults = allCombos;
@@ -203,12 +203,15 @@ void ComboPanel::loadCombosFromFile() {
                 break;
             }
         }
+        string subtitle, category;
+        if (getline(ss, subtitle, '|') && !subtitle.empty()) item.subtitle = s2ws(subtitle);
+        if (getline(ss, category, '|') && !category.empty()) item.category = s2ws(category);
         loaded.push_back(item);
     }
 
-    if (!loaded.empty()) {
-        allCombos = std::move(loaded);
-    }
+    if (f.bad() || isHeader) return false;
+    allCombos = std::move(loaded);
+    return true;
 }
 
 bool ComboPanel::saveCombosToFile() {
@@ -217,9 +220,10 @@ bool ComboPanel::saveCombosToFile() {
         for (char& ch : s) if (ch == '|' || ch == '\n' || ch == '\r') ch = ' ';
         return s;
     };
-    string out = "combo_id|combo_name|price\n";
+    string out = "combo_id|combo_name|price|subtitle|category\n";
     for (const auto& item : allCombos) {
-        out += sanitize(item.id) + "|" + sanitize(ws2s(item.name)) + "|" + to_string(item.price) + "\n";
+        out += sanitize(item.id) + "|" + sanitize(ws2s(item.name)) + "|" + to_string(item.price)
+            + "|" + sanitize(ws2s(item.subtitle)) + "|" + sanitize(ws2s(item.category)) + "\n";
     }
     return FileUtils::writeAtomic(path, out);
 }
@@ -354,7 +358,7 @@ void ComboPanel::handleEvent(const Event& event, const RenderWindow& win) {
 
         if (const auto* mouseBtn = event.getIf<Event::MouseButtonPressed>()) {
             if (mouseBtn->button == Mouse::Button::Left) {
-                Vector2f mousePos = win.mapPixelToCoords(Mouse::getPosition(win));
+                Vector2f mousePos = win.mapPixelToCoords(mouseBtn->position);
 
                 FloatRect boxName({popX + 30.f, popY + 85.f}, {popW - 60.f, 36.f});
                 FloatRect boxSub({popX + 30.f, popY + 150.f}, {popW - 60.f, 36.f});
@@ -424,7 +428,7 @@ void ComboPanel::handleEvent(const Event& event, const RenderWindow& win) {
 
     if (const auto* mouseBtn = event.getIf<Event::MouseButtonPressed>()) {
         if (mouseBtn->button == Mouse::Button::Left) {
-            Vector2f mousePos = win.mapPixelToCoords(Mouse::getPosition(win));
+            Vector2f mousePos = win.mapPixelToCoords(mouseBtn->position);
 
             // Nút Header: Reload, Xuất Excel
             FloatRect btnRel({position.x + width - 193.f, position.y + 39.f}, {40.f, 38.f});
@@ -465,7 +469,9 @@ void ComboPanel::handleEvent(const Event& event, const RenderWindow& win) {
             }
 
             if (btnSync.contains(mousePos)) {
-                notificationMessage = "Đã đồng bộ thực đơn xuống hệ thống máy POS quầy!";
+                const bool loaded = loadCombosFromFile();
+                if (loaded) applyFilter();
+                notificationMessage = loaded ? "Đã tải lại thực đơn từ dữ liệu POS cục bộ." : "Không đọc được dữ liệu POS.";
                 notificationClock.restart();
                 notificationVisible = true;
                 return;

@@ -89,7 +89,7 @@ void AdminComboRepository::loadFromFile() {
 }
 
 bool AdminComboRepository::saveToFile() const {
-    string out = "combo_id|combo_name|price\n";
+    string out = "combo_id|combo_name|price|subtitle|category\n";
     for (const auto& row : data) {
         for (size_t i = 0; i < row.size(); ++i) {
             string cell = row[i];
@@ -126,8 +126,8 @@ void AdminComboRepository::addRecord(const vector<string>& record) {
     while (newRecord.size() < 3) {
         newRecord.push_back("");
     }
-    if (newRecord.size() > 3) {
-        newRecord.resize(3);
+    if (newRecord.size() > 5) {
+        newRecord.resize(5);
     }
 
     data.push_back(newRecord);
@@ -140,9 +140,9 @@ void AdminComboRepository::updateRecord(int index, const vector<string>& record)
     while (updated.size() < 3) {
         updated.push_back("");
     }
-    if (updated.size() > 3) {
-        updated.resize(3);
-    }
+    while (updated.size() < data[index].size() && updated.size() < 5)
+        updated.push_back(data[index][updated.size()]);
+    if (updated.size() > 5) updated.resize(5);
 
     if (!data[index].empty()) {
         updated[0] = data[index][0];

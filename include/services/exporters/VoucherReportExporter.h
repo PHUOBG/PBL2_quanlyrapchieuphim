@@ -68,9 +68,9 @@ protected:
         }
 
         out << "\n\n";
-        std::string curCode = currentVoucherCode.empty() ? "WELCOME" : currentVoucherCode;
+        std::string curCode = currentVoucherCode.empty() ? "—" : currentVoucherCode;
         out << "DANH SÁCH CHI TIẾT KHÁCH HÀNG NHẬN VOUCHER (" << curCode << ")\n";
-        out << "STT,EMAIL KHÁCH HÀNG,HỌ VÀ TÊN,SỐ LƯỢNG,NGÀY CẤP,TRẠNG THÁI\n";
+        out << "STT,EMAIL KHÁCH HÀNG,HỌ VÀ TÊN,SỐ LƯỢNG,HẠN DÙNG,TRẠNG THÁI\n";
 
         int stt = 1;
         for (const auto& r : recipients) {

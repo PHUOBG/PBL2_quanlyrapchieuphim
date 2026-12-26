@@ -156,7 +156,7 @@ void TicketPanel::handleEvent(const Event& event, const RenderWindow& win) {
 
         if (const auto* mouseBtn = event.getIf<Event::MouseButtonPressed>()) {
             if (mouseBtn->button == Mouse::Button::Left) {
-                Vector2f mousePos = win.mapPixelToCoords(Mouse::getPosition(win));
+                Vector2f mousePos = win.mapPixelToCoords(mouseBtn->position);
                 FloatRect btnClose({popX + (popW - 140.f) / 2.f, popY + popH - 52.f}, {140.f, 38.f});
                 FloatRect btnX({popX + popW - 45.f, popY + 14.f}, {32.f, 32.f});
 
@@ -179,7 +179,7 @@ void TicketPanel::handleEvent(const Event& event, const RenderWindow& win) {
     // 3. XỬ LÝ CLICK CHUỘT TRÊN MÀN HÌNH CHÍNH
     if (const auto* mouseBtn = event.getIf<Event::MouseButtonPressed>()) {
         if (mouseBtn->button == Mouse::Button::Left) {
-            Vector2f mousePos = win.mapPixelToCoords(Mouse::getPosition(win));
+            Vector2f mousePos = win.mapPixelToCoords(mouseBtn->position);
 
             // Toolbar buttons
             float barY = position.y + 114.f;

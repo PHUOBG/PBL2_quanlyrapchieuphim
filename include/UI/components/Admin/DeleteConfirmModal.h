@@ -49,10 +49,12 @@ public:
         return result;
     }
 
+    std::wstring actionLabel;
     void open(const std::wstring& modalTitle,
               const std::wstring& modalMessage,
               const std::string& id = "",
               int idx = -1) {
+        actionLabel = L"Đồng ý xóa";
         title = modalTitle;
         message = modalMessage;
         targetId = id;
@@ -83,7 +85,7 @@ public:
 
         if (const auto* mouseBtn = event.getIf<sf::Event::MouseButtonPressed>()) {
             if (mouseBtn->button == sf::Mouse::Button::Left) {
-                sf::Vector2f mouse = window.mapPixelToCoords(sf::Mouse::getPosition(window));
+                sf::Vector2f mouse = window.mapPixelToCoords(mouseBtn->position);
                 sf::FloatRect cancelBtn({popupX + 40.f, btnY}, {280.f, 44.f});
                 sf::FloatRect okBtn({popupX + 360.f, btnY}, {280.f, 44.f});
                 sf::FloatRect modalRect({popupX, popupY}, {popupW, popupH});
@@ -178,7 +180,7 @@ public:
 
         sf::Color okBg = okHover ? sf::Color(185, 28, 28) : sf::Color(220, 38, 38);
         RoundedRectRenderer::draw(target, {popupX + 360.f, btnY}, {280.f, 44.f}, 8.f, okBg);
-        sf::Text okTxt(boldFont, L"\u0110\u1ed3ng \u00fd x\u00f3a", 17);
+        sf::Text okTxt(boldFont, actionLabel, 17);
         okTxt.setFillColor(sf::Color::White);
         sf::FloatRect okb = okTxt.getLocalBounds();
         okTxt.setPosition({

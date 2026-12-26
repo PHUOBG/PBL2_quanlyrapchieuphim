@@ -44,7 +44,7 @@ private:
     float height;
     sf::Vector2f position;
 
-    std::unique_ptr<UserRepository> repository;
+    UserRepository& repository;
     std::vector<CustomerItem> allCustomers;
     std::vector<CustomerItem*> filteredCustomers;
 
@@ -111,7 +111,7 @@ private:
     void drawBottomBar(sf::RenderTarget& target) const;
 
 public:
-    UserPanel(sf::Font& fontRef, float w, float h);
+    UserPanel(sf::Font& fontRef, float w, float h, UserRepository& users);
 
     void setPosition(const sf::Vector2f& pos);
     void handleEvent(const sf::Event& event, const sf::RenderWindow& window);

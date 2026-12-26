@@ -4,6 +4,7 @@
 #endif
 #include <iostream>
 #include <fstream>
+#include <filesystem>
 #include <exception>
 
 static void enableDpiAwareness() {
@@ -42,6 +43,17 @@ int main() {
     SetUnhandledExceptionFilter(customCrashFilter);
 #endif
     try {
+#ifdef _WIN32
+        // Resolve assets and data consistently when launched from a shortcut or IDE.
+        wchar_t executable[32768];
+        const DWORD length = GetModuleFileNameW(nullptr, executable, 32768);
+        if (length && length < 32768) {
+            auto dir = std::filesystem::path(executable).parent_path();
+            if (std::filesystem::is_directory(dir.parent_path() / "data") &&
+                std::filesystem::is_directory(dir.parent_path() / "assets"))
+                std::filesystem::current_path(dir);
+        }
+#endif
         enableDpiAwareness();
         App app;
         app.run();

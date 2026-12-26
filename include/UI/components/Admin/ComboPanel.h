@@ -83,7 +83,7 @@ private:
     void performDeleteCombo(const string& id);
 
     void initDefaultCombos();
-    void loadCombosFromFile();
+    bool loadCombosFromFile();
     bool saveCombosToFile();
     void applyFilter();
 

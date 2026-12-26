@@ -4,6 +4,8 @@
 #include <cstdio>
 #include <filesystem>
 #include <fstream>
+#include <chrono>
+#include <thread>
 #include <functional>
 #include <iostream>
 #include <sstream>
@@ -19,6 +21,7 @@
 #include "repositories/UserRepository.h"
 #include "repositories/admin/AdminComboRepository.h"
 #include "repositories/admin/AdminMovieRepository.h"
+#include "repositories/admin/AdminVoucherRepository.h"
 #include "repositories/admin/AdminTicketRepository.h"
 #include "repositories/booking/ShowtimeSeatRepository.h"
 #include "services/AuthService.h"
@@ -71,7 +74,14 @@ static int countLines(const string& p) {
 }
 
 static void resetData() {
-    fs::remove_all("data");
+    // Windows may briefly hold files open after a previous fixture completes.
+    for (int attempt = 0; ; ++attempt) {
+        std::error_code ec;
+        fs::remove_all("data", ec);
+        if (!ec) break;
+        if (attempt == 10) throw fs::filesystem_error("reset fixture", "data", ec);
+        std::this_thread::sleep_for(std::chrono::milliseconds(30));
+    }
     fs::create_directories("data");
     spit("data/voucher_defs.txt",
          "code|type|value|min_bill|description\n"
@@ -98,9 +108,8 @@ static BookingInfo makeInfo(const string& showtime, const string& room, std::vec
 }
 
 int main() {   // tạo hộp chứa dữ liệu ảo vào đây
-    const fs::path sandbox = fs::temp_directory_path() / "cinecore_test_sandbox";
-    fs::remove_all(sandbox);
-    fs::create_directories(sandbox);
+    const fs::path sandbox = fs::temp_directory_path() / ("cinecore_test_" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
+    if (!fs::create_directory(sandbox)) return 1;
     fs::current_path(sandbox);
     std::cout << "Sandbox: " << sandbox.string() << "\n";
 
@@ -433,6 +442,54 @@ int main() {   // tạo hộp chứa dữ liệu ảo vào đây
     });
 
     // ------------------------------------------------------------------ movies & combos & showtime gen
+    suite("Admin vouchers: persist, distribute to customers only, revoke, delete", [] {
+        resetData();
+        spit("data/users.txt",
+             "email|passwordHash|fullName|birthDate|phone|registeredAt|role\n"
+             "a@example.org|h|Admin|||1|admin\n"
+             "b@example.org|h|Customer|||1|customer\n");
+        AdminVoucherRepository repo("data/voucher_defs.txt", "data/user_wallets.txt", "data/users.txt");
+        VoucherDefinition offer("QA15", 2, 15, 0, "Offer");
+        CHECK(repo.addDefinition(offer));
+        CHECK(!repo.addDefinition(offer));
+        offer.value = 25;
+        CHECK(repo.updateDefinition(offer));
+        repo.reload();
+        CHECK(repo.findDefinition("QA15") && repo.findDefinition("QA15")->value == 25);
+        CHECK(repo.giveVoucherToAllActiveUsers("QA15", 30) == 1);
+        CHECK(repo.giveVoucherToUser("b@example.org", "QA15", 30, 2));
+        repo.reload();
+        const auto recipients = repo.getUsersWithVoucher("QA15");
+        CHECK(recipients.size() == 1 && recipients.front().email == "b@example.org" &&
+              recipients.front().quantity == 3);
+        CHECK(repo.countUsersWithVoucher("FIX50") == 0);
+        CHECK(repo.removeVoucherFromUser("b@example.org", "QA15"));
+        repo.reload();
+        CHECK(repo.countUsersWithVoucher("QA15") == 0);
+        CHECK(repo.giveVoucherToUser("b@example.org", "QA15", 30));
+        CHECK(repo.deleteDefinition("QA15"));
+        repo.reload();
+        CHECK(!repo.findDefinition("QA15"));
+        CHECK(slurp("data/user_wallets.txt").find("QA15") == string::npos);
+    });
+
+    suite("Write failure keeps original data and reports failure", [] {
+        resetData();
+        UserRepository users("data/users.txt");
+        User user("qa@example.org", "h", "Before", "", "", 1, AppRole::Customer);
+        CHECK(users.addUser(user));
+        fs::create_directory("data/users.txt.tmp");
+        user.setFullName("After");
+        CHECK(!users.updateUser(user));
+        CHECK(users.findByEmail(user.getEmail())->getFullName() == "Before");
+        CHECK(!users.deleteUser(user.getEmail()));
+        CHECK(users.exists(user.getEmail()));
+        CHECK(slurp("data/users.txt").find("Before") != string::npos);
+        fs::create_directory("data/target");
+        CHECK(!FileUtils::writeAtomic("data/target", "new"));
+        CHECK(fs::is_directory("data/target"));
+    });
+
     suite("AdminMovieRepository: CRUD, unique IDs, atomic save", [] {
         resetData();
         spit("data/movies.txt",
@@ -465,6 +522,12 @@ int main() {   // tạo hộp chứa dữ liệu ảo vào đây
         CHECK(repo.saveToFile());
         AdminComboRepository reloaded("data/combo.txt");
         CHECK(reloaded.getRecordCount() == 2);
+        reloaded.updateRecord(0, {"CB01", "Coca", "32000", "One drink", "Drink"});
+        reloaded.updateRecord(0, {"CB01", "Coca", "35000"});
+        CHECK(reloaded.saveToFile());
+        reloaded.loadFromFile();
+        CHECK(reloaded.getRecord(0).size() == 5 && reloaded.getRecord(0)[3] == "One drink" &&
+              reloaded.getRecord(0)[4] == "Drink");
         CHECK(reloaded.getRecord(1)[1].find('|') == string::npos); // pipe sanitized
     });
 

@@ -45,12 +45,13 @@ static string formatPrice(int price) {
 VoucherPanel::VoucherPanel(Font& fontRef, float w, float h)
     : font(fontRef),
       boldFont(FontManager::instance().bold()),
-      width(w), height(h), position(280.f, 0.f)
+      width(w), height(h), position(280.f, 0.f),
+      repository(FileUtils::resolveDataPath("data/voucher_defs.txt"),
+                 FileUtils::resolveDataPath("data/user_wallets.txt"),
+                 FileUtils::resolveDataPath("data/users.txt"))
 {
-    initDefaultData();
     loadVouchersFromFile();
     applyVoucherFilter();
-    applyRecipientFilter();
 }
 
 void VoucherPanel::setPosition(Vector2f pos) {
@@ -58,80 +59,41 @@ void VoucherPanel::setPosition(Vector2f pos) {
     width = 1728.f - pos.x;
 }
 
-void VoucherPanel::initDefaultData() {
-    allVouchers = {
-        {"WELCOME", L"Ch\u00e0o m\u1eebng th\u00e0nh vi\u00ean CineCore", 2, 20, 0, 145, L"M\u1edbi", true},
-        {"METIZ", L"Li\u00ean k\u1ebft \u0111\u1ed1i t\u00e1c", 1, 30000, 50000, 0, L"", false},
-        {"NGUYENVU", L"Kh\u00e1ch h\u00e0ng \u0111\u1eb7c quy\u1ec1n CineCore", 2, 50, 100000, 0, L"VIP", false},
-        {"CINEMA2024", L"Chi\u1ebfn d\u1ecbch M\u00f9a h\u00e8 bom t\u1ea5n", 1, 45000, 120000, 520, L"", false},
-        {"POPCORNFREE", L"T\u1eb7ng k\u00e8m b\u1eafp ng\u1ecdt khi mua 2 v\u00e9", 1, 35000, 150000, 312, L"", false},
-        {"STUDENT50", L"\u01afu \u0111\u00e3i h\u1ecdc sinh sinh vi\u00ean th\u1ee9 4", 2, 30, 50000, 89, L"HSSV", false},
-        // Thêm 6 voucher cho trang 2 để đủ 12 chiến dịch
-        {"SUMMER2026", L"\u01afu \u0111\u00e3i v\u00e9 xem phim h\u00e8", 2, 15, 0, 95, L"HOT", false},
-        {"VIPMEMBER", L"\u0110\u1eb7c quy\u1ec1n h\u1ed9i vi\u00ean v\u00e0ng", 1, 50000, 150000, 60, L"VIP", false},
-        {"COMBO10K", L"Gi\u1ea3m tr\u1ef1c ti\u1ebfp combo b\u1eafp n\u01b0\u1edbc", 1, 10000, 60000, 120, L"", false},
-        {"FREEDRINK", L"T\u1eb7ng 1 ly CocaCola c\u1ee1 l\u1edbn", 1, 30000, 100000, 78, L"", false},
-        {"WEEKEND20", L"Cu\u1ed1i tu\u1ea7n th\u1ea3 ga kh\u00f4ng lo v\u1ec1 gi\u00e1", 2, 20, 120000, 110, L"", false},
-        {"BDAYGIFT", L"Qu\u00e0 t\u1eb7ng sinh nh\u1eadt th\u00e0nh vi\u00ean", 2, 100, 0, 42, L"QU\u00c0", false}
-    };
+void VoucherPanel::notify(const string& message) {
+    notificationMessage = message;
+    notificationClock.restart();
+    notificationVisible = true;
+}
 
-    currentRecipients = {
-        {"binhanhk7@gmail.com", L"Nguy\u1ec5n B\u00ecnh Anh", "18/11/2026", 1, true},
-        {"ndgiabao1611@gmail.com", L"Ng\u00f4 \u0110\u0103ng Gia B\u1ea3o", "19/11/2026", 1, false},
-        {"thanhbinhhp3120@gmail.com", L"H\u1ed3 Th\u1ecb Thanh B\u00ecnh", "20/11/2026", 2, false},
-        {"daocuong674@gmail.com", L"\u0110\u00e0o H\u1eefu C\u01b0\u1eddng", "22/11/2026", 1, true},
-        {"minhdanhdn@gmail.com", L"L\u00ea Minh Danh", "24/11/2026", 1, true},
-        {"pvd210707@gmail.com", L"Ph\u1ea1m V\u0103n \u0110\u1ea1t", "25/11/2026", 1, false},
-        {"dieutranvi2007@gmail.com", L"Tr\u1ea7n Vi Di\u1ec7u", "26/11/2026", 1, true},
-        {"nvkimdung.310307@gmail.com", L"Nguy\u1ec5n V\u0169 Kim Dung", "26/11/2026", 2, false},
-        {"vietdung0322@gmail.com", L"Nguy\u1ec5n Vi\u1ec7t D\u0169ng", "27/11/2026", 1, true},
-        {"quang94nbk@gmail.com", L"Nguy\u1ec5n Minh H\u1ea3i", "28/11/2026", 1, false},
-        {"titsieudeptraikia@gmail.com", L"V\u0169 Ho\u00e0ng H\u1ea3i", "29/11/2026", 1, true},
-        {"letrunghau11a2@gmail.com", L"L\u00ea Trung H\u1eadu", "30/11/2026", 1, false}
-    };
+string VoucherPanel::selectedCode() const {
+    if (selectedVoucherIndex < 0 || selectedVoucherIndex >= (int)filteredVouchers.size()) return {};
+    return filteredVouchers[selectedVoucherIndex].code;
 }
 
 void VoucherPanel::loadVouchersFromFile() {
-    string path = FileUtils::resolveDataPath("data/voucher_defs.txt");
-    ifstream f(path);
-    if (!f.is_open()) return;
-
-    string line;
-    bool isHeader = true;
-    while (getline(f, line)) {
-        if (line.empty()) continue;
-        if (isHeader) { isHeader = false; continue; }
-        stringstream ss(line);
-        string code, typeStr, valStr, minStr, desc;
-        getline(ss, code, '|');
-        getline(ss, typeStr, '|');
-        getline(ss, valStr, '|');
-        getline(ss, minStr, '|');
-        getline(ss, desc, '|');
-
-        for (auto& v : allVouchers) {
-            if (v.code == code) {
-                try {
-                    v.type = stoi(typeStr);
-                    v.value = stoi(valStr);
-                    v.minBill = stoi(minStr);
-                    if (!desc.empty()) v.subtitle = s2ws(desc);
-                } catch (...) {}
-                break;
-            }
-        }
+    repository.reload();
+    allVouchers.clear();
+    for (const auto& def : repository.getAllDefinitions()) {
+        allVouchers.push_back({def.code, s2ws(def.description), def.type,
+            static_cast<int>(def.value), static_cast<int>(def.minBill),
+            repository.countUsersWithVoucher(def.code), L"", false});
     }
 }
 
-void VoucherPanel::saveVouchersToFile() {
-    string path = FileUtils::resolveDataPath("data/voucher_defs.txt");
-    ofstream f(path);
-    if (!f.is_open()) return;
-
-    f << "code|type|value|min_bill|description\n";
-    for (const auto& v : allVouchers) {
-        f << v.code << "|" << v.type << "|" << v.value << "|" << v.minBill << "|" << ws2s(v.subtitle) << "\n";
+void VoucherPanel::refreshRecipients() {
+    currentRecipients.clear();
+    selectedRecipientIndex = -1;
+    const auto code = selectedCode();
+    for (const auto& row : repository.getUsersWithVoucher(code)) {
+        const auto& d = row.expiryDate;
+        const auto date = d.substr(6,2) + "/" + d.substr(4,2) + "/" + d.substr(0,4);
+        currentRecipients.push_back({row.email, s2ws(row.fullName), date, row.quantity, row.status == 0});
     }
+    for (auto& item : allVouchers)
+        if (item.code == code) item.recipientCount = (int)currentRecipients.size();
+    for (auto& item : filteredVouchers)
+        if (item.code == code) item.recipientCount = (int)currentRecipients.size();
+    applyRecipientFilter();
 }
 
 void VoucherPanel::openExportedFile(const string& path) const {
@@ -139,7 +101,7 @@ void VoucherPanel::openExportedFile(const string& path) const {
 }
 
 bool VoucherPanel::exportToExcel() {
-    string curCode = (selectedVoucherIndex >= 0 && selectedVoucherIndex < (int)filteredVouchers.size()) ? filteredVouchers[selectedVoucherIndex].code : "WELCOME";
+    string curCode = selectedCode();
     VoucherReportExporter exporter(allVouchers, currentRecipients, curCode);
     ExportResult res = exporter.exportToCsv("exports/voucher_report.csv");
     if (!res.success) {
@@ -211,12 +173,15 @@ void VoucherPanel::applyVoucherFilter() {
     totalVoucherPages = max(1, (int)((filteredVouchers.size() + pageSize - 1) / pageSize));
     if (currentVoucherPage > totalVoucherPages) currentVoucherPage = totalVoucherPages;
     if (currentVoucherPage < 1) currentVoucherPage = 1;
-    if (selectedVoucherIndex >= (int)filteredVouchers.size()) {
-        selectedVoucherIndex = filteredVouchers.empty() ? -1 : 0;
-    }
+    int first = (currentVoucherPage - 1) * pageSize;
+    if (filteredVouchers.empty()) selectedVoucherIndex = -1;
+    else if (selectedVoucherIndex < first || selectedVoucherIndex >= first + pageSize ||
+             selectedVoucherIndex >= (int)filteredVouchers.size()) selectedVoucherIndex = first;
+    refreshRecipients();
 }
 
 void VoucherPanel::applyRecipientFilter() {
+    selectedRecipientIndex = -1;
     filteredRecipients.clear();
 
     for (const auto& r : currentRecipients) {
@@ -291,7 +256,7 @@ VoucherLayout computeVoucherLayout(Vector2f pos, float width, float height) {
     L.rowH = 65.f;
 
     float c1 = std::floor(L.leftW * 0.38f);
-    float c2 = std::floor(L.leftW * 0.12f);
+    float c2 = std::floor(L.leftW * 0.11f);
     float c3 = std::floor(L.leftW * 0.16f);
     float c4 = std::floor(L.leftW * 0.17f);
     L.div1 = L.tableX + c1;
@@ -326,24 +291,22 @@ VoucherLayout computeVoucherLayout(Vector2f pos, float width, float height) {
 }
 
 void VoucherPanel::performDeleteVoucher(const string& selCode) {
-    for (auto it = allVouchers.begin(); it != allVouchers.end(); ++it) {
-        if (it->code == selCode) {
-            allVouchers.erase(it);
-            break;
-        }
-    }
-    saveVouchersToFile();
+    if (!repository.deleteDefinition(selCode)) return notify("Không thể xóa voucher.");
+    loadVouchersFromFile();
     applyVoucherFilter();
-    notificationMessage = "Đã xóa voucher thành công!";
-    notificationClock.restart();
-    notificationVisible = true;
+    notify("Đã xóa voucher thành công!");
 }
 
 void VoucherPanel::handleEvent(const Event& event, const RenderWindow& win) {
     if (deleteModal.isOpen) {
         int res = deleteModal.handleEvent(event, win);
         if (res == 2) {
-            performDeleteVoucher(deleteModal.targetId);
+            if (deleteModal.targetIndex == 1) {
+                repository.reload();
+                const int count = repository.giveVoucherToAllActiveUsers(deleteModal.targetId, 30);
+                refreshRecipients();
+                notify("Đã cấp voucher cho " + to_string(count) + " tài khoản.");
+            } else performDeleteVoucher(deleteModal.targetId);
         }
         return;
     }
@@ -356,33 +319,29 @@ void VoucherPanel::handleEvent(const Event& event, const RenderWindow& win) {
         float popY = position.y + (height - popH) / 2.f - 20.f;
 
         auto commitSaveVoucher = [&]() {
-            if (popupCode.empty()) popupCode = "VOUCHER" + to_string(allVouchers.size() + 1);
-            if (popupSub.empty()) popupSub = L"\u01afu \u0111\u00e3i kh\u00e1ch h\u00e0ng CineCore";
-            int parsedVal = (popupType == 2) ? 20 : 30000;
-            int parsedMin = 0;
-            try { if (!popupValue.empty()) parsedVal = stoi(popupValue); } catch (...) {}
-            try { if (!popupMinBill.empty()) parsedMin = stoi(popupMinBill); } catch (...) {}
-
-            if (editingIndex >= 0 && editingIndex < (int)allVouchers.size()) {
-                allVouchers[editingIndex].code = popupCode;
-                allVouchers[editingIndex].subtitle = popupSub;
-                allVouchers[editingIndex].type = popupType;
-                allVouchers[editingIndex].value = parsedVal;
-                allVouchers[editingIndex].minBill = parsedMin;
-            } else {
-                VoucherItem nv;
-                nv.code = popupCode;
-                nv.subtitle = popupSub;
-                nv.type = popupType;
-                nv.value = parsedVal;
-                nv.minBill = parsedMin;
-                nv.recipientCount = 0;
-                nv.tag = L"M\u1edbi";
-                allVouchers.insert(allVouchers.begin(), nv);
-                selectedVoucherIndex = 0;
-                currentVoucherPage = 1;
-            }
-            saveVouchersToFile();
+            if (popupCode.empty() || popupValue.empty() || popupSub.find(L'|') != wstring::npos)
+                return notify("Kiểm tra mã, mô tả và giá trị voucher.");
+            int value, minimum;
+            try {
+                value = stoi(popupValue);
+                minimum = popupMinBill.empty() ? 0 : stoi(popupMinBill);
+            } catch (const exception&) { return notify("Giá trị không hợp lệ."); }
+            if (value <= 0 || (popupType == 2 && value > 100) || minimum < 0)
+                return notify("Giá trị phải dương và mức giảm không vượt quá 100%.");
+            if (editingIndex >= 0 && popupCode != allVouchers.at(editingIndex).code)
+                return notify("Không thể đổi mã của voucher đã tạo.");
+            VoucherDefinition def(popupCode, popupType, value, minimum, ws2s(popupSub));
+            repository.reload();
+            if (editingIndex < 0 && repository.findDefinition(popupCode))
+                return notify("Mã voucher đã tồn tại.");
+            if (!(editingIndex < 0 ? repository.addDefinition(def) : repository.updateDefinition(def)))
+                return notify("Không thể lưu voucher.");
+            loadVouchersFromFile();
+            searchVoucherQuery.clear();
+            voucherFilterType = 0;
+            for (int i = 0; i < (int)allVouchers.size(); ++i)
+                if (allVouchers[i].code == popupCode) selectedVoucherIndex = i;
+            currentVoucherPage = 1 + selectedVoucherIndex / getVoucherPageSize();
             applyVoucherFilter();
             showAddPopup = false;
             notificationMessage = "Đã lưu thông tin voucher thành công!";
@@ -392,7 +351,7 @@ void VoucherPanel::handleEvent(const Event& event, const RenderWindow& win) {
 
         if (const auto* mouseBtn = event.getIf<Event::MouseButtonPressed>()) {
             if (mouseBtn->button == Mouse::Button::Left) {
-                Vector2f mousePos = win.mapPixelToCoords(Mouse::getPosition(win));
+                Vector2f mousePos = win.mapPixelToCoords(mouseBtn->position);
 
                 FloatRect boxCode({popX + 30.f, popY + 85.f}, {210.f, 36.f});
                 FloatRect boxType({popX + 260.f, popY + 85.f}, {210.f, 36.f});
@@ -441,7 +400,7 @@ void VoucherPanel::handleEvent(const Event& event, const RenderWindow& win) {
             if (keyEv->code == Keyboard::Key::Tab) { popupActiveField = (popupActiveField + 1) % 5; return; }
             if (keyEv->code == Keyboard::Key::Enter) { commitSaveVoucher(); return; }
             if (keyEv->code == Keyboard::Key::Backspace) {
-                if (popupActiveField == 0 && !popupCode.empty()) popupCode.pop_back();
+                if (popupActiveField == 0 && editingIndex < 0 && !popupCode.empty()) popupCode.pop_back();
                 else if (popupActiveField == 2 && !popupSub.empty()) popupSub.pop_back();
                 else if (popupActiveField == 3 && !popupValue.empty()) popupValue.pop_back();
                 else if (popupActiveField == 4 && !popupMinBill.empty()) popupMinBill.pop_back();
@@ -451,8 +410,8 @@ void VoucherPanel::handleEvent(const Event& event, const RenderWindow& win) {
 
         if (const auto* txtEv = event.getIf<Event::TextEntered>()) {
             char32_t u = txtEv->unicode;
-            if (u >= 32 && u != 127) {
-                if (popupActiveField == 0 && popupCode.size() < 18) {
+            if (u >= 32 && u != 127 && u != 124) {
+                if (popupActiveField == 0 && popupCode.size() < 18 && u < 128 && editingIndex < 0) {
                     char ch = static_cast<char>(toupper((int)u));
                     if ((ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == '_' || ch == '-')
                         popupCode += ch;
@@ -479,6 +438,11 @@ void VoucherPanel::handleEvent(const Event& event, const RenderWindow& win) {
         float popX = position.x + (width - popW) / 2.f;
         float popY = position.y + (height - popH) / 2.f - 20.f;
 
+        auto lookupRecipient = [&]() {
+            popupRecipientName.clear();
+            for (const auto& user : repository.getActiveUsers())
+                if (user.first == popupRecipientEmail) popupRecipientName = s2ws(user.second);
+        };
         auto commitAddRecipient = [&]() {
             if (popupRecipientEmail.empty()) {
                 notificationMessage = "Vui lòng nhập email khách hàng!";
@@ -486,46 +450,17 @@ void VoucherPanel::handleEvent(const Event& event, const RenderWindow& win) {
                 notificationVisible = true;
                 return;
             }
-            RecipientItem nr;
-            nr.email = popupRecipientEmail;
-            nr.fullName = popupRecipientName.empty() ? L"Khách Hàng Mới" : popupRecipientName;
-            time_t now = time(nullptr);
-            tm ltm{};
-#if defined(_WIN32)
-            localtime_s(&ltm, &now);
-#else
-            localtime_r(&now, &ltm);
-#endif
-            char dateBuf[16];
-            strftime(dateBuf, sizeof(dateBuf), "%d/%m/%Y", &ltm);
-            nr.receivedDate = dateBuf;
-            int q = 1;
-            try {
-                if (!popupRecipientQty.empty()) q = max(1, stoi(popupRecipientQty));
-            } catch (...) { q = 1; }
-            nr.quantity = q;
-            nr.isUsed = false;
-
-            currentRecipients.push_back(nr);
-            applyRecipientFilter();
-            currentRecipientPage = totalRecipientPages;
-
-            if (selectedVoucherIndex >= 0 && selectedVoucherIndex < (int)filteredVouchers.size()) {
-                string selCode = filteredVouchers[selectedVoucherIndex].code;
-                for (auto& v : allVouchers) {
-                    if (v.code == selCode) {
-                        v.recipientCount = (int)currentRecipients.size();
-                        break;
-                    }
-                }
-                for (auto& v : filteredVouchers) {
-                    if (v.code == selCode) {
-                        v.recipientCount = (int)currentRecipients.size();
-                        break;
-                    }
-                }
-            }
-
+            const auto users = repository.getActiveUsers();
+            auto user = find_if(users.begin(), users.end(), [&](const auto& u){ return u.first == popupRecipientEmail; });
+            if (user == users.end()) return notify("Email không thuộc tài khoản khách hàng đang hoạt động.");
+            const int quantity = popupRecipientQty.empty() ? 0 : stoi(popupRecipientQty);
+            repository.reload();
+            if (!repository.giveVoucherToUser(user->first, selectedCode(), 30, quantity))
+                return notify("Không thể cấp voucher. Kiểm tra số lượng và mã voucher.");
+            searchRecipientQuery.clear();
+            refreshRecipients();
+            for (int i = 0; i < (int)filteredRecipients.size(); ++i)
+                if (filteredRecipients[i].email == user->first) currentRecipientPage = 1 + i / recipientPageSize;
             showAddRecipientPopup = false;
             notificationMessage = "Đã thêm người nhận voucher thành công!";
             notificationClock.restart();
@@ -534,7 +469,7 @@ void VoucherPanel::handleEvent(const Event& event, const RenderWindow& win) {
 
         if (const auto* mouseBtn = event.getIf<Event::MouseButtonPressed>()) {
             if (mouseBtn->button == Mouse::Button::Left) {
-                Vector2f mousePos = win.mapPixelToCoords(Mouse::getPosition(win));
+                Vector2f mousePos = win.mapPixelToCoords(mouseBtn->position);
 
                 FloatRect boxEmail({popX + 30.f, popY + 85.f}, {popW - 60.f, 36.f});
                 FloatRect boxName({popX + 30.f, popY + 150.f}, {popW - 60.f, 36.f});
@@ -547,7 +482,7 @@ void VoucherPanel::handleEvent(const Event& event, const RenderWindow& win) {
                     return;
                 }
                 if (boxName.contains(mousePos)) {
-                    recipientPopupActiveField = 1;
+                    recipientPopupActiveField = 0;
                     return;
                 }
                 if (boxQty.contains(mousePos)) {
@@ -568,11 +503,11 @@ void VoucherPanel::handleEvent(const Event& event, const RenderWindow& win) {
 
         if (const auto* keyEv = event.getIf<Event::KeyPressed>()) {
             if (keyEv->code == Keyboard::Key::Escape) { showAddRecipientPopup = false; return; }
-            if (keyEv->code == Keyboard::Key::Tab) { recipientPopupActiveField = (recipientPopupActiveField + 1) % 3; return; }
+            if (keyEv->code == Keyboard::Key::Tab) { recipientPopupActiveField = recipientPopupActiveField == 0 ? 2 : 0; return; }
             if (keyEv->code == Keyboard::Key::Enter) { commitAddRecipient(); return; }
             if (keyEv->code == Keyboard::Key::Backspace) {
-                if (recipientPopupActiveField == 0 && !popupRecipientEmail.empty()) popupRecipientEmail.pop_back();
-                else if (recipientPopupActiveField == 1 && !popupRecipientName.empty()) popupRecipientName.pop_back();
+                if (recipientPopupActiveField == 0 && !popupRecipientEmail.empty()) { popupRecipientEmail.pop_back(); lookupRecipient(); }
+
                 else if (recipientPopupActiveField == 2 && !popupRecipientQty.empty()) popupRecipientQty.pop_back();
                 return;
             }
@@ -580,12 +515,12 @@ void VoucherPanel::handleEvent(const Event& event, const RenderWindow& win) {
 
         if (const auto* txtEv = event.getIf<Event::TextEntered>()) {
             char32_t u = txtEv->unicode;
-            if (u >= 32 && u != 127) {
+            if (u >= 32 && u != 127 && u != 124) {
                 if (recipientPopupActiveField == 0 && popupRecipientEmail.size() < 45) {
                     if ((u >= 'a' && u <= 'z') || (u >= 'A' && u <= 'Z') || (u >= '0' && u <= '9') || u == '@' || u == '.' || u == '_' || u == '-')
                         popupRecipientEmail += static_cast<char>(u);
-                } else if (recipientPopupActiveField == 1 && popupRecipientName.size() < 40) {
-                    popupRecipientName += static_cast<wchar_t>(u);
+                    lookupRecipient();
+
                 } else if (recipientPopupActiveField == 2 && u >= '0' && u <= '9' && popupRecipientQty.size() < 4) {
                     popupRecipientQty += static_cast<char>(u);
                 }
@@ -605,23 +540,12 @@ void VoucherPanel::handleEvent(const Event& event, const RenderWindow& win) {
         auto commitRevoke = [&]() {
             if (selectedRecipientIndex >= 0 && selectedRecipientIndex < (int)filteredRecipients.size()) {
                 string targetEmail = filteredRecipients[selectedRecipientIndex].email;
-                for (auto it = currentRecipients.begin(); it != currentRecipients.end(); ++it) {
-                    if (it->email == targetEmail) {
-                        currentRecipients.erase(it);
-                        break;
-                    }
+                repository.reload();
+                if (!repository.removeVoucherFromUser(targetEmail, selectedCode())) {
+                    showRevokeConfirmPopup = false;
+                    return notify("Không thể thu hồi voucher.");
                 }
-                selectedRecipientIndex = -1;
-                applyRecipientFilter();
-                if (selectedVoucherIndex >= 0 && selectedVoucherIndex < (int)filteredVouchers.size()) {
-                    string selCode = filteredVouchers[selectedVoucherIndex].code;
-                    for (auto& v : allVouchers) {
-                        if (v.code == selCode) { v.recipientCount = (int)currentRecipients.size(); break; }
-                    }
-                    for (auto& v : filteredVouchers) {
-                        if (v.code == selCode) { v.recipientCount = (int)currentRecipients.size(); break; }
-                    }
-                }
+                refreshRecipients();
                 notificationMessage = "Đã thu hồi voucher của " + targetEmail + "!";
                 notificationClock.restart();
                 notificationVisible = true;
@@ -631,7 +555,7 @@ void VoucherPanel::handleEvent(const Event& event, const RenderWindow& win) {
 
         if (const auto* mouseBtn = event.getIf<Event::MouseButtonPressed>()) {
             if (mouseBtn->button == Mouse::Button::Left) {
-                Vector2f mousePos = win.mapPixelToCoords(Mouse::getPosition(win));
+                Vector2f mousePos = win.mapPixelToCoords(mouseBtn->position);
                 FloatRect btnConfirm({popX + 40.f, popY + 180.f}, {170.f, 38.f});
                 FloatRect btnCancel({popX + 240.f, popY + 180.f}, {170.f, 38.f});
 
@@ -656,7 +580,7 @@ void VoucherPanel::handleEvent(const Event& event, const RenderWindow& win) {
 
     if (const auto* mouseBtn = event.getIf<Event::MouseButtonPressed>()) {
         if (mouseBtn->button == Mouse::Button::Left) {
-            Vector2f mousePos = win.mapPixelToCoords(Mouse::getPosition(win));
+            Vector2f mousePos = win.mapPixelToCoords(mouseBtn->position);
 
             // Nút Header: Xuất Excel, Hướng dẫn
             FloatRect btnExp({position.x + width - 248.f, position.y + 40.f}, {100.f, 36.f});
@@ -738,9 +662,11 @@ void VoucherPanel::handleEvent(const Event& event, const RenderWindow& win) {
             }
 
             if (btnDistribute.contains(mousePos)) {
-                notificationMessage = "Đã phát voucher đến danh sách khách hàng!";
-                notificationClock.restart();
-                notificationVisible = true;
+                if (selectedCode().empty()) return notify("Vui lòng chọn voucher.");
+                deleteModal.open(L"XÁC NHẬN PHÁT HÀNH",
+                    L"Cấp thêm 1 voucher " + s2ws(selectedCode()) + L" cho mỗi khách hàng đang hoạt động? Thời hạn 30 ngày.",
+                    selectedCode(), 1);
+                deleteModal.actionLabel = L"Phát hành";
                 return;
             }
 
@@ -783,7 +709,7 @@ void VoucherPanel::handleEvent(const Event& event, const RenderWindow& win) {
                     currentRecipientPage = 1;
                     searchRecipientQuery.clear();
                     searchRecipientActive = false;
-                    applyRecipientFilter();
+                    refreshRecipients();
                     return;
                 }
             }
@@ -812,11 +738,12 @@ void VoucherPanel::handleEvent(const Event& event, const RenderWindow& win) {
                 currentRecipientPage = 1;
                 searchRecipientQuery.clear();
                 searchRecipientActive = false;
-                selectedVoucherIndex = 0;
+                currentVoucherPage = 1;
+                selectedVoucherIndex = filteredVouchers.empty() ? -1 : 0;
                 for (size_t i = 0; i < filteredVouchers.size(); ++i) {
                     filteredVouchers[i].isChecked = (i == 0);
                 }
-                applyRecipientFilter();
+                refreshRecipients();
                 notificationMessage = "Đã quay lại danh sách tổng quan (Trang 1)!";
                 notificationClock.restart();
                 notificationVisible = true;
@@ -824,6 +751,7 @@ void VoucherPanel::handleEvent(const Event& event, const RenderWindow& win) {
             }
 
             if (btnAddUser.contains(mousePos)) {
+                if (selectedCode().empty()) return notify("Vui lòng chọn voucher.");
                 showAddRecipientPopup = true;
                 popupRecipientEmail.clear();
                 popupRecipientName.clear();
@@ -1016,28 +944,28 @@ void VoucherPanel::render(RenderWindow& win) {
     auto drawCenteredKpi = [&](float cX, const wstring& titleStr, const wstring& valStr, Color valCol, const wstring& extraStr = L"", Color extraCol = Color::Transparent) {
         drawRoundedCard(win, {cX, statY}, {cardW, cardH}, 10.f, Color::White, 1.f, Color(226, 232, 240));
 
-        Text tLbl(boldFont, titleStr, 16);
+        Text tLbl(boldFont, titleStr, 18);
         tLbl.setFillColor(Color(100, 116, 139));
         FloatRect tb = tLbl.getLocalBounds();
-        tLbl.setPosition({std::round(cX + (cardW - tb.size.x) / 2.f - tb.position.x), std::round(statY + 14.f - tb.position.y)});
+        tLbl.setPosition({std::round(cX + (cardW - tb.size.x) / 2.f - tb.position.x), std::round(statY + 22.f - tb.size.y / 2.f - tb.position.y)});
         win.draw(tLbl);
 
-        Text tVal(boldFont, valStr, 24);
+        Text tVal(boldFont, ellipsizeText(boldFont, valStr, 26, cardW - 20.f), 26);
         tVal.setFillColor(valCol);
         FloatRect vb = tVal.getLocalBounds();
 
         if (extraStr.empty()) {
-            tVal.setPosition({std::round(cX + (cardW - vb.size.x) / 2.f - vb.position.x), std::round(statY + 42.f - vb.position.y)});
+            tVal.setPosition({std::round(cX + (cardW - vb.size.x) / 2.f - vb.position.x), std::round(statY + 55.f - vb.size.y / 2.f - vb.position.y)});
             win.draw(tVal);
         } else {
-            Text tExt(boldFont, extraStr, 24);
+            Text tExt(boldFont, extraStr, 26);
             tExt.setFillColor(extraCol);
             FloatRect eb = tExt.getLocalBounds();
             float gapX = 10.f;
             float totalW = vb.size.x + gapX + eb.size.x;
             float startX = cX + (cardW - totalW) / 2.f;
-            tVal.setPosition({std::round(startX - vb.position.x), std::round(statY + 42.f - vb.position.y)});
-            tExt.setPosition({std::round(startX + vb.size.x + gapX - eb.position.x), std::round(statY + 42.f + (vb.size.y - eb.size.y) / 2.f - eb.position.y)});
+            tVal.setPosition({std::round(startX - vb.position.x), std::round(statY + 55.f - vb.size.y / 2.f - vb.position.y)});
+            tExt.setPosition({std::round(startX + vb.size.x + gapX - eb.position.x), std::round(statY + 55.f - eb.size.y / 2.f - eb.position.y)});
             win.draw(tVal);
             win.draw(tExt);
         }
@@ -1047,11 +975,13 @@ void VoucherPanel::render(RenderWindow& win) {
     float c2X = c1X + cardW + 15.f;
     float c3X = c2X + cardW + 15.f;
     float c4X = c3X + cardW + 15.f;
-    string selCode = (selectedVoucherIndex >= 0 && selectedVoucherIndex < (int)filteredVouchers.size()) ? filteredVouchers[selectedVoucherIndex].code : "WELCOME";
+    string selCode = selectedCode().empty() ? "—" : selectedCode();
 
     drawCenteredKpi(c1X, L"T\u1ed5ng voucher kh\u1ea3 d\u1ee5ng", to_wstring(allVouchers.size()), Color(23, 32, 51));
-    drawCenteredKpi(c2X, L"\u0110\u00e3 quy \u0111\u1ed5i / S\u1eed d\u1ee5ng", L"1,420", Color(23, 32, 51), L"(68%)", Color(21, 128, 61));
-    drawCenteredKpi(c3X, L"T\u1ed5ng ng\u00e2n s\u00e1ch chi\u1ebft kh\u1ea5u", L"42.500.000 \u0110", Color(23, 32, 51));
+    int percentageCount = 0;
+    for (const auto& v : allVouchers) if (v.type == 2) ++percentageCount;
+    drawCenteredKpi(c2X, L"Voucher giảm theo %", to_wstring(percentageCount), UITheme::TextPrimary);
+    drawCenteredKpi(c3X, L"Voucher giảm theo số tiền", to_wstring(allVouchers.size() - percentageCount), UITheme::TextPrimary);
     drawCenteredKpi(c4X, L"\u0110ang ch\u1ecdn kh\u1ea3o s\u00e1t", s2ws(selCode), Color(8, 125, 181));
 
     // ==========================================
@@ -1095,8 +1025,8 @@ void VoucherPanel::render(RenderWindow& win) {
     wstring sVPrompt = searchVoucherQuery.empty()
         ? (searchVoucherActive ? L"|" : L"T\u00ecm theo m\u00e3 voucher ho\u1eb7c chi\u1ebfn d\u1ecbch...")
         : (searchVoucherQuery + (searchVoucherActive ? L"|" : L""));
-    sVPrompt = ellipsizeText(font, sVPrompt, 15.5f, L.searchVW - 20.f);
-    Text sVTxt(font, sVPrompt, 15.5f);
+    sVPrompt = ellipsizeText(font, sVPrompt, UITheme::BodySize, L.searchVW - 20.f);
+    Text sVTxt(font, sVPrompt, UITheme::BodySize);
     sVTxt.setFillColor(searchVoucherQuery.empty() && !searchVoucherActive ? Color(148, 163, 184) : Color(23, 32, 51));
     sVTxt.setPosition({L.contentX + 10.f, std::round(fltY + 7.f)});
     win.draw(sVTxt);
@@ -1106,7 +1036,7 @@ void VoucherPanel::render(RenderWindow& win) {
     for (size_t i = 0; i < vPills.size(); ++i) {
         bool isAct = ((int)i == voucherFilterType);
         drawRoundedCard(win, {vPX, fltY}, {vPills[i].second, 34.f}, 17.f, isAct ? Color(8, 125, 181) : Color::White, isAct ? 0.f : 1.f, Color(226, 232, 240));
-        Text vpTxt(boldFont, vPills[i].first, 14);
+        Text vpTxt(boldFont, vPills[i].first, 15);
         vpTxt.setFillColor(isAct ? Color::White : Color(71, 85, 105));
         FloatRect vptb = vpTxt.getLocalBounds();
         vpTxt.setPosition({std::round(vPX + (vPills[i].second - vptb.size.x) / 2.f - vptb.position.x), std::round(fltY + (34.f - vptb.size.y) / 2.f - vptb.position.y)});
@@ -1126,7 +1056,7 @@ void VoucherPanel::render(RenderWindow& win) {
     const float div4 = L.div4;
 
     auto drawCenteredHdr = [&](const wstring& str, float xStart, float xEnd) {
-        Text h(boldFont, str, 14);
+        Text h(boldFont, str, UITheme::TableHeaderSize);
         h.setFillColor(Color::White);
         FloatRect hb = h.getLocalBounds();
         h.setPosition({std::round(xStart + (xEnd - xStart - hb.size.x) / 2.f - hb.position.x), std::round(tableY + (L.hdrH - hb.size.y) / 2.f - hb.position.y)});
@@ -1192,13 +1122,13 @@ void VoucherPanel::render(RenderWindow& win) {
         float colRight = div1 - 8.f;
         float maxCodeColW = colRight - colLeft;
 
-        Text codeTxt(boldFont, s2ws(v.code), 15);
-        codeTxt.setFillColor(Color(23, 32, 51));
+        Text codeTxt(boldFont, ellipsizeText(boldFont, s2ws(v.code), UITheme::TableBodySize, maxCodeColW), UITheme::TableBodySize);
+        codeTxt.setFillColor(UITheme::TextPrimary);
         FloatRect codeBounds = codeTxt.getLocalBounds();
 
         bool showTag = false;
         float tagW = 0.f;
-        Text tgTxt(boldFont, v.tag, 13);
+        Text tgTxt(boldFont, v.tag, 14);
         FloatRect tgb;
         if (!v.tag.empty()) {
             tgb = tgTxt.getLocalBounds();
@@ -1208,53 +1138,51 @@ void VoucherPanel::render(RenderWindow& win) {
             }
         }
 
-        codeTxt.setPosition({std::round(colLeft - codeBounds.position.x), std::round(rY + 12.f)});
+        codeTxt.setPosition({std::round(colLeft - codeBounds.position.x), std::round(rY + 22.f - codeBounds.size.y / 2.f - codeBounds.position.y)});
         win.draw(codeTxt);
 
         if (showTag) {
             float tagX = colLeft + codeBounds.size.x + 8.f;
             Color tagBg = Color(220, 252, 231);
-            Color tagFg = Color(22, 101, 52);
-            if (v.tag == L"VIP") { tagBg = Color(254, 243, 199); tagFg = Color(180, 83, 9); }
-            else if (v.tag == L"HSSV") { tagBg = Color(224, 242, 254); tagFg = Color(8, 125, 181); }
+            if (v.tag == L"VIP") { tagBg = Color(254, 243, 199); }
+            else if (v.tag == L"HSSV") { tagBg = Color(224, 242, 254); }
             drawRoundedCard(win, {std::round(tagX), rY + 12.f}, {tagW, 20.f}, 4.f, tagBg);
-            tgTxt.setFillColor(tagFg);
+            tgTxt.setFillColor(UITheme::TextPrimary);
             tgTxt.setPosition({std::round(tagX + (tagW - tgb.size.x) / 2.f - tgb.position.x), std::round(rY + 12.f + (20.f - tgb.size.y) / 2.f - tgb.position.y)});
             win.draw(tgTxt);
         }
 
         // Subtitle cắt gọn và căn trái trong [colLeft, colRight]
-        wstring sub = ellipsizeText(font, v.subtitle, 14, maxCodeColW);
-        Text subTxt(font, sub, 14);
-        subTxt.setFillColor(Color(100, 116, 139));
+        wstring sub = ellipsizeText(font, v.subtitle, 15, maxCodeColW);
+        Text subTxt(font, sub, 15);
+        subTxt.setFillColor(UITheme::TextPrimary);
         FloatRect subB = subTxt.getLocalBounds();
-        subTxt.setPosition({std::round(colLeft - subB.position.x), std::round(rY + 38.f)});
+        subTxt.setPosition({std::round(colLeft - subB.position.x), std::round(rY + 45.f - subB.size.y / 2.f - subB.position.y)});
         win.draw(subTxt);
 
         // Loại Voucher (Pill gọn: % hoặc Tiền)
         wstring typeLabel = (v.type == 2) ? L"%" : L"Ti\u1ec1n";
         Color typeBg = (v.type == 2) ? Color(253, 242, 248) : Color(238, 242, 255);
-        Color typeFg = (v.type == 2) ? Color(219, 39, 119) : Color(79, 70, 229);
         float badgeW = min(46.f, (div2 - div1) - 10.f);
         float badgeH = 24.f;
         float badgeX = div1 + ((div2 - div1) - badgeW) / 2.f;
         float badgeY = rY + (rowH - badgeH) / 2.f;
         drawRoundedCard(win, {badgeX, badgeY}, {badgeW, badgeH}, 12.f, typeBg);
-        Text tpTxt(boldFont, typeLabel, 13);
-        tpTxt.setFillColor(typeFg);
+        Text tpTxt(boldFont, typeLabel, 14);
+        tpTxt.setFillColor(UITheme::TextPrimary);
         FloatRect tpb = tpTxt.getLocalBounds();
         tpTxt.setPosition({std::round(badgeX + (badgeW - tpb.size.x) / 2.f - tpb.position.x), std::round(badgeY + (badgeH - tpb.size.y) / 2.f - tpb.position.y)});
         win.draw(tpTxt);
 
         // Giá trị (căn giữa)
         wstring valStr = (v.type == 2) ? (to_wstring(v.value) + L"%") : s2ws(formatPrice(v.value));
-        Text valTxt(boldFont, valStr, 14); valTxt.setFillColor(Color(21, 128, 61));
+        Text valTxt(boldFont, valStr, UITheme::TableBodySize); valTxt.setFillColor(UITheme::TextPrimary);
         FloatRect vtb = valTxt.getLocalBounds();
         valTxt.setPosition({std::round(div2 + ((div3 - div2) - vtb.size.x) / 2.f - vtb.position.x), std::round(rY + (rowH - vtb.size.y) / 2.f - vtb.position.y)});
         win.draw(valTxt);
 
         // Đơn tối thiểu (căn giữa)
-        Text minTxt(font, s2ws(formatPrice(v.minBill)), 14); minTxt.setFillColor(Color(71, 85, 105));
+        Text minTxt(font, s2ws(formatPrice(v.minBill)), UITheme::TableBodySize); minTxt.setFillColor(UITheme::TextPrimary);
         FloatRect mtb = minTxt.getLocalBounds();
         minTxt.setPosition({std::round(div3 + ((div4 - div3) - mtb.size.x) / 2.f - mtb.position.x), std::round(rY + (rowH - mtb.size.y) / 2.f - mtb.position.y)});
         win.draw(minTxt);
@@ -1265,9 +1193,8 @@ void VoucherPanel::render(RenderWindow& win) {
         float rcPillX = div4 + ((tblRight - div4) - rcPillW) / 2.f;
         float rcPillY = rY + (rowH - rcPillH) / 2.f;
         Color rcBg = (v.recipientCount > 0) ? Color(224, 242, 254) : Color(241, 245, 249);
-        Color rcFg = (v.recipientCount > 0) ? Color(8, 125, 181) : Color(148, 163, 184);
         drawRoundedCard(win, {rcPillX, rcPillY}, {rcPillW, rcPillH}, 12.f, rcBg);
-        Text rcTxt(boldFont, to_wstring(v.recipientCount), 14); rcTxt.setFillColor(rcFg);
+        Text rcTxt(boldFont, to_wstring(v.recipientCount), UITheme::TableBodySize); rcTxt.setFillColor(UITheme::TextPrimary);
         FloatRect rcb = rcTxt.getLocalBounds();
         rcTxt.setPosition({std::round(rcPillX + (rcPillW - rcb.size.x) / 2.f - rcb.position.x), std::round(rcPillY + (rcPillH - rcb.size.y) / 2.f - rcb.position.y)});
         win.draw(rcTxt);
@@ -1402,8 +1329,8 @@ void VoucherPanel::render(RenderWindow& win) {
     wstring sRPrompt = searchRecipientQuery.empty()
         ? (searchRecipientActive ? L"|" : L"T\u00ecm theo Email ho\u1eb7c T\u00ean kh\u00e1ch h\u00e0ng...")
         : (searchRecipientQuery + (searchRecipientActive ? L"|" : L""));
-    sRPrompt = ellipsizeText(font, sRPrompt, 15.5f, L.rSearchW - 18.f);
-    Text sRTxt(font, sRPrompt, 15.5f);
+    sRPrompt = ellipsizeText(font, sRPrompt, UITheme::BodySize, L.rSearchW - 18.f);
+    Text sRTxt(font, sRPrompt, UITheme::BodySize);
     sRTxt.setFillColor(searchRecipientQuery.empty() && !searchRecipientActive ? Color(148, 163, 184) : Color(23, 32, 51));
     sRTxt.setPosition({rightX + 26.f, std::round(rFltY + 7.f)});
     win.draw(sRTxt);
@@ -1411,7 +1338,7 @@ void VoucherPanel::render(RenderWindow& win) {
     float rCountX = rightX + rightW - 16.f - L.rCountW;
     drawRoundedCard(win, {rCountX, rFltY}, {L.rCountW, 34.f}, 6.f, Color(241, 245, 249));
     wstring totAccStr = to_wstring(filteredRecipients.size()) + L" t\u00e0i kho\u1ea3n";
-    Text uTotTxt(boldFont, totAccStr, 14); uTotTxt.setFillColor(Color(21, 128, 61));
+    Text uTotTxt(boldFont, totAccStr, UITheme::TableBodySize); uTotTxt.setFillColor(UITheme::TextPrimary);
     FloatRect utb = uTotTxt.getLocalBounds();
     uTotTxt.setPosition({std::round(rCountX + (L.rCountW - utb.size.x) / 2.f - utb.position.x), std::round(rFltY + (34.f - utb.size.y) / 2.f - utb.position.y)});
     win.draw(uTotTxt);
@@ -1428,14 +1355,14 @@ void VoucherPanel::render(RenderWindow& win) {
     }
 
     auto drawRecipHdr = [&](const wstring& lbl, float xPos) {
-        Text h(boldFont, lbl, 14);
+        Text h(boldFont, lbl, UITheme::TableHeaderSize);
         h.setFillColor(Color::White);
         FloatRect hb = h.getLocalBounds();
         h.setPosition({std::round(xPos), std::round(rTblY + (L.rHdrH - hb.size.y) / 2.f - hb.position.y)});
         win.draw(h);
     };
     auto drawRecipCenterHdr = [&](const wstring& lbl, float xStart, float xEnd) {
-        Text h(boldFont, lbl, 14);
+        Text h(boldFont, lbl, UITheme::TableHeaderSize);
         h.setFillColor(Color::White);
         FloatRect hb = h.getLocalBounds();
         h.setPosition({std::round(xStart + (xEnd - xStart - hb.size.x) / 2.f - hb.position.x), std::round(rTblY + (L.rHdrH - hb.size.y) / 2.f - hb.position.y)});
@@ -1472,45 +1399,44 @@ void VoucherPanel::render(RenderWindow& win) {
 
         // Email & ngày nhận
         float emailMaxW = (L.rDiv1 - L.rTblX) - 20.f;
-        wstring emailStr = ellipsizeText(boldFont, s2ws(itm.email), 16, emailMaxW);
-        Text emTxt(boldFont, emailStr, 16);
-        emTxt.setFillColor(isSel ? Color(185, 28, 28) : Color(23, 32, 51));
-        emTxt.setPosition({L.rTblX + 10.f, std::round(curY + 9.f)});
+        wstring emailStr = ellipsizeText(boldFont, s2ws(itm.email), 17, emailMaxW);
+        Text emTxt(boldFont, emailStr, 17);
+        emTxt.setFillColor(UITheme::TextPrimary);
+        emTxt.setPosition({L.rTblX + 10.f, std::round(curY + 7.f)});
         win.draw(emTxt);
 
-        wstring recDtStr = ellipsizeText(font, L"\u0110\u00e3 nh\u1eadn: " + s2ws(itm.receivedDate), 14, emailMaxW);
-        Text recDt(font, recDtStr, 14);
-        recDt.setFillColor(Color(100, 116, 139));
-        recDt.setPosition({L.rTblX + 10.f, std::round(curY + 33.f)});
+        wstring recDtStr = ellipsizeText(font, L"Hạn: " + s2ws(itm.receivedDate), 15, emailMaxW);
+        Text recDt(font, recDtStr, 15);
+        recDt.setFillColor(UITheme::TextPrimary);
+        recDt.setPosition({L.rTblX + 10.f, std::round(curY + 31.f)});
         win.draw(recDt);
 
         // Họ tên
         float nameMaxW = (L.rDiv2 - L.rDiv1) - 20.f;
-        wstring nameStr = ellipsizeText(font, itm.fullName, 16, nameMaxW);
-        Text nmTxt(font, nameStr, 16);
-        nmTxt.setFillColor(isSel ? Color(185, 28, 28) : Color(51, 65, 85));
+        wstring nameStr = ellipsizeText(font, itm.fullName, 17, nameMaxW);
+        Text nmTxt(font, nameStr, 17);
+        nmTxt.setFillColor(UITheme::TextPrimary);
         FloatRect nmb = nmTxt.getLocalBounds();
         nmTxt.setPosition({L.rDiv1 + 10.f, std::round(curY + (rRowH - nmb.size.y) / 2.f - nmb.position.y)});
         win.draw(nmTxt);
 
         // Số lượng (căn giữa trong [rDiv2, rDiv3])
-        Text qTxt(boldFont, to_wstring(itm.quantity), 16);
-        qTxt.setFillColor(isSel ? Color(185, 28, 28) : Color(23, 32, 51));
+        Text qTxt(boldFont, to_wstring(itm.quantity), 17);
+        qTxt.setFillColor(UITheme::TextPrimary);
         FloatRect qb = qTxt.getLocalBounds();
         qTxt.setPosition({std::round(L.rDiv2 + ((L.rDiv3 - L.rDiv2) - qb.size.x) / 2.f - qb.position.x), std::round(curY + (rRowH - qb.size.y) / 2.f - qb.position.y)});
         win.draw(qTxt);
 
         // Trạng thái: Đã dùng hoặc Chưa dùng (căn giữa trong [rDiv3, rTblRight])
         Color bStBg = itm.isUsed ? Color(220, 252, 231) : Color(224, 242, 254);
-        Color bStFg = itm.isUsed ? Color(22, 101, 52) : Color(8, 125, 181);
         wstring stLabel = itm.isUsed ? L"\u2022 \u0110\u00e3 d\u00f9ng" : L"\u2022 Ch\u01b0a d\u00f9ng";
-        float stPillW = min(98.f, (L.rTblRight - L.rDiv3) - 8.f);
+        float stPillW = min(106.f, (L.rTblRight - L.rDiv3) - 8.f);
         float stPillH = 26.f;
         float stPillX = L.rDiv3 + ((L.rTblRight - L.rDiv3) - stPillW) / 2.f;
         float stPillY = curY + (rRowH - stPillH) / 2.f;
         drawRoundedCard(win, {stPillX, stPillY}, {stPillW, stPillH}, 13.f, bStBg);
-        Text stTxt(boldFont, stLabel, 13);
-        stTxt.setFillColor(bStFg);
+        Text stTxt(boldFont, stLabel, 14);
+        stTxt.setFillColor(UITheme::TextPrimary);
         FloatRect stb = stTxt.getLocalBounds();
         stTxt.setPosition({std::round(stPillX + (stPillW - stb.size.x) / 2.f - stb.position.x), std::round(stPillY + (stPillH - stb.size.y) / 2.f - stb.position.y)});
         win.draw(stTxt);
@@ -1518,15 +1444,9 @@ void VoucherPanel::render(RenderWindow& win) {
 
     // Footer Cột Phải
     float rFootY = L.rFootY;
-    int usedCnt = 0;
-    for (const auto& item : currentRecipients) {
-        if (item.isUsed) usedCnt++;
-    }
-    int totalRec = (int)currentRecipients.size();
-    float pct = totalRec > 0 ? ((float)usedCnt * 100.f / totalRec) : 0.f;
-    stringstream ssPct;
-    ssPct << fixed << setprecision(1) << pct;
-    wstring usageStr = L"\u0110\u00e3 s\u1eed d\u1ee5ng: " + to_wstring(usedCnt) + L"/" + to_wstring(totalRec) + L" (" + s2ws(ssPct.str()) + L"%)";
+    int remaining = 0;
+    for (const auto& item : currentRecipients) remaining += item.quantity;
+    wstring usageStr = L"Voucher còn hiệu lực: " + to_wstring(remaining);
     Text rUsage(font, usageStr, 16);
     rUsage.setFillColor(Color(100, 116, 139));
     FloatRect rub = rUsage.getLocalBounds();
@@ -1657,11 +1577,14 @@ void VoucherPanel::render(RenderWindow& win) {
         win.draw(v1);
 
         // Field 1: Họ và tên
-        bool f1Act = (recipientPopupActiveField == 1);
-        Text l2(boldFont, L"H\u1ecc v\u00e0 t\u00ean kh\u00e1ch h\u00e0ng:", 14); l2.setFillColor(Color(71, 85, 105)); l2.setPosition({popX + 30.f, popY + 130.f}); win.draw(l2);
+        const bool f1Act = false;
+        Text l2(boldFont, L"Họ tên lấy từ tài khoản theo email", 14);
+        l2.setFillColor(UITheme::TextPrimary);
+        l2.setPosition({popX + 30.f, popY + 130.f}); win.draw(l2);
         drawRoundedCard(win, {popX + 30.f, popY + 150.f}, {popW - 60.f, 36.f}, 6.f,
                         f1Act ? Color::White : Color(248, 250, 252), f1Act ? 1.8f : 1.f, f1Act ? Color(8, 125, 181) : Color(203, 213, 225));
-        wstring dispName = popupRecipientName.empty() ? (f1Act ? L"|" : L"vd: Nguy\u1ec5n V\u0103n A") : (popupRecipientName + (f1Act ? L"|" : L""));
+        wstring dispName = L"Thời hạn voucher: 30 ngày";
+        if (!popupRecipientName.empty()) dispName = popupRecipientName + L" • 30 ngày";
         Text v2(font, dispName, 14);
         v2.setFillColor(popupRecipientName.empty() && !f1Act ? Color(148, 163, 184) : Color(23, 32, 51));
         v2.setPosition({popX + 40.f, popY + 158.f});

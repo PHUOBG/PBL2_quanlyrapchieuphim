@@ -436,18 +436,12 @@ vector<pair<string, string>> VoucherService::getActiveUsers() const {
         // Skip header
         if (cols.size() >= 1 && (cols[0] == "email" || cols[0] == "Email")) continue;
         
-        // Format: email|password|fullName|phone|role|status
-        if (cols.size() >= 6) {
-            string status = cols[5];
-            // Only include active users (status == "1" or "active")
-            if (status == "1" || status == "active") {
-                string email = cols[0];
-                string fullName = cols.size() > 2 ? cols[2] : "";
-                users.push_back({email, fullName});
-            }
-        }
+        if (cols.size() < 7 || cols[6] != "customer") continue;
+        const string status = cols.size() > 7 ? cols[7] : "";
+        if (status.empty() || status == "1" || status == "active" || status == "ACTIVE")
+            users.push_back({cols[0], cols[2]});
     }
-    
+
     return users;
 }
 

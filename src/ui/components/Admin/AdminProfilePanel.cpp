@@ -49,6 +49,8 @@ void AdminProfilePanel::loadUserData() {
             birthDate = currentUser->getBirthDate();
             phone = currentUser->getPhone();
             email = currentUser->getEmail();
+            department = currentUser->getDepartment();
+            location = currentUser->getLocation();
         }
     }
 }
@@ -73,11 +75,14 @@ void AdminProfilePanel::saveUserData() {
         return;
     }
     if (authService && currentUser) {
-        currentUser->setFullName(fullName);
-        currentUser->setBirthDate(birthDate);
-        currentUser->setPhone(phone);
+        User updated = *currentUser;
+        updated.setFullName(fullName);
+        updated.setBirthDate(birthDate);
+        updated.setPhone(phone);
+        updated.setDepartment(department);
+        updated.setLocation(location);
         auto* repo = authService->getRepository();
-        if (!repo || !repo->updateUser(*currentUser)) {
+        if (!repo || !repo->updateUser(updated)) {
             toastActive = true;
             toastTimer = 3.f;
             toastMessage = L"Không thể lưu thông tin (lỗi ghi dữ liệu)!";
@@ -116,11 +121,10 @@ void AdminProfilePanel::changePassword() {
             toastMessage = L"Mật khẩu cũ không chính xác!";
             return;
         }
-        string oldHash = currentUser->getPasswordHash();
-        currentUser->setPasswordHash(PasswordHasher::hashPassword(newPass));
+        User updated = *currentUser;
+        updated.setPasswordHash(PasswordHasher::hashPassword(newPass));
         auto* repo = authService->getRepository();
-        if (!repo || !repo->updateUser(*currentUser)) {
-            currentUser->setPasswordHash(oldHash);
+        if (!repo || !repo->updateUser(updated)) {
             toastActive = true;
             toastTimer = 3.f;
             toastMessage = L"Không thể lưu mật khẩu mới (lỗi ghi dữ liệu)!";
@@ -140,7 +144,7 @@ void AdminProfilePanel::handleEvent(const Event& event, const RenderWindow& wind
     if (showDeleteConfirm) {
         if (auto mousePress = event.getIf<Event::MouseButtonPressed>()) {
             if (mousePress->button == Mouse::Button::Left) {
-                Vector2f mPos = window.mapPixelToCoords(Mouse::getPosition(window));
+                Vector2f mPos = window.mapPixelToCoords(mousePress->position);
                 float dW = 460.f;
                 float dH = 220.f;
                 Vector2f dPos(position.x + (width - dW) / 2.f, position.y + (height - dH) / 2.f);
@@ -177,7 +181,7 @@ void AdminProfilePanel::handleEvent(const Event& event, const RenderWindow& wind
 
     if (auto mousePress = event.getIf<Event::MouseButtonPressed>()) {
         if (mousePress->button == Mouse::Button::Left) {
-            Vector2f mPos = window.mapPixelToCoords(Mouse::getPosition(window));
+            Vector2f mPos = window.mapPixelToCoords(mousePress->position);
 
             const float colGap = 18.f;
             const float colW = (width - 40.f - colGap) / 2.f;
@@ -280,9 +284,9 @@ void AdminProfilePanel::handleEvent(const Event& event, const RenderWindow& wind
             else if (activeField == 3) popUtf8(phone);
             else if (activeField == 4) popUtf8(department);
             else if (activeField == 5) popUtf8(location);
-            else if (activeField == 6 && !oldPass.empty()) oldPass.pop_back();
-            else if (activeField == 7 && !newPass.empty()) newPass.pop_back();
-            else if (activeField == 8 && !confirmPass.empty()) confirmPass.pop_back();
+            else if (activeField == 6) popUtf8(oldPass);
+            else if (activeField == 7) popUtf8(newPass);
+            else if (activeField == 8) popUtf8(confirmPass);
         } else if (keyEv->code == Keyboard::Key::Tab) {
             if (activeField >= 1 && activeField <= 8) activeField = (activeField % 8) + 1;
         } else if (keyEv->code == Keyboard::Key::Escape) {
@@ -301,11 +305,10 @@ void AdminProfilePanel::handleEvent(const Event& event, const RenderWindow& wind
             else if (activeField == 3 && phone.size() < 18) phone += u8;
             else if (activeField == 4 && department.size() < 60) department += u8;
             else if (activeField == 5 && location.size() < 60) location += u8;
-            else if (textEvt->unicode < 127) {
-                char c = static_cast<char>(textEvt->unicode);
-                if (activeField == 6 && oldPass.size() < 30) oldPass.push_back(c);
-                else if (activeField == 7 && newPass.size() < 30) newPass.push_back(c);
-                else if (activeField == 8 && confirmPass.size() < 30) confirmPass.push_back(c);
+            else if (activeField >= 6 && activeField <= 8) {
+                if (activeField == 6 && oldPass.size() < 192) oldPass += u8;
+                else if (activeField == 7 && newPass.size() < 192) newPass += u8;
+                else if (activeField == 8 && confirmPass.size() < 192) confirmPass += u8;
             }
         }
     }
@@ -392,29 +395,19 @@ void AdminProfilePanel::drawHeaderBanner(RenderTarget& target) const {
 
     float textX = avPos.x + 100.f;
     Text title(boldFont);
-    title.setString(L"HỒ SƠ CỦA ADMIN");
+    title.setString(L"HỒ SƠ QUẢN TRỊ VIÊN");
     title.setCharacterSize(24);
     title.setFillColor(Color(23, 32, 51));
     title.setPosition({textX, cardY + 26.f});
     target.draw(title);
 
-    // Line 2: Email • Vai trò • Đăng nhập gần nhất • IP pill (tăng 30% cỡ chữ lên 17px)
+    // Email and role
     Text meta(font);
-    meta.setString(L"Email: " + s2ws(email) + L"   •   Vai trò: Quản trị viên hệ thống   •   Đăng nhập gần nhất: 10 phút trước   •   ");
+    meta.setString(L"Email: " + s2ws(email) + L"   •   Vai trò: Quản trị viên hệ thống");
     meta.setCharacterSize(17.f);
     meta.setFillColor(Color(100, 116, 139));
     meta.setPosition({textX, cardY + 66.f});
     target.draw(meta);
-
-    float metaW = meta.getGlobalBounds().size.x;
-    Text ipTxt(font, L"IP: 118.69.182.45 (Đà Nẵng)", 16.f);
-    ipTxt.setFillColor(Color(71, 85, 105));
-    float ipPillW = ipTxt.getGlobalBounds().size.x + 20.f;
-    Vector2f ipPos(textX + metaW + 4.f, cardY + 63.f);
-    RoundedRectRenderer::draw(target, ipPos, {ipPillW, 26.f}, 6.f, Color(241, 245, 249));
-    FloatRect ipB = ipTxt.getLocalBounds();
-    ipTxt.setPosition({std::round(ipPos.x + (ipPillW - ipB.size.x) / 2.f - ipB.position.x), std::round(ipPos.y + (26.f - ipB.size.y) / 2.f - ipB.position.y)});
-    target.draw(ipTxt);
 
     // Danger Button: XÓA VĨNH VIỄN TÀI KHOẢN
     Vector2f delPos(cardX + cardW - 254.f, cardY + 40.f);

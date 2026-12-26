@@ -85,13 +85,13 @@ static string formatCurrency(long long amount) {
     return res;
 }
 
-UserPanel::UserPanel(Font& fontRef, float w, float h)
+UserPanel::UserPanel(Font& fontRef, float w, float h, UserRepository& users)
     : font(fontRef),
       boldFont(FontManager::instance().bold()),
       width(w),
       height(h),
       position(280.f, 0.f),
-      repository(make_unique<UserRepository>(FileUtils::resolveDataPath("data/users.txt")))
+      repository(users)
 {
     loadData();
     applyFilter();
@@ -104,7 +104,7 @@ void UserPanel::setPosition(const Vector2f& pos) {
 
 void UserPanel::loadData() {
     allCustomers.clear();
-    const auto users = repository->getAllUsers();
+    const auto users = repository.getAllUsers();
 
     const array<Color, 6> avatarColors = {
         Color(219, 234, 254), // blue
@@ -274,7 +274,7 @@ void UserPanel::performDeleteCustomer(const string& delEmail) {
     toastActive = true;
     toastTimer = 3.f;
     // Tickets keep their own copy of customer name/email, so revenue history is unaffected.
-    if (repository->deleteUser(delEmail)) {
+    if (repository.deleteUser(delEmail)) {
         allCustomers.erase(remove_if(allCustomers.begin(), allCustomers.end(),
             [&](const CustomerItem& it) { return it.email == delEmail; }), allCustomers.end());
         applyFilter();
@@ -317,7 +317,7 @@ void UserPanel::handleEvent(const Event& event, const RenderWindow& window) {
                 toastActive = true;
                 toastTimer = 3.f;
                 // Tickets keep their own copy of customer name/email, so revenue history is unaffected.
-                if (repository->deleteUser(delEmail)) {
+                if (repository.deleteUser(delEmail)) {
                     allCustomers.erase(remove_if(allCustomers.begin(), allCustomers.end(),
                         [&](const CustomerItem& it) { return it.email == delEmail; }), allCustomers.end());
                     applyFilter();
@@ -333,11 +333,11 @@ void UserPanel::handleEvent(const Event& event, const RenderWindow& window) {
                 };
                 if (inputName.empty() || !Validator::isValidFullName(inputName)) { fail(L"Họ tên không hợp lệ (không để trống, không chứa số)!"); return; }
                 if (!Validator::isValidEmail(inputEmail)) { fail(L"Email không hợp lệ!"); return; }
-                if (repository->exists(inputEmail)) { fail(L"Email đã tồn tại!"); return; }
+                if (repository.exists(inputEmail)) { fail(L"Email đã tồn tại!"); return; }
                 if (!inputPhone.empty() && !Validator::isValidPhone(inputPhone)) { fail(L"Số điện thoại không hợp lệ (10 số nhà mạng VN)!"); return; }
                 // Hash that can never match any password: the customer sets one via password reset.
                 User created(inputEmail, "!unset", inputName, "", inputPhone, time(nullptr), AppRole::Customer);
-                if (!repository->addUser(created)) { fail(L"Không thể lưu hội viên (lỗi ghi dữ liệu)!"); return; }
+                if (!repository.addUser(created)) { fail(L"Không thể lưu hội viên (lỗi ghi dữ liệu)!"); return; }
                 loadData();
                 applyFilter();
                 toastActive = true;
@@ -347,7 +347,7 @@ void UserPanel::handleEvent(const Event& event, const RenderWindow& window) {
                 CustomerItem* target = filteredCustomers[dialogUserIndex];
                 toastActive = true;
                 toastTimer = 3.f;
-                User* stored = repository->findByEmail(target->email);
+                User* stored = repository.findByEmail(target->email);
                 if (!stored) {
                     toastMessage = L"Không tìm thấy tài khoản!";
                 } else if (!inputName.empty() && !Validator::isValidFullName(inputName)) {
@@ -360,7 +360,7 @@ void UserPanel::handleEvent(const Event& event, const RenderWindow& window) {
                     User updated = *stored;
                     if (!inputName.empty()) updated.setFullName(inputName);
                     updated.setPhone(inputPhone);
-                    if (repository->updateUser(updated)) {
+                    if (repository.updateUser(updated)) {
                         loadData();
                         applyFilter();
                         toastMessage = L"Đã cập nhật hồ sơ khách hàng thành công!";
@@ -374,7 +374,7 @@ void UserPanel::handleEvent(const Event& event, const RenderWindow& window) {
 
         if (auto mousePress = event.getIf<Event::MouseButtonPressed>()) {
             if (mousePress->button == Mouse::Button::Left) {
-                Vector2f mPos = window.mapPixelToCoords(Mouse::getPosition(window));
+                Vector2f mPos = window.mapPixelToCoords(mousePress->position);
 
                 if (activeDialog == DialogType::VIEW) {
                     FloatRect closeBtn({dPos.x + dW - 130.f, dPos.y + dH - 50.f}, {105.f, 36.f});
@@ -491,7 +491,7 @@ void UserPanel::handleEvent(const Event& event, const RenderWindow& window) {
     // 3. XỬ LÝ CLICK CHUỘT TRÊN MÀN HÌNH CHÍNH
     if (auto mousePress = event.getIf<Event::MouseButtonPressed>()) {
         if (mousePress->button == Mouse::Button::Left) {
-            Vector2f mPos = window.mapPixelToCoords(Mouse::getPosition(window));
+            Vector2f mPos = window.mapPixelToCoords(mousePress->position);
 
             // 1. Header Buttons (khớp drawHeader: cardY = position.y + 14.f, btnY = position.y + 37.f)
             FloatRect expRect({position.x + width - 338.f, position.y + 37.f}, {105.f, 38.f});

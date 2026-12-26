@@ -685,7 +685,7 @@ void MoviePanel::handleEvent(const Event& event, const RenderWindow& window) {
 
         if (const auto* mouseBtn = event.getIf<Event::MouseButtonPressed>()) {
             if (mouseBtn->button == Mouse::Button::Left) {
-                Vector2f mouse = window.mapPixelToCoords(Mouse::getPosition(window));
+                Vector2f mouse = window.mapPixelToCoords(mouseBtn->position);
                 if (currentPopup == DELETE_CONFIRM) {
                     FloatRect cancelBtn({popupX + 40.f, popupY + 184.f}, {280.f, 44.f});
                     FloatRect okBtn({popupX + 360.f, popupY + 184.f}, {280.f, 44.f});
@@ -793,7 +793,7 @@ void MoviePanel::handleEvent(const Event& event, const RenderWindow& window) {
     // 2. XỬ LÝ CLICK CHUỘT TRÊN MÀN HÌNH CHÍNH QUẢN LÝ PHIM
     if (const auto* mouseBtn = event.getIf<Event::MouseButtonPressed>()) {
         if (mouseBtn->button == Mouse::Button::Left) {
-            Vector2f mouse = window.mapPixelToCoords(Mouse::getPosition(window));
+            Vector2f mouse = window.mapPixelToCoords(mouseBtn->position);
             const float startX = position.x + 30.f;
             const float contentW = max(1200.f, width - 60.f);
             const float searchW = max(320.f, contentW - 884.f);

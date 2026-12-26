@@ -339,35 +339,17 @@ void MovieRevenuePanel::calculateStats() {
     totalCombos = 0;
 
     struct MovieAgg { int tickets = 0; long long revenue = 0; };
-    struct MonthAgg { long long ticketRev = 0; long long comboRev = 0; long long totalRev = 0; };
+    struct MonthAgg {
+        long long ticketRev = 0, comboRev = 0, totalRev = 0;
+        int ticketCount = 0, comboCount = 0;
+    };
     struct ComboAgg { string name; int unitPrice = 0; int qty = 0; long long rev = 0; };
 
     unordered_map<string, MovieAgg> movieAgg;
     unordered_map<string, MonthAgg> monthAgg;
     unordered_map<string, ComboAgg> comboAgg;
 
-    // 1. Tổng hợp doanh thu các tháng từ toàn bộ chỉ mục B-Tree
-    DLL<vector<Ticket>> allBuckets = ticketDateIndex.getAllValues();
-    for (Node<vector<Ticket>>* bNode = allBuckets.getHead(); bNode; bNode = bNode->next) {
-        for (const Ticket& t : bNode->data) {
-            string ym = extractYm(t.bookedDate);
-            if (ym.empty()) ym = extractYm(t.date);
-
-            long long ticketTotal = t.hasPriceBreakdown ? static_cast<long long>(t.finalTotal) : static_cast<long long>(t.price);
-            long long cPart = t.hasPriceBreakdown ? static_cast<long long>(t.comboSubtotal) : computeComboRevenue(t.comboName);
-            if (cPart > ticketTotal) cPart = ticketTotal;
-            long long mPart = ticketTotal - cPart;
-
-            if (!ym.empty()) {
-                auto& ma = monthAgg[ym];
-                ma.ticketRev += mPart;
-                ma.comboRev += cPart;
-                ma.totalRev += ticketTotal;
-            }
-        }
-    }
-
-    // 2. Truy vấn khoảng ngày bằng BTree::rangeQuery() -> DLL -> Thống kê kỳ đang chọn
+    // Use the same filtered tickets for the chart, table, totals and export.
     const string rangeStart = activeYm.empty() ? "0000-00-00" : (activeYm + "-01");
     const string rangeEnd   = activeYm.empty() ? "9999-99-99" : (activeYm + "-31");
     DLL<vector<Ticket>> rangedBuckets = ticketDateIndex.rangeQuery(rangeStart, rangeEnd);
@@ -384,6 +366,13 @@ void MovieRevenuePanel::calculateStats() {
             movieRevenue += mPart;
             comboRevenue += cPart;
             totalTickets += seats;
+            string ym = extractYm(t.bookedDate);
+            if (ym.empty()) ym = extractYm(t.date);
+            auto& month = monthAgg[ym];
+            month.ticketRev += mPart;
+            month.comboRev += cPart;
+            month.totalRev += ticketTotal;
+            month.ticketCount += seats;
 
             auto& mv = movieAgg[t.title];
             mv.tickets += seats;
@@ -417,6 +406,7 @@ void MovieRevenuePanel::calculateStats() {
                 ca.qty += qty;
                 ca.rev += static_cast<long long>(unitPr) * qty;
                 totalCombos += qty;
+                month.comboCount += qty;
             }
         }
         }
@@ -457,6 +447,8 @@ void MovieRevenuePanel::calculateStats() {
         mi.ticketRev = ma.ticketRev;
         mi.comboRev = ma.comboRev;
         mi.totalRev = ma.totalRev;
+        mi.ticketCount = ma.ticketCount;
+        mi.comboCount = ma.comboCount;
         mi.comboShare = ma.totalRev > 0 ? static_cast<float>(ma.comboRev) * 100.f / static_cast<float>(ma.totalRev) : 0.f;
         if (i == 0) {
             mi.growth = L"---";
@@ -569,8 +561,8 @@ void MovieRevenuePanel::handleEvent(const Event& event, const RenderWindow& /*wi
                             matchedIdx = (int)dateFilterOptions.size() - 1;
                         }
                         selectedDateFilter = matchedIdx;
-                        calculateStats();
                         toastMessage = L"Đã lọc số liệu tổng quan theo: " + monthsList[detailMonthIndex].displayMonth;
+                        calculateStats();
                         toastTimer = 2.5f;
                         toastActive = true;
                     }
@@ -665,8 +657,8 @@ void MovieRevenuePanel::handleEvent(const Event& event, const RenderWindow& /*wi
                             matchedIdx = (int)dateFilterOptions.size() - 1;
                         }
                         selectedDateFilter = matchedIdx;
-                        calculateStats();
                         toastMessage = L"Đã lọc số liệu tổng quan theo: " + monthsList[detailMonthIndex].displayMonth;
+                        calculateStats();
                         toastTimer = 2.5f;
                         toastActive = true;
                     }
@@ -956,9 +948,9 @@ void MovieRevenuePanel::drawHeader(RenderTarget& target) const {
     if (activeTab == RevenueTab::TOTAL_REVENUE) {
         badgeStr = L"Quyết toán thực tế";
     } else if (activeTab == RevenueTab::REVENUE_BY_MOVIE) {
-        badgeStr = L"Cập nhật lúc 22:45 hôm nay";
+        badgeStr = L"";
     } else if (activeTab == RevenueTab::REVENUE_BY_COMBO) {
-        badgeStr = L"Kỳ Q3-Q4/2026";
+        badgeStr = L"";
     }
 
     UITheme::drawSectionHeaderCard(target, position.x + 20.f, position.y + 14.f, width - 40.f,
@@ -1013,13 +1005,13 @@ void MovieRevenuePanel::drawKpiCards(RenderTarget& target) const {
     const float availableW = width - margin * 2.f;
     const float cardW = (availableW - gap * 2.f) / 3.f; // ~460px
 
-    // 1. Tổng doanh thu (01/09/2026 - 25/11/2026)
+    // 1. Tổng doanh thu
     {
         Vector2f cPos(position.x + margin, cardY);
         RoundedRectRenderer::draw(target, cPos, {cardW, cardH}, 8.f, Color::White, 1.f, Color(226, 232, 240));
 
         Text lbl(boldFont);
-        lbl.setString(L"Tổng doanh thu toàn rạp (01/09/2026 - 25/11/2026)");
+        lbl.setString(L"Tổng doanh thu toàn rạp");
         lbl.setCharacterSize(16);
         lbl.setFillColor(Color(100, 116, 139));
         lbl.setPosition({std::round(cPos.x + 16.f), std::round(cPos.y + 15.f)});
@@ -1034,7 +1026,7 @@ void MovieRevenuePanel::drawKpiCards(RenderTarget& target) const {
         target.draw(val);
     }
 
-    // 2. Doanh thu phim (01/09/2026 - 25/11/2026)
+    // 2. Doanh thu phim
     {
         Vector2f cPos(position.x + margin + (cardW + gap), cardY);
         bool isMovieTab = (activeTab == RevenueTab::REVENUE_BY_MOVIE);
@@ -1043,7 +1035,7 @@ void MovieRevenuePanel::drawKpiCards(RenderTarget& target) const {
         RoundedRectRenderer::draw(target, cPos, {cardW, cardH}, 8.f, Color::White, borderW, borderCol);
 
         Text lbl(boldFont);
-        lbl.setString(L"Doanh thu phim (01/09/2026 - 25/11/2026)");
+        lbl.setString(L"Doanh thu phim");
         lbl.setCharacterSize(16);
         lbl.setFillColor(Color(100, 116, 139));
         lbl.setPosition({std::round(cPos.x + 16.f), std::round(cPos.y + 15.f)});
@@ -1057,7 +1049,7 @@ void MovieRevenuePanel::drawKpiCards(RenderTarget& target) const {
         target.draw(val);
     }
 
-    // 3. Doanh thu combo (01/09/2026 - 25/11/2026)
+    // 3. Doanh thu combo
     {
         Vector2f cPos(position.x + margin + 2 * (cardW + gap), cardY);
         bool isComboTab = (activeTab == RevenueTab::REVENUE_BY_COMBO);
@@ -1067,7 +1059,7 @@ void MovieRevenuePanel::drawKpiCards(RenderTarget& target) const {
         RoundedRectRenderer::draw(target, cPos, {cardW, cardH}, 8.f, bgCol, borderW, borderCol);
 
         Text lbl(boldFont);
-        lbl.setString(L"Doanh thu combo F&B (01/09/2026 - 25/11/2026)");
+        lbl.setString(L"Doanh thu combo F&B");
         lbl.setCharacterSize(16);
         lbl.setFillColor(Color(100, 116, 139));
         lbl.setPosition({std::round(cPos.x + 16.f), std::round(cPos.y + 15.f)});
@@ -1205,9 +1197,9 @@ void MovieRevenuePanel::drawTab1TicketsByMovie(RenderTarget& target) const {
         }
 
         // Chân thẻ biểu đồ: Hộp phim dẫn đầu bên trái & Tổng số vé bên phải
-        wstring topMovieTitle = moviesList.empty() ? L"Tử Chiến Trên Không" : moviesList[0].title;
-        int topMovieTickets = moviesList.empty() ? 31 : moviesList[0].tickets;
-        long long topMovieRev = moviesList.empty() ? 3890000 : moviesList[0].revenue;
+        wstring topMovieTitle = moviesList.empty() ? L"Chưa có dữ liệu" : moviesList[0].title;
+        int topMovieTickets = moviesList.empty() ? 0 : moviesList[0].tickets;
+        long long topMovieRev = moviesList.empty() ? 0 : moviesList[0].revenue;
 
         wstring leadStr = L"Phim dẫn đầu: " + topMovieTitle + L" (" + to_wstring(topMovieTickets) + L" vé — Doanh thu: " + s2ws(toCurrency(topMovieRev)) + L")";
         Text leadTxt(boldFont, leadStr, 14);
@@ -1263,7 +1255,7 @@ void MovieRevenuePanel::drawTab1TicketsByMovie(RenderTarget& target) const {
         sDot.setFillColor(Color(21, 128, 61));
         target.draw(sDot);
 
-        Text sTitle(boldFont, L"Số vé bán ra theo phim (01/09/2026 – 25/11/2026)", 17);
+        Text sTitle(boldFont, L"Số vé bán ra theo phim", 17);
         sTitle.setFillColor(Color(23, 32, 51));
         sTitle.setPosition({cPos.x + 34.f, std::round(cPos.y + 13.f)});
         target.draw(sTitle);
@@ -1507,7 +1499,18 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
     const float topH = 296.f;
     const float leftW = availableW * 0.56f;
     const float rightW = availableW - leftW - 14.f;
-
+    auto percentage = [](long long value, long long total) {
+        wostringstream out;
+        out << fixed << setprecision(1) << (total ? 100.0 * value / total : 0.0) << L"%";
+        return out.str();
+    };
+    auto millions = [](long long value) {
+        wostringstream out;
+        out << fixed << setprecision(3) << value / 1000000.0 << L"M";
+        return out.str();
+    };
+    const auto comboPct = percentage(comboRevenue, totalRevenue);
+    const auto moviePct = percentage(movieRevenue, totalRevenue);
     // =========================================================================
     // PHẦN 1A (TRÊN - TRÁI): BIỂU ĐỒ ĐỐI SOÁT DÒNG TIỀN THEO THÁNG
     // =========================================================================
@@ -1537,7 +1540,13 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
         const float chartL = cPos.x + 36.f;
         const float chartB = cPos.y + 232.f;
         const float chartW = leftW - 72.f;
-        const float maxVal = 5000000.f;
+        float maxVal = 1.f;
+        size_t peak = monthsList.size();
+        for (size_t i = 0; i < monthsList.size(); ++i) {
+            const auto& month = monthsList[i];
+            maxVal = max(maxVal, 1.25f * max(month.ticketRev, month.comboRev));
+            if (month.isRecord) peak = i;
+        }
         const float chartH = 145.f;
 
         // Các đường lưới ngang mờ
@@ -1591,8 +1600,7 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
         }
 
         // Các điểm nút tròn và nhãn trục X cỡ chữ lớn
-        const array<wstring, 4> mNames = {L"Tháng 09", L"Tháng 10", L"Tháng 11", L"Tháng 12"};
-        const array<wstring, 4> mRevs = {L"1.675M", L"2.915M", L"4.305M", L"2.947M"};
+        const size_t labelStep = max<size_t>(1, (monthsList.size() + 5) / 6);
 
         for (size_t i = 0; i < tPts.size(); ++i) {
             CircleShape ring1(6.5f); ring1.setPosition({tPts[i].x - 6.5f, tPts[i].y - 6.5f}); ring1.setFillColor(Color::White); target.draw(ring1);
@@ -1601,33 +1609,34 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
             CircleShape ring2(6.5f); ring2.setPosition({cPts[i].x - 6.5f, cPts[i].y - 6.5f}); ring2.setFillColor(Color::White); target.draw(ring2);
             CircleShape c2(4.8f); c2.setPosition({cPts[i].x - 4.8f, cPts[i].y - 4.8f}); c2.setFillColor(Color(245, 158, 11)); target.draw(c2);
 
-            Text ml(boldFont, mNames[i], 14);
+            if (i % labelStep) continue;
+            Text ml(boldFont, s2ws(monthsList[i].month), 14);
             ml.setFillColor(Color(30, 41, 59));
             FloatRect mb = ml.getLocalBounds();
             ml.setPosition({tPts[i].x - mb.size.x / 2.f - mb.position.x, chartB + 12.f});
             target.draw(ml);
 
-            Text mr(boldFont, mRevs[i], 14);
+            Text mr(boldFont, millions(monthsList[i].totalRev), 14);
             mr.setFillColor(Color(148, 163, 184));
             FloatRect mrb = mr.getLocalBounds();
             mr.setPosition({tPts[i].x - mrb.size.x / 2.f - mrb.position.x, chartB + 32.f});
             target.draw(mr);
         }
 
-        // Nhãn nổi "Đỉnh T11: 4.305.000 đ" phía trên điểm Tháng 11
-        if (tPts.size() > 2) {
-            Text peakTxt(boldFont, L"Đỉnh T11: 4.305.000 Đ", 14);
+        if (peak < tPts.size()) {
+            const auto& month = monthsList[peak];
+            Text peakTxt(boldFont, L"Đỉnh T" + s2ws(month.month.substr(0,2)) + L": " + s2ws(toCurrency(month.totalRev)), 14);
             peakTxt.setFillColor(Color::White);
             FloatRect ptb = peakTxt.getLocalBounds();
             Vector2f peakSize(ptb.size.x + 24.f, 28.f);
-            const float peakX = std::min(tPts[2].x - peakSize.x / 2.f, cPos.x + leftW - peakSize.x - 12.f);
-            Vector2f peakPos(std::round(peakX), std::round(tPts[2].y - 68.f));
+            const float peakX = clamp(tPts[peak].x - peakSize.x / 2.f, cPos.x + 12.f, cPos.x + leftW - peakSize.x - 12.f);
+            Vector2f peakPos(std::round(peakX), std::round(chartB - chartH / 1.25f - 62.f));
             RoundedRectRenderer::draw(target, peakPos, peakSize, 7.f, Color(23, 32, 51));
 
             ConvexShape ptr(3);
-            ptr.setPoint(0, {tPts[2].x - 5.f, peakPos.y + peakSize.y});
-            ptr.setPoint(1, {tPts[2].x + 5.f, peakPos.y + peakSize.y});
-            ptr.setPoint(2, {tPts[2].x, peakPos.y + peakSize.y + 5.f});
+            ptr.setPoint(0, {tPts[peak].x - 5.f, peakPos.y + peakSize.y});
+            ptr.setPoint(1, {tPts[peak].x + 5.f, peakPos.y + peakSize.y});
+            ptr.setPoint(2, {tPts[peak].x, peakPos.y + peakSize.y + 5.f});
             ptr.setFillColor(Color(23, 32, 51));
             target.draw(ptr);
 
@@ -1659,8 +1668,8 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
         float r = 56.f;  // Bán kính trong rộng rãi để chữ lọt đều vào trong
         const float PI = 3.14159265f;
 
-        float movieShare = 0.591f;
-        float sepGap = 0.025f;
+        float movieShare = totalRevenue ? static_cast<float>(movieRevenue) / totalRevenue : 0.f;
+        float sepGap = min(0.025f, min(movieShare, 1.f - movieShare));
 
         auto drawDonutSegment = [&](float startA, float endA, Color col) {
             int steps = max(16, static_cast<int>((endA - startA) * 30.f));
@@ -1680,12 +1689,12 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
         // Múi 1: Doanh thu vé phim (Xanh #0284C7)
         float a0 = -PI / 2.f + sepGap;
         float a1 = -PI / 2.f + 2.f * PI * movieShare - sepGap;
-        drawDonutSegment(a0, a1, Color(8, 125, 181));
+        if (totalRevenue && movieRevenue) drawDonutSegment(a0, a1, Color(8, 125, 181));
 
         // Múi 2: Doanh thu combo bắp nước (Cam #F59E0B)
         float a2 = -PI / 2.f + 2.f * PI * movieShare + sepGap;
         float a3 = 3.f * PI / 2.f - sepGap;
-        drawDonutSegment(a2, a3, Color(245, 158, 11));
+        if (totalRevenue && comboRevenue) drawDonutSegment(a2, a3, Color(245, 158, 11));
 
         CircleShape innerHole(r - 0.5f, 64);
         innerHole.setPosition({donutCenter.x - r + 0.5f, donutCenter.y - r + 0.5f});
@@ -1702,7 +1711,7 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
         });
         target.draw(dTitle);
 
-        Text dVal(boldFont, L"11.84 M", 16);
+        Text dVal(boldFont, millions(totalRevenue), 16);
         dVal.setFillColor(Color(23, 32, 51));
         FloatRect dvb = dVal.getLocalBounds();
         dVal.setPosition({
@@ -1716,7 +1725,7 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
 
         // Mục 1: Vé phim
         RoundedRectRenderer::draw(target, {legPos.x, legPos.y + 4.f}, {12.f, 12.f}, 3.f, Color(8, 125, 181));
-        Text l1Title(boldFont, L"Vé phim (59.1%)", 14);
+        Text l1Title(boldFont, L"Vé phim (" + moviePct + L")", 14);
         l1Title.setFillColor(Color(23, 32, 51));
         l1Title.setPosition({legPos.x + 20.f, legPos.y});
         target.draw(l1Title);
@@ -1729,7 +1738,7 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
         // Mục 2: Combo bắp nước
         float leg2Y = legPos.y + 58.f;
         RoundedRectRenderer::draw(target, {legPos.x, leg2Y + 4.f}, {12.f, 12.f}, 3.f, Color(245, 158, 11));
-        Text l2Title(boldFont, L"Combo bắp nước (40.9%)", 14);
+        Text l2Title(boldFont, L"Combo bắp nước (" + comboPct + L")", 14);
         l2Title.setFillColor(Color(23, 32, 51));
         l2Title.setPosition({legPos.x + 20.f, leg2Y});
         target.draw(l2Title);
@@ -1761,9 +1770,9 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
             target.draw(pv);
         };
 
-        drawStatPill(0, L"TB / VÉ", L"69.300 đ");
-        drawStatPill(1, L"TB / COMBO", L"54.400 đ");
-        drawStatPill(2, L"TỶ LỆ KÈM", L"88.1%");
+        drawStatPill(0, L"TB / VÉ", totalTickets ? s2ws(toCurrency(movieRevenue / totalTickets)) : L"—");
+        drawStatPill(1, L"TB / COMBO", totalCombos ? s2ws(toCurrency(comboRevenue / totalCombos)) : L"—");
+        drawStatPill(2, L"TỶ TRỌNG F&B", comboPct);
     }
 
     // =========================================================================
@@ -2058,23 +2067,8 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
         });
         target.draw(fTot);
 
-        // Pill tăng trưởng tổng kỳ (căn giữa trong [div3, div4])
-        Vector2f fGrSize(82.f, 26.f);
-        float fGrX = std::round(div3 + (div4 - div3 - fGrSize.x) / 2.f);
-        Vector2f fGrPos(fGrX, std::round(fCenterY - fGrSize.y / 2.f));
-        RoundedRectRenderer::draw(target, fGrPos, fGrSize, 12.f, Color(220, 252, 231));
-        drawTrendArrow({fGrPos.x + 14.f, fCenterY}, true, Color(21, 128, 61));
-        Text fGr(boldFont, L"+18.4%", 14.5f);
-        fGr.setFillColor(Color(21, 128, 61));
-        FloatRect fgrb = fGr.getLocalBounds();
-        fGr.setPosition({
-            std::round(fGrPos.x + 22.f - fgrb.position.x),
-            std::round(fGrPos.y + (fGrSize.y - fgrb.size.y) / 2.f - fgrb.position.y)
-        });
-        target.draw(fGr);
-
         // Đóng góp F&B trung bình (căn giữa trong [div4, div5])
-        Text fSh(boldFont, L"TB 40.9%", 14.5f);
+        Text fSh(boldFont, comboPct, 14);
         fSh.setFillColor(Color(23, 32, 51));
         FloatRect fshb = fSh.getLocalBounds();
         float fBarW = 44.f;
@@ -2090,7 +2084,7 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
 
         Vector2f fFbBarPos(std::round(fShStartX + fshb.size.x + 6.f), std::round(fCenterY - fBarH / 2.f));
         RoundedRectRenderer::draw(target, fFbBarPos, {fBarW, fBarH}, 3.f, Color(226, 232, 240));
-        RoundedRectRenderer::draw(target, fFbBarPos, {std::round(fBarW * 0.68f), fBarH}, 3.f, Color(245, 158, 11));
+        RoundedRectRenderer::draw(target, fFbBarPos, {std::round(totalRevenue ? fBarW * comboRevenue / totalRevenue : 0.f), fBarH}, 3.f, Color(245, 158, 11));
 
         // Nút đen "Xuất báo cáo" ở cột thao tác [div5, tblRight]
         Vector2f expBtnSize(110.f, 30.f);
@@ -2240,10 +2234,10 @@ void MovieRevenuePanel::drawTab3RevenueByMovie(RenderTarget& target) const {
             return res;
         };
 
-        wstring topTitle = toUpperW(moviesList.empty() ? L"TỬ CHIẾN TRÊN KHÔNG" : moviesList[0].title);
-        wstring topGenre = moviesList.empty() ? L"Hành động / Kịch tính" : moviesList[0].genre;
-        long long topRev = moviesList.empty() ? 3890000 : moviesList[0].revenue;
-        int topTicks = moviesList.empty() ? 31 : moviesList[0].tickets;
+        wstring topTitle = toUpperW(moviesList.empty() ? L"Chưa có dữ liệu" : moviesList[0].title);
+        wstring topGenre = moviesList.empty() ? L"Chưa có dữ liệu" : moviesList[0].genre;
+        long long topRev = moviesList.empty() ? 0 : moviesList[0].revenue;
+        int topTicks = moviesList.empty() ? 0 : moviesList[0].tickets;
 
         Text t1Title(boldFont, topTitle, 22);
         t1Title.setFillColor(Color(23, 32, 51));
@@ -2295,12 +2289,20 @@ void MovieRevenuePanel::drawTab3RevenueByMovie(RenderTarget& target) const {
 
         // 4 Categories
         struct CatItem { wstring name; float pct; Color col; };
-        const array<CatItem, 4> cats = {
-            CatItem{L"Hành động", 58.0f, Color(8, 125, 181)},
-            CatItem{L"Hoạt hình", 18.4f, Color(245, 158, 11)},
-            CatItem{L"Tâm lý", 13.6f, Color(225, 29, 72)},
-            CatItem{L"Lịch sử", 10.0f, Color(21, 128, 61)}
-        };
+        unordered_map<wstring, long long> totals;
+        for (const auto& movie : moviesList) {
+            auto genre = movie.genre.substr(0, movie.genre.find_first_of(L",/;"));
+            totals[genre.empty() ? L"Khác" : genre] += movie.revenue;
+        }
+        vector<pair<wstring,long long>> ranked(totals.begin(), totals.end());
+        sort(ranked.begin(), ranked.end(), [](const auto& a, const auto& b) { return a.second > b.second; });
+        const array<Color,4> colors = {Color(8,125,181), Color(245,158,11), Color(225,29,72), Color(21,128,61)};
+        vector<CatItem> cats;
+        for (const auto& [genre, amount] : ranked) {
+            float pct = movieRevenue ? 100.f * amount / movieRevenue : 0.f;
+            if (cats.size() < 4) cats.push_back({genre, pct, colors[cats.size()]});
+            else { cats.back().name = L"Khác"; cats.back().pct += pct; }
+        }
 
         float catTop = gPos.y + 62.f;
         float catStep = (gH - 80.f) / 4.f;
@@ -2363,22 +2365,16 @@ void MovieRevenuePanel::drawTab4RevenueByCombo(RenderTarget& target) const {
     const float chartRight = cPos.x + availableW - 68.f;
     const float chartBottom = cPos.y + 248.f;
     const float chartH = 166.f;
-    const float maxVal = 1000000.f;
-
-    const array<pair<float, wstring>, 4> yTicks = {{
-        {0.25f, L"250k"},
-        {0.50f, L"500k"},
-        {0.75f, L"750k"},
-        {1.00f, L"1.000k"}
-    }};
-    for (const auto& tk : yTicks) {
-        float gy = chartBottom - tk.first * chartH;
+    const float peakRevenue = combosList.empty() ? 0.f : static_cast<float>(combosList.front().revenue);
+    const float maxVal = max(1000000.f, ceil(peakRevenue / 1000000.f) * 1000000.f);
+    for (int tick = 1; tick <= 4; ++tick) {
+        float gy = chartBottom - tick * chartH / 4.f;
         RectangleShape gridLine(Vector2f(chartRight - chartLeft, 1.f));
         gridLine.setPosition({chartLeft, gy});
         gridLine.setFillColor(Color(241, 245, 249));
         target.draw(gridLine);
 
-        Text yLbl(font, tk.second, 14);
+        Text yLbl(font, to_wstring(static_cast<long long>(tick * maxVal / 4000.f)) + L"k", 14);
         yLbl.setFillColor(Color(148, 163, 184));
         yLbl.setPosition({chartRight + 10.f, gy - 7.f});
         target.draw(yLbl);
@@ -2434,24 +2430,27 @@ void MovieRevenuePanel::drawTab4RevenueByCombo(RenderTarget& target) const {
     c1T.setPosition({c1Pos.x + 28.f, c1Pos.y + 11.f});
     target.draw(c1T);
 
-    Text c1B(font, L"CB05: 1 CocaCola + 1 Bắp Phô Mai mang về 600.000 đ (6 lượt chọn phổ biến).", 15.5f);
+    const wstring lead = combosList.empty() ? L"Chưa có dữ liệu" :
+        s2ws(combosList.front().code) + L" • " + s2ws(toCurrency(combosList.front().revenue)) +
+        L" • " + to_wstring(combosList.front().quantity) + L" lượt mua";
+    Text c1B(font, lead, 15);
     c1B.setFillColor(Color(51, 65, 85));
     c1B.setPosition({c1Pos.x + 16.f, c1Pos.y + 34.f});
     target.draw(c1B);
 
-    // Callout 2: XU HƯỚNG VỊ GIÁC RẠP CHIẾU
+    // Callout 2: TỔNG SẢN LƯỢNG VÀ DOANH THU F&B
     Vector2f c2Pos(position.x + 20.f + callW + 14.f, callY);
     RoundedRectRenderer::draw(target, c2Pos, {callW, callH}, 8.f, Color(240, 249, 255), 1.f, Color(125, 211, 252));
     CircleShape c2Dot(3.5f);
     c2Dot.setFillColor(Color(8, 125, 181));
     c2Dot.setPosition({c2Pos.x + 16.f, c2Pos.y + 15.f});
     target.draw(c2Dot);
-    Text c2T(boldFont, L"XU HƯỚNG VỊ GIÁC RẠP CHIẾU", 14);
+    Text c2T(boldFont, L"TỔNG SẢN LƯỢNG VÀ DOANH THU F&B", 14);
     c2T.setFillColor(Color(8, 125, 181));
     c2T.setPosition({c2Pos.x + 28.f, c2Pos.y + 11.f});
     target.draw(c2T);
 
-    Text c2B(font, L"Hương vị Bắp Phô Mai chiếm áp đảo 62% tổng số bắp bán ra (CB03, CB05, CB07, CB09, CB10).", 15.5f);
+    Text c2B(font, to_wstring(totalCombos) + L" sản phẩm • " + s2ws(toCurrency(comboRevenue)), 15);
     c2B.setFillColor(Color(18, 59, 93));
     c2B.setPosition({c2Pos.x + 16.f, c2Pos.y + 34.f});
     target.draw(c2B);
@@ -2685,9 +2684,9 @@ void MovieRevenuePanel::drawReportModal(RenderTarget& target) const {
         target.draw(n);
     };
 
-    drawMiniKpi(0, L"TỔNG DOANH THU TOÀN RẠP", s2ws(toCurrency(totalRevenue)), L"+18.4% so với quý trước", Color(23, 32, 51));
-    drawMiniKpi(1, L"DOANH THU VÉ PHIM", s2ws(toCurrency(movieRevenue)), to_wstring(totalTickets) + L" vé đã xuất (59.1%)", Color(37, 99, 235));
-    drawMiniKpi(2, L"DOANH THU COMBO F&B", s2ws(toCurrency(comboRevenue)), to_wstring(totalCombos) + L" Combo & Nước (40.9%)", Color(217, 119, 6));
+    drawMiniKpi(0, L"TỔNG DOANH THU TOÀN RẠP", s2ws(toCurrency(totalRevenue)), L"Vé phim và combo", Color(23, 32, 51));
+    drawMiniKpi(1, L"DOANH THU VÉ PHIM", s2ws(toCurrency(movieRevenue)), to_wstring(totalTickets) + L" vé đã xuất", Color(37, 99, 235));
+    drawMiniKpi(2, L"DOANH THU COMBO F&B", s2ws(toCurrency(comboRevenue)), to_wstring(totalCombos) + L" Combo & Nước", Color(217, 119, 6));
 
     // 4. Bảng dữ liệu Top 5 Doanh thu Phim
     float tblY = mPos.y + 142.f;
@@ -2822,11 +2821,8 @@ void MovieRevenuePanel::drawMonthDetailModal(RenderTarget& target) const {
     sep1.setFillColor(Color(226, 232, 240));
     target.draw(sep1);
 
-    // Dữ liệu vé & combo ước tính theo từng tháng
-    const array<int, 4> monthTickets = {14, 25, 37, 25};
-    const array<int, 4> monthCombos  = {13, 21, 33, 22};
-    int tCount = (detailMonthIndex < 4) ? monthTickets[detailMonthIndex] : 0;
-    int cCount = (detailMonthIndex < 4) ? monthCombos[detailMonthIndex] : 0;
+    const int tCount = m.ticketCount;
+    const int cCount = m.comboCount;
     float ticketPct = 100.f - m.comboShare;
 
     stringstream ssTicket, ssCombo;
@@ -2857,7 +2853,7 @@ void MovieRevenuePanel::drawMonthDetailModal(RenderTarget& target) const {
     };
 
     drawDetailCard(0, 0, L"TỔNG DOANH THU THÁNG", s2ws(toCurrency(m.totalRev)), L"Tăng trưởng: " + m.growth, Color(23, 32, 51));
-    drawDetailCard(1, 0, L"SẢN LƯỢNG XUẤT BÁN", to_wstring(tCount) + L" vé  •  " + to_wstring(cCount) + L" combo", L"Tỷ lệ kèm F&B ổn định", Color(8, 125, 181));
+    drawDetailCard(1, 0, L"SẢN LƯỢNG XUẤT BÁN", to_wstring(tCount) + L" vé  •  " + to_wstring(cCount) + L" combo", m.displayMonth, Color(8, 125, 181));
     drawDetailCard(0, 1, L"DOANH THU VÉ PHIM", s2ws(toCurrency(m.ticketRev)), s2ws(ssTicket.str()), Color(8, 125, 181));
     drawDetailCard(1, 1, L"DOANH THU COMBO F&B", s2ws(toCurrency(m.comboRev)), s2ws(ssCombo.str()), Color(245, 158, 11));
 

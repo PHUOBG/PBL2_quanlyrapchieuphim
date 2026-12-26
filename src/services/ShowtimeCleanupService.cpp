@@ -54,6 +54,21 @@ void ShowtimeCleanupService::maintainShowtimes(const string& showtimesPath, int 
     const string roomsPath = FileUtils::resolveDataPath("data/rooms.txt");
     const string roomCachePath = FileUtils::resolveDataPath("data/room_schedule_cache.txt");
 
+    // A duplicated room key cannot be reconciled with existing ticket references.
+    // Do not overwrite schedules until each physical room has its own identifier.
+    {
+        ifstream input(roomsPath);
+        if (!input) return;
+        unordered_set<string> ids;
+        string line;
+        getline(input, line);
+        while (getline(input, line)) {
+            const string id = line.substr(0, line.find('|'));
+            if (!id.empty() && !ids.insert(id).second) return;
+        }
+        if (ids.empty()) return;
+    }
+
     // Cleanup expired movies first so they won't be considered for (re)generation.
     purgeExpiredMoviesFromFile(moviesPath);
 
@@ -693,7 +708,12 @@ vector<string> ShowtimeCleanupService::loadRooms(const string& roomsPath) {
         stringstream ss(line);
         string roomId;
         getline(ss, roomId, '|');
-        if (!roomId.empty()) {
+        string field;
+        for (int i = 0; i < 5; ++i) getline(ss, field, '|');
+        string status;
+        getline(ss, status, '|');
+        if (status == "maintenance") continue;
+        if (!roomId.empty() && find(rooms.begin(), rooms.end(), roomId) == rooms.end()) {
             rooms.push_back(roomId);
         }
     }

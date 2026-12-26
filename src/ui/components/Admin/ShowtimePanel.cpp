@@ -66,16 +66,6 @@ ShowtimePanel::ShowtimePanel(Font& fontRef, float w, float h)
       boldFont(FontManager::instance().bold()),
       width(w), height(h), position(280.f, 0.f)
 {
-    roomList = {
-        L"T\u1ea5t c\u1ea3 ph\u00f2ng",
-        L"Ph\u00f2ng Chi\u1ebfu 1",
-        L"Ph\u00f2ng Chi\u1ebfu 2",
-        L"Ph\u00f2ng Chi\u1ebfu 3",
-        L"Ph\u00f2ng Chi\u1ebfu 4",
-        L"Ph\u00f2ng Chi\u1ebfu 5",
-        L"Ph\u00f2ng Chi\u1ebfu 6"
-    };
-
     statusList = {
         L"T\u1ea5t c\u1ea3 tr\u1ea1ng th\u00e1i",
         L"\u0110ang m\u1edf b\u00e1n",
@@ -112,6 +102,8 @@ struct ShowtimeLookups {
     unordered_map<string, string> movieStart;      // movie_id -> dd/mm/yyyy
     unordered_map<string, string> movieEnd;        // movie_id -> dd/mm/yyyy
     unordered_map<string, wstring> roomNameById;
+    unordered_set<string> blockedRooms;
+    bool duplicateRoom = false;
     unordered_map<string, int> roomSeats;
     unordered_set<string> ticketedShowtimes;       // showtimes that already have tickets
 };
@@ -173,6 +165,7 @@ string ddmmyyyyToIso(const string& d) {
 
 void ShowtimePanel::loadShowtimesFromFile() {
     g_lookups = ShowtimeLookups();
+    roomList = {L"Tất cả phòng"};
 
     // movies.txt: id|title|age|country|lang|genres|duration|release|end|...
     {
@@ -209,12 +202,25 @@ void ShowtimePanel::loadShowtimesFromFile() {
             vector<string> col;
             { stringstream rss(rline); string tok; while (getline(rss, tok, '|')) col.push_back(tok); }
             if (col.size() < 5 || col[0].empty()) continue;
+            if (g_lookups.roomNameById.count(col[0])) {
+                g_lookups.duplicateRoom = true;
+                g_lookups.blockedRooms.insert(col[0]);
+                continue;
+            }
             g_lookups.roomNameById[col[0]] = s2ws(col[1]);
+            if (col.size() > 6 && col[6].rfind("maintenance", 0) == 0)
+                g_lookups.blockedRooms.insert(col[0]);
             int seats = 0;
             try { seats = stoi(col[4]); } catch (...) {}
             g_lookups.roomSeats[col[0]] = seats;
         }
     }
+
+    for (const auto& [id, name] : g_lookups.roomNameById)
+        if (!g_lookups.blockedRooms.count(id)) roomList.push_back(name);
+    sort(roomList.begin() + 1, roomList.end());
+    if (find(roomList.begin(), roomList.end(), selectedRoom) == roomList.end())
+        selectedRoom = roomList.front();
 
     // Tickets that reference a showtime
     {
@@ -304,6 +310,16 @@ void ShowtimePanel::applyFilter() {
 }
 
 void ShowtimePanel::autoScheduleShowtimes() {
+    loadShowtimesFromFile();
+    if (g_lookups.duplicateRoom || roomList.size() <= 1) {
+        applyFilter();
+        notificationMessage = g_lookups.duplicateRoom
+            ? "Trùng mã phòng. Chưa thay đổi lịch chiếu."
+            : "Không có phòng khả dụng để xếp lịch.";
+        notificationClock.restart();
+        notificationVisible = true;
+        return;
+    }
     // Delegates to the real scheduler: removes expired showtimes (keeping those that have tickets),
     // then generates new non-overlapping ones (movie duration + 15 min cleaning gap) inside each
     // movie's screening period. Existing bookings are never touched.
@@ -380,6 +396,10 @@ void ShowtimePanel::handleEvent(const Event& event, const RenderWindow& win) {
             for (const auto& kv : g_lookups.roomNameById) if (kv.second == popupRoomName) { rId = kv.first; break; }
             if (rId.empty()) { fail("Phòng chiếu không hợp lệ!"); return; }
 
+            if (g_lookups.blockedRooms.count(rId)) {
+                fail("Phòng đang bảo trì hoặc trùng mã. Hãy chọn phòng khác.");
+                return;
+            }
             const bool isEdit = editingIndex >= 0 && editingIndex < (int)filteredShowtimes.size();
             const string targetId = isEdit ? filteredShowtimes[editingIndex].id : "";
             const string showDate = isEdit ? filteredShowtimes[editingIndex].date : selectedDate;
@@ -456,7 +476,7 @@ void ShowtimePanel::handleEvent(const Event& event, const RenderWindow& win) {
         };
         if (const auto* mouseBtn = event.getIf<Event::MouseButtonPressed>()) {
             if (mouseBtn->button == Mouse::Button::Left) {
-                Vector2f mousePos = win.mapPixelToCoords(Mouse::getPosition(win));
+                Vector2f mousePos = win.mapPixelToCoords(mouseBtn->position);
 
                 FloatRect boxTitle({popX + 30.f, popY + 80.f}, {popW - 60.f, 36.f});
                 FloatRect boxTime({popX + 30.f, popY + 145.f}, {180.f, 36.f});
@@ -484,6 +504,7 @@ void ShowtimePanel::handleEvent(const Event& event, const RenderWindow& win) {
                     for (size_t i = 1; i < roomList.size(); ++i) {
                         if (roomList[i] == popupRoomName) { curR = (int)i; break; }
                     }
+                    if (roomList.size() <= 1) return;
                     int nextR = (curR % ((int)roomList.size() - 1)) + 1;
                     popupRoomName = roomList[nextR];
                     return;
@@ -577,7 +598,7 @@ void ShowtimePanel::handleEvent(const Event& event, const RenderWindow& win) {
     // 3. XỬ LÝ CLICK CHUỘT TRÊN MÀN HÌNH CHÍNH
     if (const auto* mouseBtn = event.getIf<Event::MouseButtonPressed>()) {
         if (mouseBtn->button == Mouse::Button::Left) {
-            Vector2f mousePos = win.mapPixelToCoords(Mouse::getPosition(win));
+            Vector2f mousePos = win.mapPixelToCoords(mouseBtn->position);
             float fCardY = position.y + 114.f;
 
             // Ưu tiên kiểm tra danh sách Dropdown đang mở trước khi kiểm tra bảng bên dưới
@@ -665,11 +686,18 @@ void ShowtimePanel::handleEvent(const Event& event, const RenderWindow& win) {
             }
 
             if (btnAdd.contains(mousePos)) {
+                if (roomList.size() <= 1) {
+                    notificationMessage = "Không có phòng khả dụng. Kiểm tra mã phòng và trạng thái bảo trì.";
+                    notificationVisible = true;
+                    notificationClock.restart();
+                    return;
+                }
                 showAddPopup = true;
                 editingIndex = -1;
                 popupActiveField = 0;
                 popupMovieTitle = L"";
-                popupRoomName = (selectedRoom != L"T\u1ea5t c\u1ea3 ph\u00f2ng") ? selectedRoom : L"Ph\u00f2ng Chi\u1ebfu 1";
+                popupRoomName = selectedRoom != roomList.front() ? selectedRoom :
+                    (roomList.size() > 1 ? roomList[1] : L"");
                 popupStartTime = "14:00";
                 popupPrice = "70000";
                 return;
@@ -740,16 +768,15 @@ void ShowtimePanel::handleEvent(const Event& event, const RenderWindow& win) {
             // Phân trang
             float pagY = position.y + 800.f;
             FloatRect btnPrev({position.x + width - 260.f, pagY}, {55.f, 32.f});
-            FloatRect btnP1({position.x + width - 195.f, pagY}, {32.f, 32.f});
-            FloatRect btnP2({position.x + width - 155.f, pagY}, {32.f, 32.f});
-            FloatRect btnP3({position.x + width - 115.f, pagY}, {32.f, 32.f});
             FloatRect btnNext({position.x + width - 75.f, pagY}, {55.f, 32.f});
 
             if (btnPrev.contains(mousePos) && currentPage > 1) { currentPage--; return; }
             if (btnNext.contains(mousePos) && currentPage < totalPages) { currentPage++; return; }
-            if (btnP1.contains(mousePos)) { currentPage = 1; return; }
-            if (btnP2.contains(mousePos) && totalPages >= 2) { currentPage = 2; return; }
-            if (btnP3.contains(mousePos) && totalPages >= 3) { currentPage = 3; return; }
+            const int first = max(1, min(currentPage - 1, totalPages - 2));
+            for (int i = 0; i < 3 && first + i <= totalPages; ++i) {
+                FloatRect pageButton({position.x + width - 195.f + i * 40.f, pagY}, {32.f, 32.f});
+                if (pageButton.contains(mousePos)) { currentPage = first + i; return; }
+            }
         }
     }
 }
@@ -1051,7 +1078,7 @@ void ShowtimePanel::render(RenderWindow& win) {
     // 6. PHÂN TRANG (Pagination)
     // ==========================================
     float pagY = position.y + 800.f;
-    wstring showInfo = L"Hi\u1ec3n th\u1ecb 1 \u2013 " + to_wstring(count) + L" tr\u00ean t\u1ed5ng s\u1ed1 " + to_wstring(filteredShowtimes.size()) + L" su\u1ea5t chi\u1ebfu";
+    wstring showInfo = L"Hi\u1ec3n th\u1ecb " + to_wstring(count > 0 ? startIdx + 1 : 0) + L" \u2013 " + to_wstring(startIdx + count) + L" tr\u00ean t\u1ed5ng s\u1ed1 " + to_wstring(filteredShowtimes.size()) + L" su\u1ea5t chi\u1ebfu";
     Text pageInfo(font, showInfo, UITheme::PageInfoSize); pageInfo.setFillColor(Color(100, 116, 139)); pageInfo.setPosition({position.x + 30.f, pagY + 5.f}); win.draw(pageInfo);
 
     // Nút Trước
@@ -1063,20 +1090,18 @@ void ShowtimePanel::render(RenderWindow& win) {
     }
     win.draw(prTxt);
 
-    // Nút 1
-    bool p1Active = (currentPage == 1);
-    drawRoundedCard(win, {position.x + width - 195.f, pagY}, {32.f, 32.f}, 6.f, p1Active ? Color(8, 125, 181) : Color::White, 1.f, Color(226, 232, 240));
-    Text p1Txt(boldFont, L"1", 14); p1Txt.setFillColor(p1Active ? Color::White : Color(51, 65, 85)); p1Txt.setPosition({position.x + width - 183.f, pagY + 6.f}); win.draw(p1Txt);
-
-    // Nút 2
-    bool p2Active = (currentPage == 2);
-    drawRoundedCard(win, {position.x + width - 155.f, pagY}, {32.f, 32.f}, 6.f, p2Active ? Color(8, 125, 181) : Color::White, 1.f, Color(226, 232, 240));
-    Text p2Txt(boldFont, L"2", 14); p2Txt.setFillColor(p2Active ? Color::White : Color(51, 65, 85)); p2Txt.setPosition({position.x + width - 143.f, pagY + 6.f}); win.draw(p2Txt);
-
-    // Nút 3
-    bool p3Active = (currentPage == 3);
-    drawRoundedCard(win, {position.x + width - 115.f, pagY}, {32.f, 32.f}, 6.f, p3Active ? Color(8, 125, 181) : Color::White, 1.f, Color(226, 232, 240));
-    Text p3Txt(boldFont, L"3", 14); p3Txt.setFillColor(p3Active ? Color::White : Color(51, 65, 85)); p3Txt.setPosition({position.x + width - 103.f, pagY + 6.f}); win.draw(p3Txt);
+    const int firstPage = max(1, min(currentPage - 1, totalPages - 2));
+    for (int i = 0; i < 3 && firstPage + i <= totalPages; ++i) {
+        const float pageX = position.x + width - 195.f + i * 40.f;
+        const bool selected = currentPage == firstPage + i;
+        drawRoundedCard(win, {pageX, pagY}, {32.f, 32.f}, 6.f,
+                        selected ? Color(8,125,181) : Color::White, 1.f, Color(226,232,240));
+        Text pageNumber(boldFont, to_wstring(firstPage + i), 14);
+        pageNumber.setFillColor(selected ? Color::White : UITheme::TextPrimary);
+        auto b = pageNumber.getLocalBounds();
+        pageNumber.setPosition({round(pageX + 16.f - b.size.x / 2.f - b.position.x), pagY + 6.f});
+        win.draw(pageNumber);
+    }
 
     // Nút Tiếp
     drawRoundedCard(win, {position.x + width - 75.f, pagY}, {55.f, 32.f}, 6.f, Color::White, 1.f, Color(226, 232, 240));

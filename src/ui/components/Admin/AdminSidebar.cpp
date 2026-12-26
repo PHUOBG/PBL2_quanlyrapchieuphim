@@ -107,7 +107,7 @@ void AdminSidebar::recalculateLayout() {
 void AdminSidebar::handleEvent(const Event& event, const RenderWindow& win) {
     if (const auto* mouseBtn = event.getIf<Event::MouseButtonPressed>()) {
         if (mouseBtn->button == Mouse::Button::Left) {
-            Vector2f mousePos = win.mapPixelToCoords(Mouse::getPosition(win));
+            Vector2f mousePos = win.mapPixelToCoords(mouseBtn->position);
 
             // Click nút thu gọn / mở rộng thanh điều hướng
             if (toggleBtnBounds.contains(mousePos)) {

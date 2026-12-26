@@ -10,6 +10,11 @@
 using namespace sf;
 using namespace std;
 
+static string loginUtf8(const wstring& text) {
+    const auto bytes = String(text).toUtf8();
+    return string(bytes.begin(), bytes.end());
+}
+
 LoginScreen::LoginScreen(const Font& fontRef, AuthService& authRef)
     : auth(authRef),
       font(fontRef),
@@ -17,6 +22,12 @@ LoginScreen::LoginScreen(const Font& fontRef, AuthService& authRef)
       statusColor(Color(220, 38, 38)),
       forgotMsgColor(Color(220, 38, 38))
 {
+    ifstream saved("remembered-email.txt");
+    string email;
+    if (getline(saved, email) && auth.emailExists(email)) {
+        emailInput = String::fromUtf8(email.begin(), email.end()).toWideString();
+        rememberMe = true;
+    }
     if (FileUtils::safeLoadFromFile(logoTexture, "assets/elements/cinexine_logo.png") ||
         FileUtils::safeLoadFromFile(logoTexture, "assets/elements/icon.png")) {
         logoTexture.setSmooth(true);
@@ -325,8 +336,8 @@ void LoginScreen::handleEvent(const Event& event, AppState& state, string& user,
                 }
             } 
             else if (code == Keyboard::Key::Enter) {
-                string uStr(emailInput.begin(), emailInput.end());
-                string pStr(passInput.begin(), passInput.end());
+                string uStr = loginUtf8(emailInput);
+                string pStr = loginUtf8(passInput);
                 
                 if (auth.login(uStr, pStr)) {
                     User* uObj = auth.getUser(uStr);
@@ -338,6 +349,7 @@ void LoginScreen::handleEvent(const Event& event, AppState& state, string& user,
                         loggedUser = uStr;
                         loginClock.restart();
                     } else {
+                        auth.logout();
                         statusColor = Color(220, 38, 38);
                         statusMessage = L"Tài khoản không có quyền Quản trị viên.";
                     }
@@ -468,8 +480,8 @@ bool LoginScreen::update(Vector2f mouse, bool mousePressed, string& currentUser,
         }
 
         if (btnHovered) {
-            string u(emailInput.begin(), emailInput.end());
-            string p(passInput.begin(), passInput.end());
+            string u = loginUtf8(emailInput);
+            string p = loginUtf8(passInput);
             if (auth.login(u, p)) {
                 User* uObj = auth.getUser(u);
                 if (uObj && uObj->getRole() == AppRole::Admin) {
@@ -479,6 +491,7 @@ bool LoginScreen::update(Vector2f mouse, bool mousePressed, string& currentUser,
                     loggedUser = u;
                     loginClock.restart();
                 } else {
+                    auth.logout();
                     statusColor = Color(220, 38, 38);
                     statusMessage = L"Tài khoản không có quyền Quản trị viên.";
                 }
@@ -529,12 +542,17 @@ bool LoginScreen::update(Vector2f mouse, bool mousePressed, string& currentUser,
     // Transition after login success
     if (loginSuccess && loginClock.getElapsedTime().asSeconds() >= 0.35f) {
         currentUserEmail = loggedUser;
-        User* userObj = auth.getUser(loggedUser);
-        if (userObj) {
-            currentUser = userObj->getUsername();
-            state = AppState::ADMIN_DASHBOARD;
-            loginSuccess = false;
+        User* userObj = auth.getCurrentUser();
+        loginSuccess = false;
+        if (!userObj || !auth.isAdmin() || auth.getCurrentUserEmail() != loggedUser)
+            return false;
+        if (rememberMe) FileUtils::writeAtomic("remembered-email.txt", loggedUser);
+        else {
+            std::error_code ec;
+            std::filesystem::remove("remembered-email.txt", ec);
         }
+        currentUser = userObj->getUsername();
+        state = AppState::ADMIN_DASHBOARD;
         return true; 
     }
 
@@ -909,7 +927,7 @@ void LoginScreen::draw(RenderWindow& window) {
         window.draw(c2);
     }
 
-    Text remText(font, L"Ghi nh\u1edb \u0111\u0103ng nh\u1eadp", 16);
+    Text remText(font, L"Ghi nhớ email", 16);
     remText.setFillColor(Color(71, 85, 105));
     remText.setPosition({formX + 28.f, cardY + 394.f});
     window.draw(remText);
@@ -1067,9 +1085,9 @@ void LoginScreen::draw(RenderWindow& window) {
 }
 
 void LoginScreen::submitForgot() {
-    string fEmail(forgotEmailInput.begin(), forgotEmailInput.end());
-    string fPhone(forgotPhoneInput.begin(), forgotPhoneInput.end());
-    string fPass(forgotPassInput.begin(), forgotPassInput.end());
+    string fEmail = loginUtf8(forgotEmailInput);
+    string fPhone = loginUtf8(forgotPhoneInput);
+    string fPass = loginUtf8(forgotPassInput);
     forgotMsgColor = Color(220, 38, 38);
     switch (auth.resetPassword(fEmail, fPhone, fPass)) {
         case AuthService::ResetResult::Ok:

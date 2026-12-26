@@ -27,6 +27,8 @@ struct MonthRevItem {
     std::wstring growth;
     float comboShare = 0.f;
     bool isRecord = false;
+    int ticketCount = 0;
+    int comboCount = 0;
 };
 
 struct ComboRevItem {

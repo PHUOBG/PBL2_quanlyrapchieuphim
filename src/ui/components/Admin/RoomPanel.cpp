@@ -255,7 +255,15 @@ void RoomPanel::loadRoomsFromFile() {
         r.rows = rw;
         r.cols = cl;
         r.seatMatrix = buildMatrix(rw, cl);
-
+        string layout, status;
+        getline(ss, layout, '|');
+        getline(ss, status, '|');
+        if (layout.size() == static_cast<size_t>(rw * cl) &&
+            layout.find_first_not_of("0123") == string::npos) {
+            for (int row = 0; row < rw; ++row)
+                for (int col = 0; col < cl; ++col)
+                    r.seatMatrix[row][col] = static_cast<SeatType>(layout[row * cl + col] - '0');
+        }
         // Preserve roomType if matching an existing default entry
         r.roomType = L"Digital 2D Dolby 7.1";
         for (const auto& existing : rooms) {
@@ -273,12 +281,13 @@ void RoomPanel::loadRoomsFromFile() {
         } else {
             r.status = L"Tr\u1ed1ng (Ch\u01b0a c\u00f3 su\u1ea5t chi\u1ebfu)";
         }
-
+        if (status == "maintenance") r.status = L"Đang bảo trì kỹ thuật";
         loaded.push_back(std::move(r));
     }
 
     if (!loaded.empty()) {
         rooms = std::move(loaded);
+        selectedRoomIndex = clamp(selectedRoomIndex, 0, (int)rooms.size() - 1);
     }
 }
 
@@ -288,9 +297,14 @@ bool RoomPanel::saveRoomsToFile() {
         for (char& ch : s) if (ch == '|' || ch == '\n' || ch == '\r') ch = ' ';
         return s;
     };
-    string out = "room_id|room_name|seat_rows|seat_cols|total_seats\n";
+    string out = "room_id|room_name|seat_rows|seat_cols|total_seats|layout|status\n";
     for (const auto& r : rooms) {
-        out += sanitize(r.id) + "|" + sanitize(ws2s(r.name)) + "|" + to_string(r.rows) + "|" + to_string(r.cols) + "|" + to_string(r.rows * r.cols) + "\n";
+        string layout;
+        for (const auto& row : r.seatMatrix)
+            for (SeatType seat : row) layout += static_cast<char>('0' + static_cast<int>(seat));
+        out += sanitize(r.id) + "|" + sanitize(ws2s(r.name)) + "|" + to_string(r.rows) + "|" +
+               to_string(r.cols) + "|" + to_string(r.rows * r.cols) + "|" + layout + "|" +
+               (r.status == L"Đang bảo trì kỹ thuật" ? "maintenance" : "available") + "\n";
     }
     return FileUtils::writeAtomic(filePath, out);
 }
@@ -364,12 +378,37 @@ void RoomPanel::drawSeat(RenderWindow& win, float x, float y, float w, float h, 
 
 void RoomPanel::performDeleteRoom() {
     if (rooms.size() > 1 && selectedRoomIndex >= 0 && selectedRoomIndex < (int)rooms.size()) {
+        const string id = rooms[selectedRoomIndex].id;
+        ifstream schedules(FileUtils::resolveDataPath("data/showtimes.txt"));
+        string line;
+        bool blocked = !schedules;
+        while (getline(schedules, line)) {
+            istringstream row(line);
+            string field;
+            getline(row, field, '|');
+            getline(row, field, '|');
+            if (getline(row, field, '|') && field == id) { blocked = true; break; }
+        }
+        if (blocked) {
+            notificationMessage = "Không thể xóa phòng có lịch chiếu hoặc chưa kiểm tra được lịch.";
+            notificationClock.restart();
+            notificationVisible = true;
+            return;
+        }
+        const auto backup = rooms;
         rooms.erase(rooms.begin() + selectedRoomIndex);
+        if (!saveRoomsToFile()) {
+            rooms = backup;
+            notificationMessage = "Không thể lưu thay đổi phòng.";
+            notificationClock.restart();
+            notificationVisible = true;
+            return;
+        }
         if (selectedRoomIndex >= (int)rooms.size()) selectedRoomIndex = (int)rooms.size() - 1;
         inputRoomName = rooms[selectedRoomIndex].name;
         inputRows = to_string(rooms[selectedRoomIndex].rows);
         inputCols = to_string(rooms[selectedRoomIndex].cols);
-        saveRoomsToFile();
+        inputStatus = rooms[selectedRoomIndex].status;
         notificationMessage = "Đã xóa phòng chiếu thành công!";
         notificationClock.restart();
         notificationVisible = true;
@@ -387,7 +426,7 @@ void RoomPanel::handleEvent(const Event& event, const RenderWindow& win) {
 
     if (const auto* mouseBtn = event.getIf<Event::MouseButtonPressed>()) {
         if (mouseBtn->button == Mouse::Button::Left) {
-            Vector2f mousePos = win.mapPixelToCoords(Mouse::getPosition(win));
+            Vector2f mousePos = win.mapPixelToCoords(mouseBtn->position);
 
             // Header Buttons
             FloatRect btnRefresh({position.x + width - 470.f, position.y + 38.f}, {110.f, 38.f});
@@ -400,6 +439,7 @@ void RoomPanel::handleEvent(const Event& event, const RenderWindow& win) {
                     inputRoomName = rooms[selectedRoomIndex].name;
                     inputRows = to_string(rooms[selectedRoomIndex].rows);
                     inputCols = to_string(rooms[selectedRoomIndex].cols);
+                    inputStatus = rooms[selectedRoomIndex].status;
                 }
                 activeInputBox = -1;
                 zoomFactor = 1.0f;
@@ -410,9 +450,16 @@ void RoomPanel::handleEvent(const Event& event, const RenderWindow& win) {
             }
 
             if (btnAdd.contains(mousePos)) {
-                int nextId = (int)rooms.size() + 1;
+                int nextId = 1;
+                for (const auto& room : rooms) {
+                    if (room.id.rfind("PHONG_", 0) != 0) continue;
+                    try { nextId = max(nextId, stoi(room.id.substr(6)) + 1); }
+                    catch (const exception&) { continue; }
+                }
                 RoomData nr;
-                nr.id = "PHONG_00" + to_string(nextId);
+                ostringstream id;
+                id << "PHONG_" << setfill('0') << setw(3) << nextId;
+                nr.id = id.str();
                 nr.name = L"Ph\u00f2ng " + to_wstring(nextId);
                 nr.roomType = L"Standard 2D Dolby 7.1";
                 nr.status = L"B\u00ecnh th\u01b0\u1eddng (\u0110ang \u0111\u00f3n kh\u00e1ch)";
@@ -420,11 +467,18 @@ void RoomPanel::handleEvent(const Event& event, const RenderWindow& win) {
                 nr.cols = 6;
                 nr.seatMatrix.assign(6, vector<SeatType>(6, SeatType::STANDARD));
                 rooms.push_back(nr);
+                if (!saveRoomsToFile()) {
+                    rooms.pop_back();
+                    notificationMessage = "Không thể lưu phòng mới.";
+                    notificationClock.restart();
+                    notificationVisible = true;
+                    return;
+                }
                 selectedRoomIndex = (int)rooms.size() - 1;
                 inputRoomName = nr.name;
                 inputRows = "6";
                 inputCols = "6";
-                saveRoomsToFile();
+                inputStatus = nr.status;
                 notificationMessage = "Đã thêm phòng chiếu mới!";
                 notificationClock.restart();
                 notificationVisible = true;
@@ -612,6 +666,14 @@ void RoomPanel::handleEvent(const Event& event, const RenderWindow& win) {
                         notificationVisible = true;
                         return;
                     }
+                    if (any_of(rooms.begin(), rooms.end(), [&](const RoomData& other) {
+                        return &other != &r && (other.name == inputRoomName || other.id == r.id);
+                    })) {
+                        notificationMessage = "Tên hoặc mã phòng bị trùng. Vui lòng kiểm tra dữ liệu phòng.";
+                        notificationClock.restart();
+                        notificationVisible = true;
+                        return;
+                    }
                     r.name = inputRoomName;
                     if (!inputStatus.empty()) r.status = inputStatus;
                     if (nr != r.rows || nc != r.cols) {
@@ -632,6 +694,7 @@ void RoomPanel::handleEvent(const Event& event, const RenderWindow& win) {
             }
 
             if (btnCancel.contains(mousePos)) {
+                loadRoomsFromFile();
                 if (selectedRoomIndex >= 0 && selectedRoomIndex < (int)rooms.size()) {
                     inputRoomName = rooms[selectedRoomIndex].name;
                     inputRows = to_string(rooms[selectedRoomIndex].rows);

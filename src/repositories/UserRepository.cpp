@@ -61,7 +61,7 @@ UserRepository::UserRepository(const string& filepath)
     namespace fs = filesystem;
     if (!fs::exists(filePath)) {
         ofstream file(filePath);
-        file << "email|passwordHash|fullName|birthDate|phone|registeredAt|role\n";
+        file << "email|passwordHash|fullName|birthDate|phone|registeredAt|role|status|department|location\n";
         file.close();
     }
     loadFromFile();
@@ -90,7 +90,10 @@ User UserRepository::parseLine(const string& line) const {
     getline(ss, registeredAtStr, '|');
     getline(ss, roleStr, '|');
     // Legacy compatibility: old files may include a trailing "status" column.
-    // We ignore it because account locking has been removed.
+    string status, department, location;
+    getline(ss, status, '|');
+    getline(ss, department, '|');
+    getline(ss, location, '|');
     
     time_t registeredAt = 0;
     try {
@@ -101,7 +104,11 @@ User UserRepository::parseLine(const string& line) const {
     
     AppRole role = User::parseRole(roleStr);
     
-    return User(email, passwordHash, fullName, birthDate, phone, registeredAt, role);
+    User user(email, passwordHash, fullName, birthDate, phone, registeredAt, role);
+    user.setDepartment(department);
+    user.setLocation(location);
+    user.setLegacyStatus(status);
+    return user;
 }
 
 string UserRepository::serializeLine(const User& user) const {
@@ -117,6 +124,9 @@ string UserRepository::serializeLine(const User& user) const {
        << clean(user.getPhone()) << "|"
        << user.getRegisteredAt() << "|"
        << user.getRoleString();
+    if (!user.getLegacyStatus().empty() || !user.getDepartment().empty() || !user.getLocation().empty())
+        ss << "|" << clean(user.getLegacyStatus()) << "|" << clean(user.getDepartment())
+           << "|" << clean(user.getLocation());
     return ss.str();
 }
 
@@ -148,7 +158,7 @@ void UserRepository::loadFromFile() {
 }
 
 bool UserRepository::saveToFile() {
-    string out = "email|passwordHash|fullName|birthDate|phone|registeredAt|role\n";
+    string out = "email|passwordHash|fullName|birthDate|phone|registeredAt|role|status|department|location\n";
     vector<User> allUsers = getAllUsers();
     for (const auto& user : allUsers) {
         out += serializeLine(user) + "\n";
@@ -173,7 +183,10 @@ bool UserRepository::addUser(const User& user) {
     }
     
     users.insert(key, user);
-    saveToFile();
+    if (!saveToFile()) {
+        users.remove(key);
+        return false;
+    }
     return true;
 }
 
@@ -185,9 +198,11 @@ bool UserRepository::updateUser(const User& user) {
     }
     
     // Update existing user (email remains the same - PRIMARY KEY)
+    User before = *users.get(key);
     users.insert(key, user);
-    saveToFile();
-    return true;
+    if (saveToFile()) return true;
+    users.insert(key, before);
+    return false;
 }
 
 bool UserRepository::deleteUser(const string& email) {
@@ -197,9 +212,11 @@ bool UserRepository::deleteUser(const string& email) {
         return false;
     }
     
+    User before = *users.get(key);
     users.remove(key);
-    saveToFile();
-    return true;
+    if (saveToFile()) return true;
+    users.insert(key, before);
+    return false;
 }
 
 vector<User> UserRepository::getAllUsers() const {

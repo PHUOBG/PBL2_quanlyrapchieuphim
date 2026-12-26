@@ -69,7 +69,12 @@ vector<string> ShowtimeGenerator::loadRooms(const string& roomsPath) {
         stringstream ss(line);
         string roomId;
         getline(ss, roomId, '|');
-        if (!roomId.empty()) {
+        string field;
+        for (int i = 0; i < 5; ++i) getline(ss, field, '|');
+        string status;
+        getline(ss, status, '|');
+        if (status == "maintenance") continue;
+        if (!roomId.empty() && find(rooms.begin(), rooms.end(), roomId) == rooms.end()) {
             rooms.push_back(roomId);
         }
     }

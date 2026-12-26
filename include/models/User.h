@@ -14,6 +14,9 @@ private:
     string phone;
     time_t registeredAt;
     AppRole role;
+    string department;
+    string location;
+    string legacyStatus;
 public:
     User();
     User(const string& email, 
@@ -32,6 +35,12 @@ public:
     time_t getRegisteredAt() const;
     AppRole getRole() const;
     string getUsername() const;
+    const string& getDepartment() const { return department; }
+    const string& getLocation() const { return location; }
+    const string& getLegacyStatus() const { return legacyStatus; }
+    void setDepartment(const string& value) { department = value; }
+    void setLocation(const string& value) { location = value; }
+    void setLegacyStatus(const string& value) { legacyStatus = value; }
 
     void setPasswordHash(const string&);
     void setFullName(const string&);

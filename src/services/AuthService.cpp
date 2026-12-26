@@ -144,8 +144,9 @@ bool AuthService::changeUserRole(const string& email, AppRole newRole) {
         return false;
     }
     
-    user->setRole(newRole);
-    return repository->updateUser(*user);
+    User updated = *user;
+    updated.setRole(newRole);
+    return repository->updateUser(updated);
 }
 
 UserRepository* AuthService::getRepository() {

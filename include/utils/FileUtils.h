@@ -4,6 +4,8 @@
 #include <fstream>
 #include <sstream>
 #include <array>
+#include <thread>
+#include <chrono>
 #include <filesystem>
 #include "utils/StringUtils.h"
 
@@ -166,20 +168,15 @@ public:
             }
         }
         std::error_code ec;
-        fs::rename(tmp, path, ec);
-        if (ec) {
-            // Windows: rename over existing may fail -> fall back to remove + rename
-            std::error_code ec2;
-            fs::remove(path, ec2);
-            ec.clear();
+        // Never delete the previous file if replacement fails (e.g. a sharing violation).
+        for (int attempt = 0; attempt < 5; ++attempt) {
             fs::rename(tmp, path, ec);
-            if (ec) {
-                std::error_code ignore;
-                fs::remove(tmp, ignore);
-                return false;
-            }
+            if (!ec) return true;
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
         }
-        return true;
+        std::error_code ignore;
+        fs::remove(tmp, ignore);
+        return false;
     }
 
     static bool writeLines(const string& path, const vector<string>& lines, const string& header = "") {
