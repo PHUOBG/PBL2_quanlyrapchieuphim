@@ -136,6 +136,5 @@ private:
     optional<Sprite> logoSprite;
 
     void recalculateLayout();
-    void drawLogoutIcon(RenderTarget& target, Vector2f pos, Color col);
     void drawSidebarToggleIcon(RenderWindow& window, Vector2f center, bool pointRight, Color col);
 };

@@ -162,35 +162,6 @@ void AdminSidebar::update(const RenderWindow& win) {
     }
 }
 
-void AdminSidebar::drawLogoutIcon(RenderTarget& target, Vector2f pos, Color col) {
-    RectangleShape stem({8.f, 2.f});
-    stem.setFillColor(col);
-    stem.setPosition({pos.x + 2.f, pos.y + 5.f});
-    target.draw(stem);
-
-    ConvexShape tip(3);
-    tip.setPoint(0, {pos.x + 10.f, pos.y + 1.f});
-    tip.setPoint(1, {pos.x + 14.f, pos.y + 6.f});
-    tip.setPoint(2, {pos.x + 10.f, pos.y + 11.f});
-    tip.setFillColor(col);
-    target.draw(tip);
-
-    RectangleShape frameTop({7.f, 2.f});
-    frameTop.setFillColor(col);
-    frameTop.setPosition({pos.x + 4.f, pos.y});
-    target.draw(frameTop);
-
-    RectangleShape frameLeft({2.f, 12.f});
-    frameLeft.setFillColor(col);
-    frameLeft.setPosition({pos.x + 4.f, pos.y});
-    target.draw(frameLeft);
-
-    RectangleShape frameBtm({7.f, 2.f});
-    frameBtm.setFillColor(col);
-    frameBtm.setPosition({pos.x + 4.f, pos.y + 10.f});
-    target.draw(frameBtm);
-}
-
 void AdminSidebar::drawSidebarToggleIcon(RenderWindow& window, Vector2f center, bool pointRight, Color col) {
     // Khung bo góc nhỏ đại diện cho cửa sổ + thanh điều hướng (giống hình mẫu 2)
     const Vector2f boxSize(13.f, 11.f);
@@ -393,13 +364,11 @@ void AdminSidebar::render(RenderWindow& window) {
 
     RoundedRectRenderer::draw(window, logoutBounds.position, logoutBounds.size, 8.f, logBg, 1.f, logBorder);
 
-    drawLogoutIcon(window, {logoutBounds.position.x + 16.f, logoutBounds.position.y + (logoutBounds.size.y - 12.f) / 2.f}, Color::White);
-
     Text logText(boldFont, L"\u0110\u0103ng xu\u1ea5t h\u1ec7 th\u1ed1ng", 18);
     logText.setFillColor(Color::White);
     FloatRect logTb = logText.getLocalBounds();
     logText.setPosition({
-        std::round(logoutBounds.position.x + 40.f - logTb.position.x),
+        std::round(logoutBounds.position.x + (logoutBounds.size.x - logTb.size.x) / 2.f - logTb.position.x),
         std::round(logoutBounds.position.y + (logoutBounds.size.y - logTb.size.y) / 2.f - logTb.position.y)
     });
     window.draw(logText);

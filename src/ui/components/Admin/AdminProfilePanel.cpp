@@ -443,21 +443,16 @@ void AdminProfilePanel::drawPersonalInfoCard(RenderTarget& target) const {
     // Card Background
     RoundedRectRenderer::draw(target, {cardX, cardY}, {cardW, cardH}, 12.f, Color::White, 1.f, Color(226, 232, 240));
 
-    // Header Icon (vector ID Card icon)
-    Vector2f icPos(cardX + 24.f, cardY + 20.f);
-    RoundedRectRenderer::draw(target, icPos, {34.f, 34.f}, 8.f, Color(224, 242, 254));
-    UITheme::drawIdCardIcon(target, {icPos.x + 17.f, icPos.y + 17.f}, Color(8, 125, 181));
-
     // Title
     Text title(boldFont, L"THÔNG TIN CÁ NHÂN", 16.f);
     title.setFillColor(Color(23, 32, 51));
-    title.setPosition({cardX + 68.f, cardY + 16.f});
+    title.setPosition({cardX + 24.f, cardY + 16.f});
     target.draw(title);
 
     // Subtitle
     Text sub(font, L"Cập nhật hồ sơ và các thông tin liên lạc hành chính", 16.f);
     sub.setFillColor(Color(100, 116, 139));
-    sub.setPosition({cardX + 68.f, cardY + 38.f});
+    sub.setPosition({cardX + 24.f, cardY + 38.f});
     target.draw(sub);
 
     // ID Pill on the right
@@ -565,21 +560,16 @@ void AdminProfilePanel::drawPasswordCard(RenderTarget& target) const {
     // Card Background
     RoundedRectRenderer::draw(target, {cardX, cardY}, {cardW, cardH}, 12.f, Color::White, 1.f, Color(226, 232, 240));
 
-    // Header Icon (vector Key icon)
-    Vector2f icPos(cardX + 24.f, cardY + 20.f);
-    RoundedRectRenderer::draw(target, icPos, {34.f, 34.f}, 8.f, Color(254, 243, 199));
-    UITheme::drawKeyIcon(target, {icPos.x + 17.f, icPos.y + 17.f}, Color(217, 119, 6));
-
     // Title
     Text title(boldFont, L"ĐỔI MẬT KHẨU", 16.f);
     title.setFillColor(Color(23, 32, 51));
-    title.setPosition({cardX + 68.f, cardY + 16.f});
+    title.setPosition({cardX + 24.f, cardY + 16.f});
     target.draw(title);
 
     // Subtitle
     Text sub(font, L"Nên đổi mật khẩu định kỳ 90 ngày để đảm bảo an toàn", 16.f);
     sub.setFillColor(Color(100, 116, 139));
-    sub.setPosition({cardX + 68.f, cardY + 38.f});
+    sub.setPosition({cardX + 24.f, cardY + 38.f});
     target.draw(sub);
 
     // Security Level on Right

@@ -730,10 +730,10 @@ void ShowtimePanel::handleEvent(const Event& event, const RenderWindow& win) {
                 float tblX = position.x + 30.f;
                 float tblW = width - 60.f;
                 float div5 = tblX + tblW * 0.87f;
-                float actX = div5 + ((tblX + tblW - div5) - 78.f) / 2.f;
+                float actX = div5 + ((tblX + tblW - div5) - 86.f) / 2.f;
 
-                FloatRect btnEdit({actX, rY + 8.f}, {36.f, 26.f});
-                FloatRect btnDel({actX + 42.f, rY + 8.f}, {36.f, 26.f});
+                FloatRect btnEdit({actX, rY + 9.f}, {40.f, 28.f});
+                FloatRect btnDel({actX + 46.f, rY + 9.f}, {40.f, 28.f});
 
                 if (btnEdit.contains(mousePos)) {
                     int realIdx = startIdx + r;
@@ -982,20 +982,25 @@ void ShowtimePanel::render(RenderWindow& win) {
         win.draw(hDiv);
     }
 
+    auto tableText = [](const Font& face, const wstring& value) {
+        Text text(face, value, 14);
+        text.setScale({1.1f, 1.1f});
+        return text;
+    };
     auto centerColText = [&](Text& txt, float colStart, float colEnd, float y) {
-        FloatRect b = txt.getLocalBounds();
+        FloatRect b = txt.getGlobalBounds();
         txt.setPosition({std::round(colStart + ((colEnd - colStart) - b.size.x) / 2.f - b.position.x), y});
         win.draw(txt);
     };
 
-    Text h1(boldFont, L"GI\u1edc CHI\u1ebeU", 14); h1.setFillColor(Color::White); centerColText(h1, tableX, div1, tableY + 14.f);
-    Text h2(boldFont, L"PH\u00d2NG", 14); h2.setFillColor(Color::White); centerColText(h2, div1, div2, tableY + 14.f);
-    Text h3(boldFont, L"PHIM", 14); h3.setFillColor(Color::White); centerColText(h3, div2, div3, tableY + 14.f);
-    Text h4(boldFont, L"GI\u00c1 V\u00c9", 14); h4.setFillColor(Color::White); centerColText(h4, div3, div4, tableY + 14.f);
-    Text h5(boldFont, L"T\u1ef6 L\u1ec6 L\u1ea4P \u0110\u1ea6Y", 14); h5.setFillColor(Color::White); centerColText(h5, div4, div5, tableY + 14.f);
+    auto h1 = tableText(boldFont, L"GI\u1edc CHI\u1ebeU"); h1.setFillColor(Color::White); centerColText(h1, tableX, div1, tableY + 13.f);
+    auto h2 = tableText(boldFont, L"PH\u00d2NG"); h2.setFillColor(Color::White); centerColText(h2, div1, div2, tableY + 13.f);
+    auto h3 = tableText(boldFont, L"PHIM"); h3.setFillColor(Color::White); centerColText(h3, div2, div3, tableY + 13.f);
+    auto h4 = tableText(boldFont, L"GI\u00c1 V\u00c9"); h4.setFillColor(Color::White); centerColText(h4, div3, div4, tableY + 13.f);
+    auto h5 = tableText(boldFont, L"T\u1ef6 L\u1ec6 L\u1ea4P \u0110\u1ea6Y"); h5.setFillColor(Color::White); centerColText(h5, div4, div5, tableY + 13.f);
 
-    Text h6(boldFont, L"THAO T\u00c1C", 14); h6.setFillColor(Color::White);
-    centerColText(h6, div5, tableRight, tableY + 14.f);
+    auto h6 = tableText(boldFont, L"THAO T\u00c1C"); h6.setFillColor(Color::White);
+    centerColText(h6, div5, tableRight, tableY + 13.f);
 
     // Các dòng dữ liệu
     int startIdx = (currentPage - 1) * pageSize;
@@ -1017,24 +1022,26 @@ void ShowtimePanel::render(RenderWindow& win) {
         }
 
         // 1. Giờ chiếu (căn giữa trong cột [tableX, div1])
-        Text timeTxt(boldFont, s2ws(itm.startTime + " \u2013 " + itm.endTime), 14);
+        auto timeTxt = tableText(boldFont, s2ws(itm.startTime + " \u2013 " + itm.endTime));
         timeTxt.setFillColor(Color(23, 32, 51));
-        FloatRect tb = timeTxt.getLocalBounds();
-        float dotGap = 7.f;
-        float dotDiameter = 7.f;
-        float groupW = dotDiameter + dotGap + tb.size.x;
-        float groupStartX = std::round(tableX + ((div1 - tableX) - groupW) / 2.f);
-        CircleShape dotBlue(3.5f); dotBlue.setFillColor(Color(8, 125, 181)); dotBlue.setPosition({groupStartX, rY + 20.f}); win.draw(dotBlue);
-        timeTxt.setPosition({groupStartX + dotDiameter + dotGap - tb.position.x, rY + 14.f}); win.draw(timeTxt);
+        centerColText(timeTxt, tableX, div1, rY + 13.f);
 
         // 2. Phòng (căn giữa trong cột [div1, div2])
-        Text roomTxt(font, itm.roomName, 14); roomTxt.setFillColor(Color(51, 65, 85)); centerColText(roomTxt, div1, div2, rY + 14.f);
+        auto roomTxt = tableText(font, itm.roomName); roomTxt.setFillColor(Color(51, 65, 85)); centerColText(roomTxt, div1, div2, rY + 13.f);
 
         // 3. Phim
-        Text movieTxt(boldFont, itm.movieTitle, 14); movieTxt.setFillColor(Color(23, 32, 51)); movieTxt.setPosition({div2 + 24.f, rY + 14.f}); win.draw(movieTxt);
+        auto movieTxt = tableText(boldFont, itm.movieTitle); movieTxt.setFillColor(Color(23, 32, 51));
+        const float movieWidth = div3 - div2 - 32.f;
+        auto name = itm.movieTitle;
+        while (!name.empty() && movieTxt.getGlobalBounds().size.x > movieWidth) {
+            name.pop_back();
+            movieTxt.setString(name + L"…");
+        }
+        movieTxt.setPosition({div2 + 16.f, rY + 13.f});
+        win.draw(movieTxt);
 
         // 4. Giá vé (căn giữa trong cột [div3, div4])
-        Text priceTxt(boldFont, s2ws(formatPriceStr(itm.price)), 14); priceTxt.setFillColor(Color(23, 32, 51)); centerColText(priceTxt, div3, div4, rY + 14.f);
+        auto priceTxt = tableText(boldFont, s2ws(formatPriceStr(itm.price))); priceTxt.setFillColor(Color(23, 32, 51)); centerColText(priceTxt, div3, div4, rY + 13.f);
 
         // 5. Tỷ lệ lấp đầy
         int pct = (int)((itm.bookedSeats * 100.f) / itm.totalSeats + 0.5f);
@@ -1047,11 +1054,11 @@ void ShowtimePanel::render(RenderWindow& win) {
 
         float barX = div4 + 24.f;
         float barW = (div5 - div4) - 48.f;
-        Text seatTxt(font, seatInfo, 14); seatTxt.setFillColor(barCol); seatTxt.setPosition({barX, rY + 9.f}); win.draw(seatTxt);
+        auto seatTxt = tableText(font, seatInfo); seatTxt.setFillColor(barCol); seatTxt.setPosition({barX, rY + 7.f}); win.draw(seatTxt);
 
-        Text pctTxt(boldFont, to_wstring(pct) + L"%", 14); pctTxt.setFillColor(barCol);
-        FloatRect ptb = pctTxt.getLocalBounds();
-        pctTxt.setPosition({barX + barW - ptb.size.x - ptb.position.x, rY + 9.f});
+        auto pctTxt = tableText(boldFont, to_wstring(pct) + L"%"); pctTxt.setFillColor(barCol);
+        FloatRect ptb = pctTxt.getGlobalBounds();
+        pctTxt.setPosition({barX + barW - ptb.size.x - ptb.position.x, rY + 7.f});
         win.draw(pctTxt);
 
         // Progress bar
@@ -1060,18 +1067,16 @@ void ShowtimePanel::render(RenderWindow& win) {
         drawRoundedCard(win, {barX, rY + 29.f}, {fillW, 4.5f}, 2.25f, barCol);
 
         // 6. Thao tác: Sửa, Xóa (căn giữa trong [div5, tableRight])
-        float actX = div5 + ((tableRight - div5) - 78.f) / 2.f;
-        drawRoundedCard(win, {actX, rY + 9.f}, {36.f, 26.f}, 4.f, Color(241, 245, 249), 1.f, Color(203, 213, 225));
-        Text btnEditTxt(boldFont, L"S\u1eeda", 14);
+        float actX = div5 + ((tableRight - div5) - 86.f) / 2.f;
+        drawRoundedCard(win, {actX, rY + 9.f}, {40.f, 28.f}, 4.f, Color(241, 245, 249), 1.f, Color(203, 213, 225));
+        auto btnEditTxt = tableText(boldFont, L"S\u1eeda");
         btnEditTxt.setFillColor(Color(8, 125, 181));
-        btnEditTxt.setPosition({std::floor(actX + 7.f), std::floor(rY + 13.f)});
-        win.draw(btnEditTxt);
+        centerColText(btnEditTxt, actX + 0.f, actX + 40.f, rY + 12.f);
 
-        drawRoundedCard(win, {actX + 42.f, rY + 9.f}, {36.f, 26.f}, 4.f, Color(254, 242, 242), 1.f, Color(254, 202, 202));
-        Text btnDelTxt(boldFont, L"X\u00f3a", 14);
+        drawRoundedCard(win, {actX + 46.f, rY + 9.f}, {40.f, 28.f}, 4.f, Color(254, 242, 242), 1.f, Color(254, 202, 202));
+        auto btnDelTxt = tableText(boldFont, L"X\u00f3a");
         btnDelTxt.setFillColor(Color(220, 38, 38));
-        btnDelTxt.setPosition({std::floor(actX + 49.f), std::floor(rY + 13.f)});
-        win.draw(btnDelTxt);
+        centerColText(btnDelTxt, actX + 46.f, actX + 86.f, rY + 12.f);
     }
 
     // ==========================================
