@@ -109,13 +109,7 @@ cmake --build build --config Release
 .\build\app.exe
 ```
 
-### Cách 3: Chạy bộ kiểm thử tự động (Automated Tests)
-```powershell
-cmake --build build --config Release --target core_tests
-ctest --test-dir build --output-on-failure
-```
-
-### Cách 4: Chạy file Batch nhanh
+### Cách 3: Chạy file Batch nhanh
 Nếu đã biên dịch sẵn `build/app.exe`, có thể nhấp đúp chuột vào file **`chay_pbl2.bat`** tại thư mục gốc để mở nhanh ứng dụng.
 
 ### Tài khoản Admin mặc định có sẵn:

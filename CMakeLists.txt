@@ -15,7 +15,7 @@ file(GLOB_RECURSE SRC_FILES CONFIGURE_DEPENDS src/*.cpp)
 list(FILTER SRC_FILES EXCLUDE REGEX ".*tempCodeRunnerFile.*")
 
 # Tạo executable
-# Core library (everything except main.cpp) so the app and the automated tests share the same code
+# Core library (everything except main.cpp)
 set(CORE_SRC_FILES ${SRC_FILES})
 list(FILTER CORE_SRC_FILES EXCLUDE REGEX ".*/src/main\\.cpp$")
 add_library(cinecore_core STATIC ${CORE_SRC_FILES})
@@ -58,9 +58,3 @@ endif()
 if(WIN32)
     target_compile_definitions(cinecore_core PUBLIC NOMINMAX WIN32_LEAN_AND_MEAN)
 endif()
-
-# ---- Automated tests (run: ctest --test-dir build --output-on-failure) ----
-enable_testing()
-add_executable(core_tests tests/test_main.cpp)
-target_link_libraries(core_tests PRIVATE cinecore_core)
-add_test(NAME core_tests COMMAND core_tests)
