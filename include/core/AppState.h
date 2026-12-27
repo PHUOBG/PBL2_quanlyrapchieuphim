@@ -1,12 +1,9 @@
 ﻿#pragma once
 
 enum class AppState {
-    HOME,
     LOGIN,
     REGISTER,
     FORGOT_PASSWORD,
-    MOVIE_DETAILS,
-    ACCOUNT,
     
     ADMIN_DASHBOARD,        // Thống kê tổng quan
     ADMIN_MOVIES,           // Quản lý phim

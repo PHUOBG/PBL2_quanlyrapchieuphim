@@ -20,16 +20,6 @@ struct UserVoucher {
     int quantity = 1;      // số lượng còn lại
 };
 
-struct VoucherDisplay {
-    std::string code;
-    std::string description;
-    double value = 0.0;
-    int type = 0;
-    int status = 0;
-    std::string expiry;
-    int quantity = 1;
-};
-
 class VoucherManager {
 public:
     VoucherManager(const std::string& defPath = "../data/voucher_defs.txt",
@@ -37,8 +27,6 @@ public:
 
     void loadData();
     void giveVoucher(const std::string& email, const std::string& code, int daysToExpire, int quantity = 1);
-    std::vector<VoucherDisplay> getVouchersByUser(const std::string& email);
-    double applyVoucher(const std::string& email, const std::string& code, double totalBill, bool consume = true);
     void cleanupExpiredVouchers();
 
     // Public để VoucherListView có thể truy cập thông tin definition

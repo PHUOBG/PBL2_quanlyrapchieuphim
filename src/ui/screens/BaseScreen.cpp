@@ -10,7 +10,6 @@ BaseScreen::BaseScreen(Font& f)
 	:   font(f),
 		background_sprite(background_tex),
 		searchBar_sprite(searchBar_tex),
-		accountButton(f, L"Thông tin cá nhân", 18, {0.f, 0.f}),
 		logoutButton(f, L"Đăng xuất", 18, {0.f, 0.f})
 {
 	FileUtils::safeLoadFromFile(background_tex, "assets/elements/background.png");
@@ -25,13 +24,12 @@ BaseScreen::BaseScreen(Font& f)
 	searchBar_sprite.setPosition({700.f, 50.f});
 
 	// Setup dropdown box
-	dropdownBox.setSize({250.f, 100.f});
+	dropdownBox.setSize({250.f, 60.f});
 	dropdownBox.setFillColor(Color(40, 40, 40, 240));
 	dropdownBox.setOutlineColor(Color(100, 100, 100));
 	dropdownBox.setOutlineThickness(1.f);
 
 	// Setup dropdown buttons (styled)
-	accountButton.setOutlineThickness(0.f);
 	logoutButton.setOutlineThickness(0.f);
 
 	// Initialize global search bar
@@ -52,7 +50,6 @@ void BaseScreen::update(Vector2f mousePos, bool mousePressed, AppState& state) {
 		int movieIdx;
 		if (globalSearchBar->hasSelectedMovie(movieIdx)) {
 			selectedMovieIndexFromSearch = movieIdx;
-			state = AppState::MOVIE_DETAILS;
 			return;
 		}
 
@@ -74,16 +71,10 @@ void BaseScreen::update(Vector2f mousePos, bool mousePressed, AppState& state) {
 	// Xử lý dropdown menu nếu user đã đăng nhập
 	if (isUserLoggedIn() && showDropdown) {
 		updateDropdownPosition();
-		accountButton.update(mousePos);
 		logoutButton.update(mousePos);
 
 		if (mousePressed) {
-			if (accountButton.isClicked(mousePos, mousePressed)) {
-				state = AppState::ACCOUNT;
-				showDropdown = false;
-				return;
-			}
-			else if (logoutButton.isClicked(mousePos, mousePressed)) {
+			if (logoutButton.isClicked(mousePos, mousePressed)) {
 				handleLogout();
 				return;
 			}
@@ -100,9 +91,6 @@ void BaseScreen::update(Vector2f mousePos, bool mousePressed, AppState& state) {
 		// Handle button clicks
 		if (buttons[i].isClicked(mousePos, mousePressed)) {
 			switch (i) {
-				case 0:  // "CiNeXíNè" logo - go to HOME
-					state = AppState::HOME;
-					break;
 				case 1:  // "Đăng nhập | Đăng ký" hoặc "Xin chào, ..."
 					if (isUserLoggedIn()) {
 						// Toggle dropdown menu
@@ -139,7 +127,6 @@ void BaseScreen::drawOverlay(RenderWindow& window) {
 	// Draw dropdown menu first (below search bar)
 	if (isUserLoggedIn() && showDropdown) {
 		window.draw(dropdownBox);
-		accountButton.draw(window);
 		logoutButton.draw(window);
 	}
 
@@ -240,6 +227,5 @@ void BaseScreen::updateDropdownPosition() {
 	float dropdownY = loginButtonBounds.position.y + loginButtonBounds.size.y + 10.f;
 
 	dropdownBox.setPosition({dropdownX, dropdownY});
-	accountButton.setPosition({dropdownX + 15.f, dropdownY + 15.f});
-	logoutButton.setPosition({dropdownX + 15.f, dropdownY + 55.f});
+	logoutButton.setPosition({dropdownX + 15.f, dropdownY + 15.f});
 }

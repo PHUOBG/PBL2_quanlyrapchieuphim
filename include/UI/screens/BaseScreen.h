@@ -35,7 +35,6 @@ class BaseScreen {
         // Dropdown menu components
         bool showDropdown = false;
         RectangleShape dropdownBox;
-        TextButton accountButton;
         TextButton logoutButton;
     public:
         BaseScreen(Font& f);

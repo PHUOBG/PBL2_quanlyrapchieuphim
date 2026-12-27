@@ -12,7 +12,7 @@ static sf::ContextSettings makeWindowSettings() {
 }
 
 App::App()
-    : window(VideoMode({1728, 972}), L"PBL2 - HỆ THỐNG ĐẶT VÉ XEM PHIM KẾT HỢP THỐNG KÊ PHÂN TÍCH DOANH THU", Style::Titlebar | Style::Close, State::Windowed, makeWindowSettings()),
+    : window(VideoMode({1728, 972}), L"PBL2 - XÂY DỰNG HỆ THỐNG QUẢN LÝ RẠP CHIẾU PHIM KẾT HỢP THỐNG KÊ DOANH THU", Style::Titlebar | Style::Close, State::Windowed, makeWindowSettings()),
       state(AppState::LOGIN),
       previousState(AppState::LOGIN)
 {

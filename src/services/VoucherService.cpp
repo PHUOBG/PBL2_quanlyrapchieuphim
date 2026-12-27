@@ -35,17 +35,6 @@ void VoucherService::initialize() {
 
 // ===== Compatibility APIs (Customer UI) =====
 
-vector<VoucherDisplay> VoucherService::getVouchersByUser(const string& email) {
-    voucherManager.loadData();
-    return voucherManager.getVouchersByUser(email);
-}
-
-double VoucherService::applyVoucher(const string& email, const string& voucherCode,
-                                   int subtotal, bool commit) {
-    voucherManager.loadData();
-    return voucherManager.applyVoucher(email, voucherCode, static_cast<double>(subtotal), commit);
-}
-
 const VoucherDef* VoucherService::getDefinition(const string& code) const {
     auto it = voucherManager.voucherLookup.find(code);
     if (it == voucherManager.voucherLookup.end()) return nullptr;

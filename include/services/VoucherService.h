@@ -23,9 +23,6 @@ public:
     ~VoucherService() override;
     void initialize();
 
-    vector<VoucherDisplay> getVouchersByUser(const string& email);
-    double applyVoucher(const string& email, const string& voucherCode,
-                        int subtotal, bool commit = false);
     const VoucherDef* getDefinition(const string& code) const;
 
     vector<VoucherDef> getAllDefinitions() const;

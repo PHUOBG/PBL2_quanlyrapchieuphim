@@ -5,9 +5,9 @@ Hệ thống được thiết kế theo mô hình kiến trúc phân tầng chu�
 
 1. **Presentation Layer (`include/ui/` & `src/ui/`):**
    - Quản lý giao diện đồ họa xây dựng trên thư viện SFML 3.
-   - Các màn hình (`screens/`), các bảng chức năng (`panels/admin/`, `panels/customer/`), và các thành phần trực quan (`components/`).
+   - Các màn hình (`screens/`), các bảng chức năng quản trị (`components/Admin/`), và các thành phần trực quan (`components/`).
 2. **Business Logic Layer (`include/services/` & `src/services/`):**
-   - Xử lý nghiệp vụ chính: Đặt vé, xác thực tài khoản, quản lý voucher, tìm kiếm phim, tính toán doanh thu.
+   - Xử lý nghiệp vụ chính: Xác thực tài khoản, quản lý voucher, tìm kiếm phim, tính toán doanh thu.
 3. **Data Access Layer (`include/repositories/` & `src/repositories/`):**
    - Đóng gói logic đọc/ghi và đồng bộ dữ liệu với hệ thống file text (`data/`).
 4. **Data Structures Layer (`include/data_structures/` & `src/data_structures/`):**
