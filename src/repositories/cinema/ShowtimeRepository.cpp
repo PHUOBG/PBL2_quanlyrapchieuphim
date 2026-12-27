@@ -1,4 +1,4 @@
-#include "repositories/booking/ShowtimeRepository.h"
+#include "repositories/cinema/ShowtimeRepository.h"
 
 #include <fstream>
 #include <sstream>

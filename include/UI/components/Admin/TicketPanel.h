@@ -3,7 +3,7 @@
 #include <string>
 #include <vector>
 #include <memory>
-#include "repositories/booking/TicketRepository.h"
+#include "repositories/cinema/TicketRepository.h"
 #include "repositories/admin/AdminTicketRepository.h"
 #include "data-structures/HashTable.h"
 #include "UI/components/Admin/DeleteConfirmModal.h"

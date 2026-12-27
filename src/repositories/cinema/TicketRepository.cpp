@@ -1,5 +1,5 @@
-#include "repositories/booking/TicketRepository.h"
-#include "repositories/booking/ShowtimeSeatRepository.h"
+#include "repositories/cinema/TicketRepository.h"
+#include "repositories/cinema/ShowtimeSeatRepository.h"
 #include "utils/FileUtils.h"
 
 #include <fstream>

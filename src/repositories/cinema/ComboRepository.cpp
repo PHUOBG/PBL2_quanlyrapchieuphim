@@ -1,4 +1,4 @@
-#include "repositories/booking/ComboRepository.h"
+#include "repositories/cinema/ComboRepository.h"
 
 #include <fstream>
 #include <sstream>

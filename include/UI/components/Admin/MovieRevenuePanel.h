@@ -7,7 +7,7 @@
 #include <unordered_map>
 #include "data-structures/DLL.h"
 #include "data-structures/BTree.h"
-#include "repositories/booking/TicketRepository.h"
+#include "repositories/cinema/TicketRepository.h"
 #include "exporters/RevenueReportExporter.h"
 
 enum class RevenueTab {

@@ -6,7 +6,7 @@
 #include <memory>
 #include <unordered_map>
 #include "repositories/UserRepository.h"
-#include "repositories/booking/TicketRepository.h"
+#include "repositories/cinema/TicketRepository.h"
 #include "exporters/CustomerReportExporter.h"
 #include "UI/components/Admin/DeleteConfirmModal.h"
 

@@ -1,4 +1,4 @@
 #pragma once
-#include "repositories/booking/TicketRepository.h"
-// Ticket struct is defined in repositories/booking/TicketRepository.h
+#include "repositories/cinema/TicketRepository.h"
+// Ticket struct is defined in repositories/cinema/TicketRepository.h
 

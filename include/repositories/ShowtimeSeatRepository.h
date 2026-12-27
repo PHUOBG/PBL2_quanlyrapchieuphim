@@ -1,3 +1,3 @@
 #pragma once
-#include "repositories/booking/ShowtimeSeatRepository.h"
+#include "repositories/cinema/ShowtimeSeatRepository.h"
 

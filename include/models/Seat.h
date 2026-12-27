@@ -1,5 +1,5 @@
 #pragma once
-#include "repositories/booking/ShowtimeSeatRepository.h"
+#include "repositories/cinema/ShowtimeSeatRepository.h"
 
 struct Seat {
     std::string seatId;

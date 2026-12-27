@@ -6,7 +6,7 @@
 #include "utils/FileUtils.h"
 #include "services/ShowtimeCleanupService.h"
 #include "repositories/admin/AdminTicketRepository.h"
-#include "repositories/booking/ShowtimeSeatRepository.h"
+#include "repositories/cinema/ShowtimeSeatRepository.h"
 #include <unordered_map>
 #include <unordered_set>
 #include <ctime>

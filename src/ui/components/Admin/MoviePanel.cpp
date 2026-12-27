@@ -3,7 +3,7 @@
 #include "UI/components/Admin/UITheme.h"
 #include "utils/FileUtils.h"
 #include "repositories/admin/AdminTicketRepository.h"
-#include "repositories/booking/ShowtimeSeatRepository.h"
+#include "repositories/cinema/ShowtimeSeatRepository.h"
 #include <algorithm>
 #include <cwctype>
 #include <fstream>

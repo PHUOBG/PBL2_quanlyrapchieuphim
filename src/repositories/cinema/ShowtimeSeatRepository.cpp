@@ -1,4 +1,4 @@
-﻿#include "repositories/booking/ShowtimeSeatRepository.h"
+﻿#include "repositories/cinema/ShowtimeSeatRepository.h"
 #include "utils/FileUtils.h"
 
 #include <algorithm>

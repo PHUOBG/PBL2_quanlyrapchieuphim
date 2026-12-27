@@ -2,7 +2,7 @@
 
 #include <string>
 #include "data-structures/DLL.h"
-#include "repositories/booking/TicketRepository.h"
+#include "repositories/cinema/TicketRepository.h"
 
 /**
  * @brief AdminTicketRepository provides ticket management operations for Admin panels.

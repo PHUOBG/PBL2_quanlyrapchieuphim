@@ -7,7 +7,7 @@
 #include <memory>
 #include "data-structures/DLL.h"
 #include "data-structures/BTree.h"
-#include "repositories/booking/TicketRepository.h"
+#include "repositories/cinema/TicketRepository.h"
 #include "exporters/OverviewReportExporter.h"
 
 struct MonthlyRevenuePoint {

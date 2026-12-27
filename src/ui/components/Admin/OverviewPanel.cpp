@@ -2,8 +2,8 @@
 #include "UI/components/Admin/FontManager.h"
 #include "UI/components/Admin/RoundedRectRenderer.h"
 #include "UI/components/Admin/UITheme.h"
-#include "repositories/booking/ComboRepository.h"
-#include "repositories/booking/ShowtimeRepository.h"
+#include "repositories/cinema/ComboRepository.h"
+#include "repositories/cinema/ShowtimeRepository.h"
 #include "repositories/UserRepository.h"
 #include "utils/FileUtils.h"
 
