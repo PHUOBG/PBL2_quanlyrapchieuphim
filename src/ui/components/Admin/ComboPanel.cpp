@@ -932,15 +932,15 @@ void ComboPanel::render(RenderWindow& win) {
         subTxt.setPosition({comboTextX, rY + 35.f});
         win.draw(subTxt);
 
-        // 4. Phân loại (Badge pill căn giữa trong [div2, div3], đồng bộ màu xanh giống Tiêu chuẩn)
-        const Color catBg = Color(224, 242, 254);
-        const Color catFg = Color(8, 125, 181);
+        // 4. Phân loại (Badge viền mỏng màu trắng đồng bộ với Mã combo)
+        const Color catBg = Color(248, 250, 252);
+        const Color catFg = Color(51, 65, 85);
 
         float catPillX = div2 + ((div3 - div2) - 102.f) / 2.f;
-        drawRoundedCard(win, {catPillX, rY + 24.f}, {102.f, 28.f}, 14.f, catBg, 1.f, Color(186, 230, 253));
+        drawRoundedCard(win, {catPillX, rY + 25.f}, {102.f, 26.f}, 4.f, catBg, 1.f, Color(226, 232, 240));
         Text catTxt(boldFont, itm.category, 14); catTxt.setFillColor(catFg);
         FloatRect ctb = catTxt.getLocalBounds();
-        catTxt.setPosition({std::round(catPillX + (102.f - ctb.size.x) / 2.f - ctb.position.x), std::round(rY + 24.f + (28.f - ctb.size.y) / 2.f - ctb.position.y)});
+        catTxt.setPosition({std::round(catPillX + (102.f - ctb.size.x) / 2.f - ctb.position.x), std::round(rY + 25.f + (26.f - ctb.size.y) / 2.f - ctb.position.y)});
         win.draw(catTxt);
 
         // 5. Giá bán niêm yết (căn giữa trong [div3, div4])

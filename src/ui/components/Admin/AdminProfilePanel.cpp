@@ -409,12 +409,12 @@ void AdminProfilePanel::drawHeaderBanner(RenderTarget& target) const {
     meta.setPosition({textX, cardY + 66.f});
     target.draw(meta);
 
-    // Danger Button: XÓA VĨNH VIỄN TÀI KHOẢN
+    // Danger Button: Xóa vĩnh viễn tài khoản
     Vector2f delPos(cardX + cardW - 254.f, cardY + 40.f);
     Color delBg = deleteHovered ? Color(185, 28, 28) : Color(220, 38, 38);
     RoundedRectRenderer::draw(target, delPos, {230.f, 42.f}, 8.f, delBg);
 
-    Text delTxt(boldFont, L"XÓA VĨNH VIỄN TÀI KHOẢN", 14.5f);
+    Text delTxt(boldFont, L"Xóa vĩnh viễn tài khoản", UITheme::ButtonTextSize);
     delTxt.setFillColor(Color::White);
     FloatRect db = delTxt.getLocalBounds();
 
@@ -422,14 +422,14 @@ void AdminProfilePanel::drawHeaderBanner(RenderTarget& target) const {
     const float gap = 8.f;
     float contentW = iconW + gap + db.size.x;
     float startX = std::round(delPos.x + (230.f - contentW) / 2.f);
-    float centerY = delPos.y + 20.f;
+    float centerY = delPos.y + 21.f;
 
     // Vector trash icon
     RectangleShape trHandle({4.f, 1.5f}); trHandle.setFillColor(Color::White); trHandle.setPosition({startX + 3.f, std::round(centerY - 8.f)}); target.draw(trHandle);
     RectangleShape trLid({10.f, 1.5f}); trLid.setFillColor(Color::White); trLid.setPosition({startX, std::round(centerY - 6.f)}); target.draw(trLid);
     RoundedRectRenderer::draw(target, {startX + 1.f, std::round(centerY - 3.5f)}, {8.f, 9.f}, 1.5f, Color::Transparent, 1.4f, Color::White);
 
-    delTxt.setPosition({startX + iconW + gap - db.position.x, std::round(centerY - db.size.y / 2.f - db.position.y - 2.5f)});
+    delTxt.setPosition({std::round(startX + iconW + gap - db.position.x), std::round(delPos.y + (42.f - db.size.y) / 2.f - db.position.y)});
     target.draw(delTxt);
 }
 
@@ -521,29 +521,34 @@ void AdminProfilePanel::drawPersonalInfoCard(RenderTarget& target) const {
     // Audit Log Notice Box
     Vector2f notPos(cardX + 24.f, cardY + 308.f);
     RoundedRectRenderer::draw(target, notPos, {cardW - 48.f, 62.f}, 8.f, Color(248, 250, 252), 1.f, Color(226, 232, 240));
-    CircleShape infoBg(8.5f, 16);
+    const float infoR = 9.f;
+    const float infoCx = std::round(notPos.x + 14.f + infoR);
+    const float infoCy = std::round(notPos.y + 31.f);
+    CircleShape infoBg(infoR, 24);
     infoBg.setFillColor(Color(8, 125, 181));
-    infoBg.setPosition({notPos.x + 14.f, notPos.y + 22.f});
+    infoBg.setPosition({infoCx - infoR, infoCy - infoR});
     target.draw(infoBg);
-    Text notIc(boldFont, L"i", 14);
-    notIc.setFillColor(Color::White);
-    FloatRect icb = notIc.getLocalBounds();
-    notIc.setPosition({
-        std::round(notPos.x + 14.f + 8.5f - icb.size.x / 2.f - icb.position.x),
-        std::round(notPos.y + 22.f + 8.5f - icb.size.y / 2.f - icb.position.y)
-    });
-    target.draw(notIc);
+
+    // Chữ "i" vẽ vector căn giữa tuyệt đối trong hình tròn
+    RectangleShape iDot({2.f, 2.f});
+    iDot.setFillColor(Color::White);
+    iDot.setPosition({infoCx - 1.f, infoCy - 5.f});
+    target.draw(iDot);
+    RectangleShape iStem({2.f, 6.f});
+    iStem.setFillColor(Color::White);
+    iStem.setPosition({infoCx - 1.f, infoCy - 1.f});
+    target.draw(iStem);
 
     Text notTxt(font, L"Mọi thay đổi thông tin cá nhân sẽ được lưu vào Nhật ký kiểm toán hệ thống\ntheo tiêu chuẩn ISO 27001.", 16.f);
     notTxt.setFillColor(Color(71, 85, 105));
     notTxt.setPosition({notPos.x + 40.f, notPos.y + 11.f});
     target.draw(notTxt);
 
-    // Save Button: LƯU THÔNG TIN
+    // Save Button: Lưu thông tin
     Vector2f savePos(cardX + 24.f, cardY + 386.f);
     Color saveBg = saveInfoHovered ? Color(18, 59, 93) : Color(8, 125, 181);
     RoundedRectRenderer::draw(target, savePos, {185.f, 44.f}, 8.f, saveBg);
-    Text saveTxt(boldFont, L"LƯU THÔNG TIN", 15.5f);
+    Text saveTxt(boldFont, L"Lưu thông tin", UITheme::ButtonTextSize);
     saveTxt.setFillColor(Color::White);
     FloatRect sb = saveTxt.getLocalBounds();
     saveTxt.setPosition({std::round(savePos.x + (185.f - sb.size.x) / 2.f - sb.position.x), std::round(savePos.y + (44.f - sb.size.y) / 2.f - sb.position.y)});
@@ -722,11 +727,11 @@ void AdminProfilePanel::drawPasswordCard(RenderTarget& target) const {
     drawRuleItem(cardX + 24.f, ruleY + 52.f, L"Ít nhất 1 ký tự đặc biệt", hasSpecial);
     drawRuleItem(cardX + 24.f + passW / 2.f, ruleY + 52.f, L"Khác 3 mật khẩu cũ", diffFromOld);
 
-    // Change Password Button: ĐỔI MẬT KHẨU
+    // Change Password Button: Đổi mật khẩu
     Vector2f chgPos(cardX + 24.f, cardY + 434.f);
     Color chgBg = changePassHovered ? Color(18, 59, 93) : Color(8, 125, 181);
     RoundedRectRenderer::draw(target, chgPos, {185.f, 44.f}, 8.f, chgBg);
-    Text chgTxt(boldFont, L"ĐỔI MẬT KHẨU", 15.5f);
+    Text chgTxt(boldFont, L"Đổi mật khẩu", UITheme::ButtonTextSize);
     chgTxt.setFillColor(Color::White);
     FloatRect cb = chgTxt.getLocalBounds();
     chgTxt.setPosition({std::round(chgPos.x + (185.f - cb.size.x) / 2.f - cb.position.x), std::round(chgPos.y + (44.f - cb.size.y) / 2.f - cb.position.y)});
@@ -747,7 +752,7 @@ void AdminProfilePanel::drawDeleteModal(RenderTarget& target) const {
     RoundedRectRenderer::draw(target, dPos, {dW, dH}, 10.f, Color::White, 1.f, Color(226, 232, 240));
 
     Text title(boldFont);
-    title.setString(L"XÁC NHẬN XÓA TÀI KHOẢN ADMIN");
+    title.setString(L"Xác nhận xóa tài khoản Admin");
     title.setCharacterSize(18);
     title.setFillColor(Color(220, 38, 38));
     title.setPosition({dPos.x + 24.f, dPos.y + 20.f});

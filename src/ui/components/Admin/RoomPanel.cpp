@@ -937,18 +937,14 @@ void RoomPanel::render(RenderWindow& win) {
     Text nameInputTxt(boldFont, inputRoomName + ((activeInputBox == 0) ? L"|" : L""), 14); nameInputTxt.setFillColor(Color(23, 32, 51)); nameInputTxt.setPosition({position.x + 62.f, cardY + 163.f}); win.draw(nameInputTxt);
 
     // Helper vẽ Stepper [ - |  N  | + ] (rộng 70% cột, căn giữa)
-    auto drawStepper = [&](float topY, Color dotColor, const wstring& title, const wstring& rangeHint,
+    auto drawStepper = [&](float topY, const wstring& title, const wstring& rangeHint,
                            const string& valStr) {
         float fullColW = leftCardW - 40.f;
         float fullColX = position.x + 50.f;
-        CircleShape dot(4.f);
-        dot.setFillColor(dotColor);
-        dot.setPosition({fullColX, topY + 5.f});
-        win.draw(dot);
 
         Text sLbl(boldFont, title, 14);
         sLbl.setFillColor(Color(23, 32, 51));
-        sLbl.setPosition({fullColX + 14.f, topY});
+        sLbl.setPosition({fullColX, topY});
         win.draw(sLbl);
 
         Text sHint(font, rangeHint, 12);
@@ -991,8 +987,8 @@ void RoomPanel::render(RenderWindow& win) {
     };
 
     // 3. Số lượng hàng ghế (A - J) & Số lượng cột ghế (1 - 10)
-    drawStepper(cardY + 206.f, Color(8, 125, 181), L"S\u1ed1 l\u01b0\u1ee3ng h\u00e0ng gh\u1ebf", L"", inputRows);
-    drawStepper(cardY + 288.f, Color(99, 102, 241), L"S\u1ed1 l\u01b0\u1ee3ng c\u1ed9t gh\u1ebf", L"", inputCols);
+    drawStepper(cardY + 206.f, L"S\u1ed1 l\u01b0\u1ee3ng h\u00e0ng gh\u1ebf", L"", inputRows);
+    drawStepper(cardY + 288.f, L"S\u1ed1 l\u01b0\u1ee3ng c\u1ed9t gh\u1ebf", L"", inputCols);
 
     // 4. Trạng thái phòng chiếu
     Text lbl5(boldFont, L"Tr\u1ea1ng th\u00e1i ph\u00f2ng chi\u1ebfu:", 14); lbl5.setFillColor(Color(51, 65, 85)); lbl5.setPosition({position.x + 50.f, cardY + 372.f}); win.draw(lbl5);
@@ -1027,20 +1023,17 @@ void RoomPanel::render(RenderWindow& win) {
     stTotal.setPosition({statRightX - stTotal.getLocalBounds().size.x, statCardY + 14.f}); win.draw(stTotal);
 
     // Ghế Thường
-    CircleShape c1(3.5f); c1.setFillColor(Color(148, 163, 184)); c1.setPosition({position.x + 64.f, statCardY + 47.f}); win.draw(c1);
-    Text c1T(font, L"Gh\u1ebf Th\u01b0\u1eddng", 15); c1T.setFillColor(Color(71, 85, 105)); c1T.setPosition({position.x + 78.f, statCardY + 42.f}); win.draw(c1T);
+    Text c1T(font, L"Gh\u1ebf Th\u01b0\u1eddng", 15); c1T.setFillColor(Color(71, 85, 105)); c1T.setPosition({position.x + 64.f, statCardY + 42.f}); win.draw(c1T);
     Text c1V(font, to_wstring(cntStd) + L" gh\u1ebf", 15); c1V.setFillColor(Color(51, 65, 85));
     c1V.setPosition({statRightX - c1V.getLocalBounds().size.x, statCardY + 42.f}); win.draw(c1V);
 
     // Ghế VIP
-    CircleShape c2(3.5f); c2.setFillColor(Color(245, 158, 11)); c2.setPosition({position.x + 64.f, statCardY + 74.f}); win.draw(c2);
-    Text c2T(font, L"Gh\u1ebf VIP", 15); c2T.setFillColor(Color(71, 85, 105)); c2T.setPosition({position.x + 78.f, statCardY + 69.f}); win.draw(c2T);
+    Text c2T(font, L"Gh\u1ebf VIP", 15); c2T.setFillColor(Color(71, 85, 105)); c2T.setPosition({position.x + 64.f, statCardY + 69.f}); win.draw(c2T);
     Text c2V(font, to_wstring(cntVip) + L" gh\u1ebf", 15); c2V.setFillColor(Color(217, 119, 6));
     c2V.setPosition({statRightX - c2V.getLocalBounds().size.x, statCardY + 69.f}); win.draw(c2V);
 
     // Ghế Sweetbox
-    CircleShape c3(3.5f); c3.setFillColor(Color(30, 58, 95)); c3.setPosition({position.x + 64.f, statCardY + 101.f}); win.draw(c3);
-    Text c3T(font, L"Gh\u1ebf \u0110\u00f4i Sweetbox", 15); c3T.setFillColor(Color(71, 85, 105)); c3T.setPosition({position.x + 78.f, statCardY + 96.f}); win.draw(c3T);
+    Text c3T(font, L"Gh\u1ebf \u0110\u00f4i Sweetbox", 15); c3T.setFillColor(Color(71, 85, 105)); c3T.setPosition({position.x + 64.f, statCardY + 96.f}); win.draw(c3T);
     Text c3V(font, to_wstring(cntSwt / 2) + L" c\u1eb7p", 15); c3V.setFillColor(Color(30, 58, 95));
     c3V.setPosition({statRightX - c3V.getLocalBounds().size.x, statCardY + 96.f}); win.draw(c3V);
 

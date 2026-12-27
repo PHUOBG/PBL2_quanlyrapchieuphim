@@ -913,30 +913,13 @@ void OverviewPanel::drawTopLeftChart(RenderTarget& target) const {
     // Card background
     RoundedRectRenderer::draw(target, {cardX, cardY}, {cardW, cardH}, 10.f, Color::White, 1.f, Color(226, 232, 240));
 
-    // Header: Blue dot + Title
-    CircleShape dot(4.f);
-    dot.setPosition({cardX + 16.f, cardY + 18.f});
-    dot.setFillColor(Color(8, 125, 181));
-    target.draw(dot);
-
+    // Header: Title
     Text title(boldFont);
     title.setString(L"Phim bán chạy nhất");
     title.setCharacterSize(17);
     title.setFillColor(Color(23, 32, 51));
-    title.setPosition({cardX + 30.f, std::round(cardY + 10.f)});
+    title.setPosition({cardX + 16.f, std::round(cardY + 10.f)});
     target.draw(title);
-
-    // Right tag: "Top 8 thịnh hành"
-    Text badgeTxt(boldFont);
-    badgeTxt.setString(L"Top 8 thịnh hành");
-    badgeTxt.setCharacterSize(14);
-    badgeTxt.setFillColor(Color(8, 125, 181));
-    FloatRect bb = badgeTxt.getLocalBounds();
-    float badgeW = bb.size.x + 22.f;
-    Vector2f badgePos(cardX + cardW - badgeW - 14.f, cardY + 10.f);
-    RoundedRectRenderer::draw(target, badgePos, {badgeW, 26.f}, 13.f, Color(224, 242, 254));
-    badgeTxt.setPosition({std::round(badgePos.x + (badgeW - bb.size.x) / 2.f - bb.position.x), std::round(badgePos.y + (26.f - bb.size.y) / 2.f - bb.position.y)});
-    target.draw(badgeTxt);
 
     // Chart Area
     const float chartLeft = cardX + 45.f;
@@ -975,34 +958,28 @@ void OverviewPanel::drawTopLeftChart(RenderTarget& target) const {
         float bHeight = (topMoviesList[i].tickets / maxVal) * chartH;
         float by = chartBottom - bHeight;
 
-        // Vertical gradient bar: Cyan at top, Blue at bottom
-        VertexArray bar(PrimitiveType::TriangleStrip, 4);
-        bar[0].position = Vector2f(bx, by);
-        bar[0].color = Color(56, 189, 248); // Sky-400
-        bar[1].position = Vector2f(bx + colW, by);
-        bar[1].color = Color(56, 189, 248);
-        bar[2].position = Vector2f(bx, chartBottom);
-        bar[2].color = Color(37, 99, 235); // Blue-600
-        bar[3].position = Vector2f(bx + colW, chartBottom);
-        bar[3].color = Color(37, 99, 235);
-        target.draw(bar);
+        // Solid CineCore primary blue rounded bar (matching MovieRevenuePanel)
+        if (bHeight > 0.f) {
+            float radius = min(5.f, bHeight / 2.f);
+            RoundedRectRenderer::draw(target, {bx, by}, {colW, bHeight}, radius, UITheme::Primary);
+        }
 
         // Value text above bar
         Text valTxt(boldFont);
         valTxt.setString(to_string(topMoviesList[i].tickets));
-        valTxt.setCharacterSize(12.f);
-        valTxt.setFillColor(Color(51, 65, 85));
+        valTxt.setCharacterSize(14);
+        valTxt.setFillColor(i == 0 ? UITheme::Primary : Color(51, 65, 85));
         FloatRect vb = valTxt.getLocalBounds();
-        valTxt.setPosition({bx + colW / 2.f - vb.size.x / 2.f, by - 16.f});
+        valTxt.setPosition({bx + (colW - vb.size.x) / 2.f - vb.position.x, by - 20.f});
         target.draw(valTxt);
 
         // Label below bar
-        Text nameTxt(font);
+        Text nameTxt(i == 0 ? boldFont : font);
         nameTxt.setString(topMoviesList[i].shortTitle);
         nameTxt.setCharacterSize(14);
-        nameTxt.setFillColor(Color(100, 116, 139));
+        nameTxt.setFillColor(i == 0 ? Color(23, 32, 51) : Color(100, 116, 139));
         FloatRect nb = nameTxt.getLocalBounds();
-        nameTxt.setPosition({bx + colW / 2.f - nb.size.x / 2.f, chartBottom + 8.f});
+        nameTxt.setPosition({bx + (colW - nb.size.x) / 2.f - nb.position.x, chartBottom + 8.f});
         target.draw(nameTxt);
     }
 }
@@ -1022,17 +999,12 @@ void OverviewPanel::drawTopRightTable(RenderTarget& target) const {
     // Card background
     RoundedRectRenderer::draw(target, {cardX, cardY}, {cardW, cardH}, 10.f, Color::White, 1.f, Color(226, 232, 240));
 
-    // Header: Green dot + Title
-    CircleShape dot(4.f);
-    dot.setPosition({cardX + 16.f, cardY + 18.f});
-    dot.setFillColor(Color(21, 128, 61));
-    target.draw(dot);
-
+    // Header: Title
     Text title(boldFont);
     title.setString(L"Chi tiết vé & doanh thu theo phim");
     title.setCharacterSize(17);
     title.setFillColor(Color(23, 32, 51));
-    title.setPosition({cardX + 30.f, std::round(cardY + 10.f)});
+    title.setPosition({cardX + 16.f, std::round(cardY + 10.f)});
     target.draw(title);
 
     // Table Header Bar (Ocean Blue with vertical column dividers)
@@ -1105,14 +1077,14 @@ void OverviewPanel::drawTopRightTable(RenderTarget& target) const {
 
         // Ticket Count (centered in [div1, div2])
         Text tCount(boldFont, to_string(topMoviesList[i].tickets), 13);
-        tCount.setFillColor(Color(8, 125, 181));
+        tCount.setFillColor(Color(23, 32, 51));
         FloatRect tcb = tCount.getLocalBounds();
         tCount.setPosition({std::round(div1 + (div2 - div1 - tcb.size.x) / 2.f - tcb.position.x), std::round(ry + (rowH - tcb.size.y) / 2.f - tcb.position.y)});
         target.draw(tCount);
 
         // Revenue (centered in [div2, tblRight])
         Text revTxt(boldFont, s2ws(toCurrency(topMoviesList[i].revenue)), 14);
-        revTxt.setFillColor(Color(225, 29, 72));
+        revTxt.setFillColor(Color(23, 32, 51));
         FloatRect revB = revTxt.getLocalBounds();
         revTxt.setPosition({std::round(div2 + (tblRight - div2 - revB.size.x) / 2.f - revB.position.x), std::round(ry + (rowH - revB.size.y) / 2.f - revB.position.y)});
         target.draw(revTxt);
@@ -1135,36 +1107,21 @@ void OverviewPanel::drawBottomLeftChart(RenderTarget& target) const {
     // Card background
     RoundedRectRenderer::draw(target, {cardX, cardY}, {cardW, cardH}, 10.f, Color::White, 1.f, Color(226, 232, 240));
 
-    // Header: Rose dot + Title
-    CircleShape dot(4.f);
-    dot.setPosition({cardX + 16.f, cardY + 18.f});
-    dot.setFillColor(Color(244, 63, 94));
-    target.draw(dot);
-
+    // Header: Title
     Text title(boldFont);
     title.setString(L"Biến động doanh thu theo tháng");
     title.setCharacterSize(17);
     title.setFillColor(Color(23, 32, 51));
-    title.setPosition({cardX + 30.f, std::round(cardY + 10.f)});
+    title.setPosition({cardX + 16.f, std::round(cardY + 10.f)});
     target.draw(title);
 
-    // Dynamic peak badge
-    wstring peakLabel = L"● Đạt đỉnh: --";
+    // Peak revenue for Y-axis scaling
     long long maxPeakRev = 0;
     for (const auto& m : monthlyStatsList) {
         if (m.revenue > maxPeakRev) {
             maxPeakRev = m.revenue;
-            peakLabel = L"● Đạt đỉnh: " + m.displayMonth + L" (" + s2ws(toCurrency(m.revenue)) + L")";
         }
     }
-    Text badgeTxt(boldFont, peakLabel, 14);
-    badgeTxt.setFillColor(Color(219, 39, 119));
-    FloatRect bb = badgeTxt.getLocalBounds();
-    float badgeW = bb.size.x + 22.f;
-    Vector2f badgePos(cardX + cardW - badgeW - 14.f, cardY + 10.f);
-    RoundedRectRenderer::draw(target, badgePos, {badgeW, 26.f}, 13.f, Color(253, 242, 248), 1.f, Color(251, 207, 232));
-    badgeTxt.setPosition({std::round(badgePos.x + (badgeW - bb.size.x) / 2.f - bb.position.x), std::round(badgePos.y + (26.f - bb.size.y) / 2.f - bb.position.y)});
-    target.draw(badgeTxt);
 
     // Area & Line Chart
     const float chartLeft = cardX + 94.f;
@@ -1296,17 +1253,12 @@ void OverviewPanel::drawBottomRightTable(RenderTarget& target) const {
     // Card background
     RoundedRectRenderer::draw(target, {cardX, cardY}, {cardW, cardH}, 10.f, Color::White, 1.f, Color(226, 232, 240));
 
-    // Header: Rose dot + Title
-    CircleShape dot(4.f);
-    dot.setPosition({cardX + 16.f, cardY + 18.f});
-    dot.setFillColor(Color(244, 63, 94));
-    target.draw(dot);
-
+    // Header: Title
     Text title(boldFont);
     title.setString(L"Chi tiết & Tăng trưởng theo tháng");
     title.setCharacterSize(17);
     title.setFillColor(Color(23, 32, 51));
-    title.setPosition({cardX + 30.f, std::round(cardY + 10.f)});
+    title.setPosition({cardX + 16.f, std::round(cardY + 10.f)});
     target.draw(title);
 
     // Table Header Bar (Ocean Blue with vertical column dividers)
@@ -1340,7 +1292,6 @@ void OverviewPanel::drawBottomRightTable(RenderTarget& target) const {
     // 4 Month Rows with vertical & horizontal cell borders
     float rowTop = tblY + hdrH;
     float rowH = max(36.f, (cardH - 130.f) / 4.f);
-    const array<Color, 4> dotColors = {Color(8, 125, 181), Color(21, 128, 61), Color(244, 63, 94), Color(245, 158, 11)};
 
     for (size_t i = 0; i < monthlyStatsList.size(); ++i) {
         float ry = rowTop + i * rowH;
@@ -1355,20 +1306,14 @@ void OverviewPanel::drawBottomRightTable(RenderTarget& target) const {
             target.draw(rDiv);
         }
 
-        // Month text + Colored Bullet Dot aligned uniformly in [tblX, div1]
+        // Month text centered in [tblX, div1]
         Text mTxt(boldFont, monthlyStatsList[i].displayMonth, 14);
         mTxt.setFillColor(Color(23, 32, 51));
         FloatRect mb = mTxt.getLocalBounds();
-        float itemW = 7.f + 9.f + mb.size.x;
-        float startMX = tblX + ((div1 - tblX) - itemW) / 2.f;
+        float startMX = tblX + ((div1 - tblX) - mb.size.x) / 2.f;
         float textY = monthlyStatsList[i].isRecord ? (ry + 3.f) : (ry + (rowH - mb.size.y) / 2.f - mb.position.y);
 
-        CircleShape rDot(3.5f);
-        rDot.setPosition({std::round(startMX), std::round((monthlyStatsList[i].isRecord ? (ry + 8.f) : (ry + rowH / 2.f - 3.5f)))});
-        rDot.setFillColor(dotColors[i % 4]);
-        target.draw(rDot);
-
-        mTxt.setPosition({std::round(startMX + 16.f - mb.position.x), std::round(textY)});
+        mTxt.setPosition({std::round(startMX - mb.position.x), std::round(textY)});
         target.draw(mTxt);
 
         if (monthlyStatsList[i].isRecord) {

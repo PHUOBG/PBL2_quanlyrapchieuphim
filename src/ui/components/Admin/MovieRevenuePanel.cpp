@@ -1203,24 +1203,24 @@ void MovieRevenuePanel::drawTab1TicketsByMovie(RenderTarget& target) const {
 
         wstring leadStr = L"Phim dẫn đầu: " + topMovieTitle + L" (" + to_wstring(topMovieTickets) + L" vé — Doanh thu: " + s2ws(toCurrency(topMovieRev)) + L")";
         Text leadTxt(boldFont, leadStr, 14);
-        leadTxt.setFillColor(Color(146, 64, 14));
+        leadTxt.setFillColor(UITheme::InfoDark);
         FloatRect ltb = leadTxt.getLocalBounds();
 
         Vector2f boxPos(cPos.x + 24.f, cPos.y + topCardH - 42.f);
         Vector2f boxSize(ltb.size.x + 44.f, 32.f);
-        RoundedRectRenderer::draw(target, boxPos, boxSize, 8.f, Color(255, 251, 235), 1.f, Color(253, 230, 138));
+        RoundedRectRenderer::draw(target, boxPos, boxSize, 8.f, UITheme::InfoLight, 1.f, UITheme::PrimaryBorder);
 
-        // Biểu tượng cúp vàng nhỏ bên trái
+        // Biểu tượng cúp xanh nhỏ bên trái
         CircleShape cupBowl(5.f);
-        cupBowl.setFillColor(Color(245, 158, 11));
+        cupBowl.setFillColor(UITheme::Primary);
         cupBowl.setPosition({boxPos.x + 12.f, boxPos.y + 8.f});
         target.draw(cupBowl);
         RectangleShape cupStem({3.f, 5.f});
-        cupStem.setFillColor(Color(217, 119, 6));
+        cupStem.setFillColor(UITheme::PrimaryHover);
         cupStem.setPosition({boxPos.x + 15.5f, boxPos.y + 17.f});
         target.draw(cupStem);
         RectangleShape cupBase({9.f, 2.5f});
-        cupBase.setFillColor(Color(180, 83, 9));
+        cupBase.setFillColor(UITheme::PrimaryNavy);
         cupBase.setPosition({boxPos.x + 12.5f, boxPos.y + 21.5f});
         target.draw(cupBase);
 
@@ -1249,19 +1249,14 @@ void MovieRevenuePanel::drawTab1TicketsByMovie(RenderTarget& target) const {
         Vector2f cPos(position.x + 20.f, botCardY);
         RoundedRectRenderer::draw(target, cPos, {fullW, botCardH}, 10.f, Color::White, 1.f, Color(226, 232, 240));
 
-        // Tiêu đề bảng theo phong cách Tổng quan (chấm xanh + tiêu đề đậm)
-        CircleShape sDot(4.f);
-        sDot.setPosition({cPos.x + 20.f, cPos.y + 21.f});
-        sDot.setFillColor(Color(21, 128, 61));
-        target.draw(sDot);
-
+        // Tiêu đề bảng
         Text sTitle(boldFont, L"Số vé bán ra theo phim", 17);
         sTitle.setFillColor(Color(23, 32, 51));
-        sTitle.setPosition({cPos.x + 34.f, std::round(cPos.y + 13.f)});
+        sTitle.setPosition({cPos.x + 20.f, std::round(cPos.y + 13.f)});
         target.draw(sTitle);
 
         // Badge tổng hợp góc phải trên của bảng
-        wstring legStr = L"● Số vé bán ra (Vé)   |   Tổng cộng: " + to_wstring(totalTickets) + L" vé";
+        wstring legStr = L"Số vé bán ra (Vé)   |   Tổng cộng: " + to_wstring(totalTickets) + L" vé";
         Text sLegend(boldFont, legStr, 14);
         sLegend.setFillColor(Color(8, 125, 181));
         FloatRect slb = sLegend.getLocalBounds();
@@ -1394,9 +1389,9 @@ void MovieRevenuePanel::drawTab1TicketsByMovie(RenderTarget& target) const {
             });
             target.draw(sTxt);
 
-            // Số vé bán (căn giữa, xanh dương giống Tổng quan)
+            // Số vé bán (căn giữa)
             Text tickTxt(boldFont, to_wstring(moviesList[i].tickets) + L" vé", 14.5f);
-            tickTxt.setFillColor(Color(8, 125, 181));
+            tickTxt.setFillColor(Color(23, 32, 51));
             FloatRect tkb = tickTxt.getLocalBounds();
             tickTxt.setPosition({
                 std::round(div3 + (div4 - div3 - tkb.size.x) / 2.f - tkb.position.x),
@@ -1404,9 +1399,9 @@ void MovieRevenuePanel::drawTab1TicketsByMovie(RenderTarget& target) const {
             });
             target.draw(tickTxt);
 
-            // Doanh thu phim (căn giữa, đỏ crimson giống Tổng quan)
+            // Doanh thu phim (căn giữa)
             Text revTxt(boldFont, s2ws(toCurrency(moviesList[i].revenue)), 15.5f);
-            revTxt.setFillColor(Color(225, 29, 72));
+            revTxt.setFillColor(Color(23, 32, 51));
             FloatRect rvb = revTxt.getLocalBounds();
             revTxt.setPosition({
                 std::round(div4 + (div5 - div4 - rvb.size.x) / 2.f - rvb.position.x),
@@ -1465,7 +1460,7 @@ void MovieRevenuePanel::drawTab1TicketsByMovie(RenderTarget& target) const {
         target.draw(fShow);
 
         Text fTick(boldFont, to_wstring(totalTickets) + L" vé", 15.5f);
-        fTick.setFillColor(Color(8, 125, 181));
+        fTick.setFillColor(Color(23, 32, 51));
         FloatRect ftkb = fTick.getLocalBounds();
         fTick.setPosition({
             std::round(div3 + (div4 - div3 - ftkb.size.x) / 2.f - ftkb.position.x),
@@ -1474,7 +1469,7 @@ void MovieRevenuePanel::drawTab1TicketsByMovie(RenderTarget& target) const {
         target.draw(fTick);
 
         Text fRev(boldFont, s2ws(toCurrency(movieRevenue)), 15.5f);
-        fRev.setFillColor(Color(225, 29, 72));
+        fRev.setFillColor(Color(23, 32, 51));
         FloatRect frvb = fRev.getLocalBounds();
         fRev.setPosition({
             std::round(div4 + (div5 - div4 - frvb.size.x) / 2.f - frvb.position.x),
@@ -1631,13 +1626,13 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
             Vector2f peakSize(ptb.size.x + 24.f, 28.f);
             const float peakX = clamp(tPts[peak].x - peakSize.x / 2.f, cPos.x + 12.f, cPos.x + leftW - peakSize.x - 12.f);
             Vector2f peakPos(std::round(peakX), std::round(chartB - chartH / 1.25f - 62.f));
-            RoundedRectRenderer::draw(target, peakPos, peakSize, 7.f, Color(23, 32, 51));
+            RoundedRectRenderer::draw(target, peakPos, peakSize, 7.f, UITheme::Primary);
 
             ConvexShape ptr(3);
             ptr.setPoint(0, {tPts[peak].x - 5.f, peakPos.y + peakSize.y});
             ptr.setPoint(1, {tPts[peak].x + 5.f, peakPos.y + peakSize.y});
             ptr.setPoint(2, {tPts[peak].x, peakPos.y + peakSize.y + 5.f});
-            ptr.setFillColor(Color(23, 32, 51));
+            ptr.setFillColor(UITheme::Primary);
             target.draw(ptr);
 
             peakTxt.setPosition({
@@ -1784,15 +1779,10 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
         Vector2f cPos(position.x + 20.f, bTableY);
         RoundedRectRenderer::draw(target, cPos, {availableW, bTableH}, 10.f, Color::White, 1.f, Color(226, 232, 240));
 
-        // Header trái: Chấm xanh + Tiêu đề (cỡ 17)
-        CircleShape tDot(4.f);
-        tDot.setPosition({cPos.x + 20.f, cPos.y + 21.f});
-        tDot.setFillColor(Color(21, 128, 61));
-        target.draw(tDot);
-
+        // Header trái: Tiêu đề (cỡ 17)
         Text title(boldFont, L"Tổng kết doanh thu theo tháng", 17);
         title.setFillColor(Color(23, 32, 51));
-        title.setPosition({cPos.x + 34.f, std::round(cPos.y + 13.f)});
+        title.setPosition({cPos.x + 20.f, std::round(cPos.y + 13.f)});
         target.draw(title);
 
         // Bảng thiết kế theo phong cách bảng Số vé bán ra (Header Ocean Blue, vạch ngăn dọc cột, cell borders)
@@ -1876,24 +1866,18 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
                 target.draw(rDiv);
             }
 
-            // Chấm tròn + Tháng / Kỳ + nhãn Kỷ lục (căn giữa trong [tblX, div0])
-            Color dotCol = (i == 0) ? Color(59, 130, 246)
-                         : (monthsList[i].isRecord ? Color(244, 63, 94) : Color(203, 213, 225));
-            CircleShape rowDot(3.8f);
-            rowDot.setPosition({tblX + 16.f, std::round(centerY - 3.8f)});
-            rowDot.setFillColor(dotCol);
-            target.draw(rowDot);
-
+            // Tháng / Kỳ + nhãn Kỷ lục (căn giữa trong [tblX, div0])
             Text tm(boldFont, monthsList[i].displayMonth, 14.5f);
             tm.setFillColor(Color(23, 32, 51));
             FloatRect tmb = tm.getLocalBounds();
+            float tmX = std::round(tblX + ((div0 - tblX) - tmb.size.x) / 2.f - tmb.position.x);
 
             if (monthsList[i].isRecord) {
-                tm.setPosition({tblX + 28.f, std::round(centerY - 12.f - tmb.position.y)});
+                tm.setPosition({tmX, std::round(centerY - 12.f - tmb.position.y)});
                 target.draw(tm);
 
                 Vector2f recSize(52.f, 20.f);
-                Vector2f recPos(tblX + 28.f, std::round(centerY + 3.f));
+                Vector2f recPos(std::round(tblX + ((div0 - tblX) - recSize.x) / 2.f), std::round(centerY + 3.f));
                 RoundedRectRenderer::draw(target, recPos, recSize, 9.f, Color(254, 226, 226));
                 Text recTxt(boldFont, L"Kỷ lục", 11.5f);
                 recTxt.setFillColor(Color(225, 29, 72));
@@ -1904,7 +1888,7 @@ void MovieRevenuePanel::drawTab2TotalRevenue(RenderTarget& target) const {
                 });
                 target.draw(recTxt);
             } else {
-                tm.setPosition({tblX + 28.f, std::round(centerY - tmb.size.y / 2.f - tmb.position.y)});
+                tm.setPosition({tmX, std::round(centerY - tmb.size.y / 2.f - tmb.position.y)});
                 target.draw(tm);
             }
 
@@ -2212,9 +2196,9 @@ void MovieRevenuePanel::drawTab3RevenueByMovie(RenderTarget& target) const {
 
         Vector2f t1BadgeSize(210.f, 26.f);
         Vector2f t1BadgePos(top1Pos.x + 24.f, top1Pos.y + 20.f);
-        RoundedRectRenderer::draw(target, t1BadgePos, t1BadgeSize, 6.f, Color(254, 243, 199), 1.f, Color(253, 230, 138));
+        RoundedRectRenderer::draw(target, t1BadgePos, t1BadgeSize, 6.f, UITheme::Primary);
         Text t1Badge(boldFont, L"TOP 1 PHIM BÁN CHẠY NHẤT", 13);
-        t1Badge.setFillColor(Color(180, 83, 9));
+        t1Badge.setFillColor(Color::White);
         FloatRect t1bb = t1Badge.getLocalBounds();
         t1Badge.setPosition({
             t1BadgePos.x + (t1BadgeSize.x - t1bb.size.x) / 2.f - t1bb.position.x,
@@ -2244,7 +2228,7 @@ void MovieRevenuePanel::drawTab3RevenueByMovie(RenderTarget& target) const {
         t1Title.setPosition({top1Pos.x + 24.f, top1Pos.y + 58.f});
         target.draw(t1Title);
 
-        Text t1Genre(font, L"Thể loại: " + topGenre, 14);
+        Text t1Genre(font, L"Thể loại: " + topGenre, 16);
         t1Genre.setFillColor(Color(100, 116, 139));
         t1Genre.setPosition({top1Pos.x + 24.f, top1Pos.y + 90.f});
         target.draw(t1Genre);
@@ -2351,15 +2335,6 @@ void MovieRevenuePanel::drawTab4RevenueByCombo(RenderTarget& target) const {
     title.setPosition({cPos.x + 24.f, cPos.y + 14.f});
     target.draw(title);
 
-    // Header phải: Legend doanh thu đạt được (tăng cỡ chữ 20%)
-    Text legTxt(boldFont, L"Doanh thu đạt được", 15.f);
-    legTxt.setFillColor(Color(71, 85, 105));
-    FloatRect ltb = legTxt.getLocalBounds();
-    float legX = cPos.x + availableW - 24.f - ltb.size.x;
-    legTxt.setPosition({legX, std::round(cPos.y + 17.f)});
-    target.draw(legTxt);
-    RoundedRectRenderer::draw(target, {legX - 18.f, std::round(cPos.y + 20.f)}, {12.f, 12.f}, 3.f, Color(245, 158, 11));
-
     // Grid ngang + nhãn trục Y bên phải (250k, 500k, 750k, 1.000k)
     const float chartLeft = cPos.x + 36.f;
     const float chartRight = cPos.x + availableW - 68.f;
@@ -2421,13 +2396,9 @@ void MovieRevenuePanel::drawTab4RevenueByCombo(RenderTarget& target) const {
     // Callout 1: COMBO DẪN ĐẦU DOANH THU
     Vector2f c1Pos(position.x + 20.f, callY);
     RoundedRectRenderer::draw(target, c1Pos, {callW, callH}, 8.f, Color(255, 253, 247), 1.f, Color(252, 211, 77));
-    CircleShape c1Dot(3.5f);
-    c1Dot.setFillColor(Color(245, 158, 11));
-    c1Dot.setPosition({c1Pos.x + 16.f, c1Pos.y + 15.f});
-    target.draw(c1Dot);
     Text c1T(boldFont, L"COMBO DẪN ĐẦU DOANH THU", 14);
     c1T.setFillColor(Color(180, 83, 9));
-    c1T.setPosition({c1Pos.x + 28.f, c1Pos.y + 11.f});
+    c1T.setPosition({c1Pos.x + 16.f, c1Pos.y + 11.f});
     target.draw(c1T);
 
     const wstring lead = combosList.empty() ? L"Chưa có dữ liệu" :
@@ -2441,13 +2412,9 @@ void MovieRevenuePanel::drawTab4RevenueByCombo(RenderTarget& target) const {
     // Callout 2: TỔNG SẢN LƯỢNG VÀ DOANH THU F&B
     Vector2f c2Pos(position.x + 20.f + callW + 14.f, callY);
     RoundedRectRenderer::draw(target, c2Pos, {callW, callH}, 8.f, Color(240, 249, 255), 1.f, Color(125, 211, 252));
-    CircleShape c2Dot(3.5f);
-    c2Dot.setFillColor(Color(8, 125, 181));
-    c2Dot.setPosition({c2Pos.x + 16.f, c2Pos.y + 15.f});
-    target.draw(c2Dot);
     Text c2T(boldFont, L"TỔNG SẢN LƯỢNG VÀ DOANH THU F&B", 14);
     c2T.setFillColor(Color(8, 125, 181));
-    c2T.setPosition({c2Pos.x + 28.f, c2Pos.y + 11.f});
+    c2T.setPosition({c2Pos.x + 16.f, c2Pos.y + 11.f});
     target.draw(c2T);
 
     Text c2B(font, to_wstring(totalCombos) + L" sản phẩm • " + s2ws(toCurrency(comboRevenue)), 15);
@@ -2464,15 +2431,10 @@ void MovieRevenuePanel::drawTab4RevenueByCombo(RenderTarget& target) const {
         Vector2f tPos(position.x + 20.f, tblY);
         RoundedRectRenderer::draw(target, tPos, {availableW, tblH}, 10.f, Color::White, 1.f, Color(226, 232, 240));
 
-        // Tiêu đề bảng có chấm xanh lá
-        CircleShape cDot(4.f);
-        cDot.setPosition({tPos.x + 20.f, tPos.y + 21.f});
-        cDot.setFillColor(Color(21, 128, 61));
-        target.draw(cDot);
-
+        // Tiêu đề bảng
         Text tblTitle(boldFont, L"Chi tiết sản lượng & Doanh số 10 mã combo", 17);
         tblTitle.setFillColor(Color(23, 32, 51));
-        tblTitle.setPosition({tPos.x + 34.f, std::round(tPos.y + 13.f)});
+        tblTitle.setPosition({tPos.x + 20.f, std::round(tPos.y + 13.f)});
         target.draw(tblTitle);
 
         wstring totalComboStr = L"Tổng cộng: " + s2ws(toCurrency(comboRevenue));
@@ -2546,7 +2508,7 @@ void MovieRevenuePanel::drawTab4RevenueByCombo(RenderTarget& target) const {
 
             // Mã combo: căn giữa
             Text tdCode(boldFont, cbItem.code, 14.5f);
-            tdCode.setFillColor(Color(217, 119, 6));
+            tdCode.setFillColor(Color(23, 32, 51));
             FloatRect cdb = tdCode.getLocalBounds();
             tdCode.setPosition({
                 std::round(tblX + (div0 - tblX - cdb.size.x) / 2.f - cdb.position.x),
@@ -2556,7 +2518,7 @@ void MovieRevenuePanel::drawTab4RevenueByCombo(RenderTarget& target) const {
 
             // Chi tiết gói sản phẩm: căn trái lề 14px
             Text tdDesc(font, cbItem.name, 16.f);
-            tdDesc.setFillColor(Color(51, 65, 85));
+            tdDesc.setFillColor(Color(23, 32, 51));
             FloatRect dsb = tdDesc.getLocalBounds();
             tdDesc.setPosition({
                 std::round(div0 + 14.f),
@@ -2566,7 +2528,7 @@ void MovieRevenuePanel::drawTab4RevenueByCombo(RenderTarget& target) const {
 
             // Số lượng bán: căn giữa
             Text tdQty(boldFont, to_wstring(cbItem.quantity) + L" combo", 16.f);
-            tdQty.setFillColor(Color(8, 125, 181));
+            tdQty.setFillColor(Color(23, 32, 51));
             FloatRect qtb = tdQty.getLocalBounds();
             tdQty.setPosition({
                 std::round(div1 + (div2 - div1 - qtb.size.x) / 2.f - qtb.position.x),
@@ -2576,7 +2538,7 @@ void MovieRevenuePanel::drawTab4RevenueByCombo(RenderTarget& target) const {
 
             // Đơn giá tham chiếu: căn giữa
             Text tdPrice(font, s2ws(toCurrency(cbItem.unitPrice)), 16.f);
-            tdPrice.setFillColor(Color(100, 116, 139));
+            tdPrice.setFillColor(Color(23, 32, 51));
             FloatRect prb = tdPrice.getLocalBounds();
             tdPrice.setPosition({
                 std::round(div2 + (div3 - div2 - prb.size.x) / 2.f - prb.position.x),
@@ -2598,7 +2560,7 @@ void MovieRevenuePanel::drawTab4RevenueByCombo(RenderTarget& target) const {
             wstringstream shSs;
             shSs << fixed << setprecision(1) << cbItem.share << L"%";
             Text tdShare(boldFont, shSs.str(), 14.5f);
-            tdShare.setFillColor(Color(217, 119, 6));
+            tdShare.setFillColor(Color(23, 32, 51));
             FloatRect shb = tdShare.getLocalBounds();
             tdShare.setPosition({
                 std::round(div4 + (tblRight - div4 - shb.size.x) / 2.f - shb.position.x),

@@ -1013,7 +1013,7 @@ void VoucherPanel::render(RenderWindow& win) {
     };
     drawLeftActionBtn(L.contentX, 108.f, L"+ Th\u00eam m\u1edbi", Color(8, 125, 181), Color::White);
     drawLeftActionBtn(L.contentX + 116.f, 74.f, L"S\u1eeda", Color(8, 125, 181), Color::White);
-    drawLeftActionBtn(L.contentX + 198.f, 74.f, L"X\u00f3a", Color::White, Color(220, 38, 38), 1.f, Color(220, 38, 38));
+    drawLeftActionBtn(L.contentX + 198.f, 74.f, L"X\u00f3a", Color(220, 38, 38), Color::White);
     drawLeftActionBtn(L.contentX + 280.f, 98.f, L"Ph\u00e1t h\u00e0nh", Color(8, 125, 181), Color::White);
 
     drawRoundedCard(win, {L.contentX + 386.f, actY}, {34.f, 34.f}, 6.f, Color::White, 1.f, Color(203, 213, 225));
@@ -1314,14 +1314,9 @@ void VoucherPanel::render(RenderWindow& win) {
                        hoveredAddUserBtn ? Color(18, 59, 93) : Color(8, 125, 181),
                        Color::White);
 
-    bool hasSel = (selectedRecipientIndex >= 0);
-    Color revBg = hasSel
-        ? (hoveredRevokeBtn ? Color(185, 28, 28) : Color(220, 38, 38))
-        : (hoveredRevokeBtn ? Color(254, 226, 226) : Color(254, 242, 242));
-    Color revFg = hasSel ? Color::White : Color(220, 38, 38);
-    float revOut = hasSel ? 0.f : 1.f;
-    Color revBorder = hasSel ? Color::Transparent : Color(254, 202, 202);
-    drawRightActionBtn(rightX + 246.f, 88.f, L"Thu h\u1ed3i", revBg, revFg, revOut, revBorder);
+    drawRightActionBtn(rightX + 246.f, 88.f, L"Thu h\u1ed3i",
+                       hoveredRevokeBtn ? Color(185, 28, 28) : Color(220, 38, 38),
+                       Color::White);
 
     // Tìm kiếm người nhận
     float rFltY = L.rFltY;

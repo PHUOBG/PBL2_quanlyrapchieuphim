@@ -1045,9 +1045,7 @@ void ShowtimePanel::render(RenderWindow& win) {
 
         // 5. Tỷ lệ lấp đầy
         int pct = (int)((itm.bookedSeats * 100.f) / itm.totalSeats + 0.5f);
-        Color barCol = Color(21, 128, 61); // Xanh lá
-        if (pct >= 100) barCol = Color(220, 38, 38); // Đỏ hết vé
-        else if (pct < 70) barCol = Color(245, 158, 11); // Cam
+        Color barCol = (pct >= 100) ? Color(220, 38, 38) : UITheme::Primary; // Đỏ khi hết vé, xanh chủ đạo mặc định
 
         wstring seatInfo = to_wstring(itm.bookedSeats) + L"/" + to_wstring(itm.totalSeats) + L" v\u00e9";
         if (pct >= 100) seatInfo = to_wstring(itm.bookedSeats) + L"/" + to_wstring(itm.totalSeats) + L" (H\u1ebft v\u00e9)";

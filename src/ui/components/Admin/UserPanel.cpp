@@ -1110,21 +1110,21 @@ void UserPanel::drawCustomerTable(RenderTarget& target) const {
         tkTxt.setPosition({std::round(div5 + (div6 - div5 - tkb.size.x) / 2.f - tkb.position.x), std::round(ry + 14.f)});
         target.draw(tkTxt);
 
-        // Action buttons: Xem, Sửa, Xóa (cỡ chữ tăng 20%, thoáng đãng không dính nhau)
-        RoundedRectRenderer::draw(target, {col_action, ry + 12.f}, {40.f, 28.f}, 4.f, Color(241, 245, 249), 1.f, Color(203, 213, 225));
-        Text aView(boldFont); aView.setString(L"Xem"); aView.setCharacterSize(17); aView.setFillColor(Color(8, 125, 181));
+        // Action buttons: Xem, Sửa, Xóa (đồng bộ phong cách pastel không viền như ComboPanel)
+        RoundedRectRenderer::draw(target, {col_action, ry + 12.f}, {40.f, 28.f}, 4.f, Color(224, 242, 254));
+        Text aView(boldFont); aView.setString(L"Xem"); aView.setCharacterSize(14); aView.setFillColor(Color(8, 125, 181));
         FloatRect vb = aView.getLocalBounds();
         aView.setPosition({std::round(col_action + (40.f - vb.size.x) / 2.f - vb.position.x), std::round(ry + 12.f + (28.f - vb.size.y) / 2.f - vb.position.y)});
         target.draw(aView);
 
-        RoundedRectRenderer::draw(target, {col_action + 46.f, ry + 12.f}, {40.f, 28.f}, 4.f, Color(254, 243, 199), 1.f, Color(253, 230, 138));
-        Text aEdit(boldFont); aEdit.setString(L"S\u1eeda"); aEdit.setCharacterSize(17); aEdit.setFillColor(Color(180, 83, 9));
+        RoundedRectRenderer::draw(target, {col_action + 46.f, ry + 12.f}, {40.f, 28.f}, 4.f, Color(254, 243, 199));
+        Text aEdit(boldFont); aEdit.setString(L"S\u1eeda"); aEdit.setCharacterSize(14); aEdit.setFillColor(Color(180, 83, 9));
         FloatRect eb = aEdit.getLocalBounds();
         aEdit.setPosition({std::round(col_action + 46.f + (40.f - eb.size.x) / 2.f - eb.position.x), std::round(ry + 12.f + (28.f - eb.size.y) / 2.f - eb.position.y)});
         target.draw(aEdit);
 
-        RoundedRectRenderer::draw(target, {col_action + 92.f, ry + 12.f}, {40.f, 28.f}, 4.f, Color(254, 242, 242), 1.f, Color(254, 202, 202));
-        Text aDel(boldFont); aDel.setString(L"X\u00f3a"); aDel.setCharacterSize(17); aDel.setFillColor(Color(220, 38, 38));
+        RoundedRectRenderer::draw(target, {col_action + 92.f, ry + 12.f}, {40.f, 28.f}, 4.f, Color(254, 226, 226));
+        Text aDel(boldFont); aDel.setString(L"X\u00f3a"); aDel.setCharacterSize(14); aDel.setFillColor(Color(220, 38, 38));
         FloatRect db = aDel.getLocalBounds();
         aDel.setPosition({std::round(col_action + 92.f + (40.f - db.size.x) / 2.f - db.position.x), std::round(ry + 12.f + (28.f - db.size.y) / 2.f - db.position.y)});
         target.draw(aDel);
