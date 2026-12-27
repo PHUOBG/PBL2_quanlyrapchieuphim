@@ -5,7 +5,6 @@ enum class AppState {
     LOGIN,
     REGISTER,
     FORGOT_PASSWORD,
-    BOOKING,
     MOVIE_DETAILS,
     ACCOUNT,
     

@@ -10,7 +10,7 @@
             ▼                                ▼
 ┌────────────────────────┐      ┌────────────────────────┐
 │     Services Layer     │      │    Exporters Module    │
-│  (Auth, Booking, ...)  │      │(Template Method Pattern│
+│  (Auth, Voucher, ...)  │      │(Template Method Pattern│
 └───────────┬────────────┘      └────────────┬───────────┘
             │                                │
             ▼                                │

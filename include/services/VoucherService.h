@@ -23,7 +23,6 @@ public:
     ~VoucherService() override;
     void initialize();
 
-    // Compatibility APIs used by customer booking/account UI
     vector<VoucherDisplay> getVouchersByUser(const string& email);
     double applyVoucher(const string& email, const string& voucherCode,
                         int subtotal, bool commit = false);

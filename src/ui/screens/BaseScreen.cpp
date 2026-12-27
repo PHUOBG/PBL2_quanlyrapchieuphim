@@ -16,7 +16,6 @@ BaseScreen::BaseScreen(Font& f)
 	FileUtils::safeLoadFromFile(background_tex, "assets/elements/background.png");
 	FileUtils::safeLoadFromFile(searchBar_tex, "assets/elements/search_bar.png");
 	buttons.push_back(TextButton(font, L"CiNeXíNè", 50, {90.f, 40.f}));
-	buttons.push_back(TextButton(font, L"Đặt vé ngay", 23, {1150.f, 50.f}));
 	buttons.push_back(TextButton(font, L"Đăng nhập | Đăng ký", 22, {1360.f, 50.f}));
 	for (int i = 0; i < buttons.getSize(); i++) {
 		buttons[i].setOutlineThickness(i == 0 ? 5.f : 2.f);
@@ -67,10 +66,10 @@ void BaseScreen::update(Vector2f mousePos, bool mousePressed, AppState& state) {
 	if (isUserLoggedIn()) {
 		// Extract first name (last word in Vietnamese full name)
 		string firstName = getFirstName(loggedInUsername);
-		buttons[2].setString(L"Xin chào, " + String::fromUtf8(firstName.begin(), firstName.end()) + L"!");
+		buttons[1].setString(L"Xin chào, " + String::fromUtf8(firstName.begin(), firstName.end()) + L"!");
 	}
 	else
-		buttons[2].setString(L"Đăng nhập | Đăng ký");
+		buttons[1].setString(L"Đăng nhập | Đăng ký");
 
 	// Xử lý dropdown menu nếu user đã đăng nhập
 	if (isUserLoggedIn() && showDropdown) {
@@ -89,7 +88,7 @@ void BaseScreen::update(Vector2f mousePos, bool mousePressed, AppState& state) {
 				return;
 			}
 			// Click bên ngoài dropdown -> đóng dropdown
-			else if (!dropdownBox.getGlobalBounds().contains(mousePos) && !buttons[2].getGlobalBounds().contains(mousePos)) {
+			else if (!dropdownBox.getGlobalBounds().contains(mousePos) && !buttons[1].getGlobalBounds().contains(mousePos)) {
 				showDropdown = false;
 			}
 		}
@@ -104,12 +103,7 @@ void BaseScreen::update(Vector2f mousePos, bool mousePressed, AppState& state) {
 				case 0:  // "CiNeXíNè" logo - go to HOME
 					state = AppState::HOME;
 					break;
-				case 1:  // "Đặt vé ngay" - go to BOOKING
-					if (state != AppState::BOOKING) {
-						state = AppState::BOOKING;
-					}
-					break;
-				case 2:  // "Đăng nhập | Đăng ký" hoặc "Xin chào, ..."
+				case 1:  // "Đăng nhập | Đăng ký" hoặc "Xin chào, ..."
 					if (isUserLoggedIn()) {
 						// Toggle dropdown menu
 						showDropdown = !showDropdown;
@@ -156,7 +150,7 @@ void BaseScreen::drawOverlay(RenderWindow& window) {
 }
 
 void BaseScreen::setAccountButtonText(const String& text) {
-	buttons[2].setString(text);
+	buttons[1].setString(text);
 }
 
 void BaseScreen::initializeGlobalSearch(const DLL<MovieDetail>& movies) {
@@ -241,7 +235,7 @@ string BaseScreen::getFirstName(const string& fullName) {
 }
 
 void BaseScreen::updateDropdownPosition() {
-	FloatRect loginButtonBounds = buttons[2].getGlobalBounds();
+	FloatRect loginButtonBounds = buttons[1].getGlobalBounds();
 	float dropdownX = loginButtonBounds.position.x + loginButtonBounds.size.x - dropdownBox.getSize().x;
 	float dropdownY = loginButtonBounds.position.y + loginButtonBounds.size.y + 10.f;
 

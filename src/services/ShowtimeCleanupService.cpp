@@ -46,7 +46,6 @@ deque<MovieData> ShowtimeCleanupService::movieQueue;
 vector<ShowtimeData> ShowtimeCleanupService::tempShowtimes;
 
 void ShowtimeCleanupService::maintainShowtimes(const string& showtimesPath, int daysToGenerate) {
-    // Admin wants 6-day scheduling window; Booking UI still shows only 5 days.
     const int windowDays = max(1, min(daysToGenerate, 6));
 
     const string moviesPath = FileUtils::resolveDataPath("data/movies.txt");

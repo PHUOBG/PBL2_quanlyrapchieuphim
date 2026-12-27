@@ -32,10 +32,6 @@ class TicketRepository {
 protected:
     string filename;
 
-    string generateTicketId();
-    string getCurrentDate();
-    string getCurrentTime();
-
     static string trim(const string& value);
     static bool parseLine(const string& line, Ticket& ticket);
     static DLL<string> split(const string& line, char delimiter);
@@ -46,25 +42,6 @@ public:
     // Unified Query & Read
     DLL<Ticket> loadAll() const;
 
-    // Creation & Save
-    Ticket createTicket(
-        const string& showtimeId,
-        const string& title,
-        const string& date,
-        const string& time,
-        const string& roomName,
-        const string& booked,
-        const string& comboName,
-        int price,
-        const string& email,
-        const string& fullName,
-        int ticketSubtotal = -1,
-        int comboSubtotal = -1,
-        int discountAmount = 0,
-        int finalTotal = -1
-    );
-
-    bool saveTicket(const Ticket& ticket);
     bool writeTickets(const DLL<Ticket>& tickets) const;
 
     // Deletion & Seat Release

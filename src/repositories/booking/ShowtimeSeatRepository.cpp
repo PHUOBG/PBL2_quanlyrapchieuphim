@@ -92,67 +92,6 @@ DLL<string> ShowtimeSeatRepository::getBookedSeats(const string& showtimeId, con
     return DLL<string>();
 }
 
-bool ShowtimeSeatRepository::hasAnySeatBooked(const string& showtimeId, const string& roomId, const DLL<string>& checkSeats) {
-    if (checkSeats.getSize() == 0) return false;
-    for (int i = 0; i < statusList.getSize(); ++i) {
-        if (statusList[i].showtime_id == showtimeId &&
-            (roomId.empty() || statusList[i].room_id == roomId)) {
-            for (int j = 0; j < checkSeats.getSize(); ++j) {
-                for (int k = 0; k < statusList[i].bookedSeats.getSize(); ++k) {
-                    if (statusList[i].bookedSeats[k] == checkSeats[j]) {
-                        return true;
-                    }
-                }
-            }
-        }
-    }
-    return false;
-}
-
-bool ShowtimeSeatRepository::addBookedSeats(const string& showtimeId, const string& roomId, const DLL<string>& newSeats) {
-    if (newSeats.getSize() == 0) return true;
-    if (showtimeId.empty()) return false;
-
-    // Work on a snapshot so a failed save leaves memory == disk.
-    DLL<ShowtimeSeatStatus> backup = statusList;
-
-    int target = -1;
-    for (int i = 0; i < statusList.getSize(); ++i) {
-        if (statusList[i].showtime_id == showtimeId && statusList[i].room_id == roomId) {
-            target = i;
-            break;
-        }
-    }
-    if (target < 0) {
-        statusList.push_back(ShowtimeSeatStatus(roomId, showtimeId));
-        target = statusList.getSize() - 1;
-    }
-    for (int j = 0; j < newSeats.getSize(); ++j) {
-        bool dup = false;
-        for (int k = 0; k < statusList[target].bookedSeats.getSize(); ++k) {
-            if (statusList[target].bookedSeats[k] == newSeats[j]) { dup = true; break; }
-        }
-        if (!dup) statusList[target].bookedSeats.push_back(newSeats[j]);
-    }
-
-    if (!saveToFile()) {
-        statusList = backup;
-        return false;
-    }
-    return true;
-}
-
-bool ShowtimeSeatRepository::tryReserveSeats(const string& showtimeId, const string& roomId, const DLL<string>& seats) {
-    if (showtimeId.empty() || seats.getSize() == 0) return false;
-    // Reject duplicates inside one request
-    for (int a = 0; a < seats.getSize(); ++a)
-        for (int b = a + 1; b < seats.getSize(); ++b)
-            if (seats[a] == seats[b]) return false;
-    // Re-read the persisted state so we never decide on stale data
-    loadFromFile();
-    if (hasAnySeatBooked(showtimeId, roomId, seats)) return false;
-    return addBookedSeats(showtimeId, roomId, seats);
-}
 bool ShowtimeSeatRepository::removeBookedSeats(const string& showtimeId, const string& roomId, const DLL<string>& seatsToRemove) {
     if (seatsToRemove.getSize() == 0) return false;
     bool changed = false;
